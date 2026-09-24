@@ -1,0 +1,721 @@
+item_id,descricao,pdm,substantivo,unidade,quantidade,valor_observado,valor_predito,razao_preco,severidade,shap_base_value,shap_prediction_delta,shap_top_positivos,shap_top_negativos,explicacao_texto
+b909a501-0fee-4f84-ad7e-e023df81c529,"CLIPE, TRATAMENTO SUPERFICIAL: GALVANIZADO , APLICAÇÃO: MATERIAL DE EXPEDIENTE , TAMANHO: 3/0 , MATERIAL: ARAME DE AÇO , FORMATO: PARALELO ",CLIPE,tratamento,UNIDADE,1.0,1980440.659999997,0.0561032627653949,1875234.865589026,critical,1.337834119796753,4.819868879286045,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.8675844073295593, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.477129191160202, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.32668337225914, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.28747695684432983, ""feature_value"": 0.0}, {""feature"": ""ngram[lete]"", ""shap_value"": 0.1578139066696167, ""feature_value"": 0.0}]","[{""feature"": ""ngram[fic]"", ""shap_value"": -0.10678963363170624, ""feature_value"": 0.03384893760085106}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.10142041742801666, ""feature_value"": 0.0}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.09775170683860779, ""feature_value"": 9.0}, {""feature"": ""ngram[amp]"", ""shap_value"": -0.06559217721223831, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.058066073805093765, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'tratamento' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8676
+  • Categoria CATMAT: +0.4771
+  • Característica textual (ngram[ 14]...): +0.3267
+  • Característica textual (ngram[ tap]...): +0.2875
+  • Característica textual (ngram[lete]...): +0.1578
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[fic]...): -0.1068
+  • Característica textual (ngram[po me]...): -0.1014
+  • Categoria CATMAT: -0.0978
+  • Característica textual (ngram[amp]...): -0.0656
+  • Característica textual (ngram[atex]...): -0.0581
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+08b5e95c-9612-43d3-a387-0e17b0c595c6,"PASTA ARQUIVO, MATERIAL: PAPEL ALCALINO , TIPO: cruz 4 abas com vinco , LARGURA: 108,5 CM, ALTURA: 68 CM, COR: BRANCA , APLICAÇÃO: acondicionamento de documentos históricos , CARACTERÍSTICAS ADICIONAIS 3: nervuras vincad",PASTA ARQUIVO,pasta,UNIDADE,1.0,4868847.809999998,5.8273824210745095,713135.5049002406,critical,1.337834119796753,4.509556450201254,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.9071817994117737, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.38552558422088623, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.34724944829940796, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2747857868671417, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1781071275472641, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.12036220729351044, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06654687970876694, ""feature_value"": 0.0}, {""feature"": ""ngram[amp]"", ""shap_value"": -0.06559479981660843, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05651313439011574, ""feature_value"": 0.0}, {""feature"": ""ngram[te ]"", ""shap_value"": -0.04815979674458504, ""feature_value"": 0.04680459201335907}]","ALERTA: Possível sobrepreço detectado para 'pasta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.9072
+  • Categoria CATMAT: +0.3855
+  • Característica textual (ngram[ 14]...): +0.3472
+  • Característica textual (ngram[ tap]...): +0.2748
+  • Característica textual (ngram[mapa]...): +0.1781
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1204
+  • Característica textual (ngram[atex]...): -0.0665
+  • Característica textual (ngram[amp]...): -0.0656
+  • Característica textual (ngram[efi]...): -0.0565
+  • Característica textual (ngram[te ]...): -0.0482
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+ae23909d-f86c-4257-a95b-a8fa22aced9d,"RÉGUA ESCRITÓRIO, MATERIAL: PLÁSTICO , COMPRIMENTO: 30 CM, GRADUAÇÃO: CENTÍMETRO , COR: INCOLOR , CARACTERÍSTICAS ADICIONAIS: P/ PORTADOR DE DEFICIÊNCIA VISUAL, BRAILLE ",RÉGUA ESCRITÓRIO,regua,UNIDADE,1.0,2422842.8399999985,3.867779054964288,497730.8568533157,critical,1.337834119796753,3.564385751427807,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.7334843873977661, ""feature_value"": 0.6931471805599453}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3271155059337616, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": 0.3004274070262909, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.26453882455825806, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1781071275472641, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11733339726924896, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08906164020299911, ""feature_value"": 0.0}, {""feature"": ""ngram[gramp]"", ""shap_value"": -0.06876116991043091, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06804510951042175, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05363591015338898, ""feature_value"": 0.05670744925737381}]","ALERTA: Possível sobrepreço detectado para 'regua' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.7335
+  • Característica textual (ngram[ 14]...): +0.3271
+  • Categoria CATMAT: +0.3004
+  • Característica textual (ngram[ tap]...): +0.2645
+  • Característica textual (ngram[mapa]...): +0.1781
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1173
+  • Característica textual (ngram[fich]...): -0.0891
+  • Característica textual (ngram[gramp]...): -0.0688
+  • Característica textual (ngram[atex]...): -0.0680
+  • Característica textual (ngram[efi]...): -0.0536
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+a90f7403-f330-41b0-8190-861aaa505368,"PAPEL ALMAÇO, MATERIAL: CELULOSE VEGETAL , COMPRIMENTO: 315 MM, TIPO: COM PAUTA E MARGEM , LARGURA: 215 MM, COR: BRANCA ",PAPEL ALMAÇO,papel,UNIDADE,1.0,599999.9999999993,2.757848919471652,159666.07834898232,critical,1.337834119796753,4.046619451306933,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.863644540309906, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.41756269335746765, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.33129894733428955, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2807924747467041, ""feature_value"": 0.0}, {""feature"": ""ngram[lete]"", ""shap_value"": 0.1793803572654724, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.1118626594543457, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.070410817861557, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.0686115249991417, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05798766762018204, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.05617976561188698, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8636
+  • Categoria CATMAT: +0.4176
+  • Característica textual (ngram[ 14]...): +0.3313
+  • Característica textual (ngram[ tap]...): +0.2808
+  • Característica textual (ngram[lete]...): +0.1794
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1119
+  • Característica textual (ngram[atex]...): -0.0704
+  • Característica textual (ngram[fich]...): -0.0686
+  • Característica textual (ngram[efi]...): -0.0580
+  • Característica textual (ngram[ 100]...): -0.0562
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+10c64a05-776b-460e-b264-4b807c6d2394,"CADERNO, TIPO: FICHÁRIO , MATERIAL: papel marfim , MATERIAL CAPA: PU , COMPRIMENTO: 22,9 CM, LARGURA: 16,5 CM, QUANTIDADE FOLHAS: 119 FL, APRESENTAÇÃO: fechamento de fivela imantado, folhas pautadas , APLICAÇÃO: anotaçõe",CADERNO,caderno,UNIDADE,1.0,2393536.1799999992,16.069331484851556,140224.42426196838,critical,1.337834119796753,4.989317662489023,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.9019762873649597, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.3760989010334015, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.327507346868515, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2901090979576111, ""feature_value"": 0.0}, {""feature"": ""ngram[ capa]"", ""shap_value"": 0.18800616264343262, ""feature_value"": 0.03335066884756088}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11259293556213379, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.06804931908845901, ""feature_value"": 0.05639445409178734}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06739397346973419, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05798766762018204, ""feature_value"": 0.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.053302962332963943, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'caderno' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.9020
+  • Categoria CATMAT: +0.3761
+  • Característica textual (ngram[ 14]...): +0.3275
+  • Característica textual (ngram[ tap]...): +0.2901
+  • Característica textual (ngram[ capa]...): +0.1880
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1126
+  • Característica textual (ngram[fich]...): -0.0680
+  • Característica textual (ngram[atex]...): -0.0674
+  • Característica textual (ngram[efi]...): -0.0580
+  • Característica textual (ngram[al b]...): -0.0533
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+3525249e-415f-4764-b0ca-bfb798a7108f,"CLIPE, TRATAMENTO SUPERFICIAL: GALVANIZADO , APLICAÇÃO: FIXAR PAPÉIS E SIMILARES , TAMANHO: 2/0 , MATERIAL: ARAME DE AÇO , FORMATO: TRANÇADO ",CLIPE,tratamento,UNIDADE,1.0,142000.0,0.1945163715268776,118877.3995776121,critical,1.337834119796753,3.968706352228822,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.8842867016792297, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.3821757137775421, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3270857036113739, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2945803999900818, ""feature_value"": 0.0}, {""feature"": ""ngram[ ind]"", ""shap_value"": 0.21023595333099365, ""feature_value"": 0.0}]","[{""feature"": ""ngram[al g]"", ""shap_value"": -0.12854263186454773, ""feature_value"": 0.04897399619221687}, {""feature"": ""ngram[ 8/]"", ""shap_value"": -0.11277517676353455, ""feature_value"": 0.0}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.10580634325742722, ""feature_value"": 9.0}, {""feature"": ""ngram[o 8]"", ""shap_value"": -0.10357079654932022, ""feature_value"": 0.0}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.09851647913455963, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'tratamento' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8843
+  • Categoria CATMAT: +0.3822
+  • Característica textual (ngram[ 14]...): +0.3271
+  • Característica textual (ngram[ tap]...): +0.2946
+  • Característica textual (ngram[ ind]...): +0.2102
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[al g]...): -0.1285
+  • Característica textual (ngram[ 8/]...): -0.1128
+  • Categoria CATMAT: -0.1058
+  • Característica textual (ngram[o 8]...): -0.1036
+  • Característica textual (ngram[po me]...): -0.0985
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+98dab934-0c07-460d-a4b8-36d05c5e52a1,"CADERNO, MATERIAL: PAPEL OFF-SET , GRAMATURA FOLHAS: MÍNIMO 70 G/M2, MATERIAL CAPA: CAPA DURA , COMPRIMENTO: 240 MM, LARGURA: 170 MM, QUANTIDADE FOLHAS: 192 FL, CARACTERÍSTICAS ADICIONAIS: ESPIRAL E FOLHAS PAUTADAS ",CADERNO,caderno,UNIDADE,1.0,761861.6000000001,15.084393206675031,47366.573933533706,critical,1.337834119796753,4.833694865936452,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.9785678386688232, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.3815670609474182, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.32717886567115784, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.28232306241989136, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.1708662509918213, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.12045811116695404, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.07860751450061798, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05798766762018204, ""feature_value"": 0.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.053302962332963943, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.0525306798517704, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'caderno' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.9786
+  • Categoria CATMAT: +0.3816
+  • Característica textual (ngram[ 14]...): +0.3272
+  • Característica textual (ngram[ tap]...): +0.2823
+  • Característica textual (ngram[ avi]...): +0.1709
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1205
+  • Característica textual (ngram[fich]...): -0.0786
+  • Característica textual (ngram[efi]...): -0.0580
+  • Característica textual (ngram[al b]...): -0.0533
+  • Característica textual (ngram[ 100]...): -0.0525
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+8c33962a-fe3a-4062-9738-a878573859dc,"BLOCO LAUDO MÉDICO / TÉCNICO, MATERIAL: PAPEL APERGAMINHADO , GRAMATURA: 90 G/M2, IMPRESSÃO: 1 X 0 (PRETA) , COMPRIMENTO: 291 MM, LARGURA: 223 MM, FINALIDADE: REGISTRO DE CONTROLE DE BACTERIOLOGIA ",BLOCO LAUDO MÉDICO / TÉCNICO,bloco,UNIDADE,1.0,197500.0,5.837821989287395,28883.612400179285,critical,1.337834119796753,3.678280197892105,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.8149674534797668, ""feature_value"": 0.6931471805599453}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.33509472012519836, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2666836380958557, ""feature_value"": 0.0}, {""feature"": ""ngram[ capa]"", ""shap_value"": 0.17301726341247559, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.16773545742034912, ""feature_value"": 0.0}]","[{""feature"": ""ngram[compr]"", ""shap_value"": -0.13304488360881805, ""feature_value"": 0.021809259429574013}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.10992050170898438, ""feature_value"": 0.0}, {""feature"": ""orgao"", ""shap_value"": -0.10060153901576996, ""feature_value"": 632.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.07953459769487381, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": -0.06165356934070587, ""feature_value"": 3.0}]","ALERTA: Possível sobrepreço detectado para 'bloco' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8150
+  • Característica textual (ngram[ 14]...): +0.3351
+  • Característica textual (ngram[ tap]...): +0.2667
+  • Característica textual (ngram[ capa]...): +0.1730
+  • Característica textual (ngram[mapa]...): +0.1677
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[compr]...): -0.1330
+  • Característica textual (ngram[po me]...): -0.1099
+  • Órgão contratante: -0.1006
+  • Característica textual (ngram[fich]...): -0.0795
+  • Categoria CATMAT: -0.0617
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+ab59b6e6-2e01-4b44-af2b-4411de61c1cb,"DIÁRIO CLASSE, MATERIAL: PAPEL APERGAMINHADO , COR: BRANCA , COR IMPRESSÃO: PRETA , NÚMERO VIAS: 1 , GRAMATURA: 75 G/M2, COMPRIMENTO: 320 MM, LARGURA: 209 MM, CARACTERÍSTICAS ADICIONAIS: 1ª FOLHA DIMENSÕES 320 X 150 MM ",DIÁRIO CLASSE,classe,UNIDADE,1.0,219889.9999999998,6.984209451966386,27540.73541317783,critical,1.337834119796753,3.759010420076725,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.7963387966156006, ""feature_value"": 0.6931471805599453}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3347322344779968, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2828666567802429, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.19145339727401733, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17091912031173706, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.10898245871067047, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.07946497946977615, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07536271214485168, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": -0.06221048906445503, ""feature_value"": 3.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05798766762018204, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'classe' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.7963
+  • Característica textual (ngram[ 14]...): +0.3347
+  • Característica textual (ngram[ tap]...): +0.2829
+  • Característica textual (ngram[mapa]...): +0.1915
+  • Característica textual (ngram[ avi]...): +0.1709
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1090
+  • Característica textual (ngram[fich]...): -0.0795
+  • Característica textual (ngram[atex]...): -0.0754
+  • Categoria CATMAT: -0.0622
+  • Característica textual (ngram[efi]...): -0.0580
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+13133a69-4c90-4e4f-a356-b4805b0881fa,"PAPEL CARBONO, MATERIAL: PELÍCULA POLIÉSTER , TIPO: MONOFACE , COMPRIMENTO: 210 MM, LARGURA: 148 MM, COR: PRETA ",PAPEL CARBONO,papel,UNIDADE,1.0,38888.000000000015,3.7775387339874498,8139.965401712675,critical,1.337834119796753,4.054355637497435,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.8453049063682556, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.3928907811641693, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.30268245935440063, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.16991102695465088, ""feature_value"": 0.06277843564748764}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.14110678434371948, ""feature_value"": 0.0}]","[{""feature"": ""ngram[fich]"", ""shap_value"": -0.09641097486019135, ""feature_value"": 0.0}, {""feature"": ""ngram[ir v]"", ""shap_value"": -0.07914631068706512, ""feature_value"": 0.0}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.07618124783039093, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.06093553081154823, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.057243313640356064, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8453
+  • Categoria CATMAT: +0.3929
+  • Característica textual (ngram[ tap]...): +0.3027
+  • Característica textual (ngram[ 14]...): +0.1699
+  • Característica textual (ngram[ avi]...): +0.1411
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[fich]...): -0.0964
+  • Característica textual (ngram[ir v]...): -0.0791
+  • Característica textual (ngram[po me]...): -0.0762
+  • Característica textual (ngram[efi]...): -0.0609
+  • Característica textual (ngram[atex]...): -0.0572
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+07466f3d-3209-4915-b6c8-38e57b31df67,"BLOCO RASCUNHO, MATERIAL: PAPEL , TIPO PAPEL: KRAFT NATURAL , COMPRIMENTO: 103 MM, LARGURA: 153 MM, APLICAÇÃO: ANOTAÇÕES DIVERSAS , CARACTERÍSTICAS ADICIONAIS: CONFORME MODELO DO ÓRGÃO ",BLOCO RASCUNHO,papel,UNIDADE,1.0,31909.99999999998,4.475237234356328,5828.240610244801,critical,1.337834119796753,4.650774077538783,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.9577767848968506, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.40101033449172974, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.33472970128059387, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2716391086578369, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1914546936750412, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.10897724330425262, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08542648702859879, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07536271214485168, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05651313439011574, ""feature_value"": 0.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.055222753435373306, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.9578
+  • Categoria CATMAT: +0.4010
+  • Característica textual (ngram[ 14]...): +0.3347
+  • Característica textual (ngram[ tap]...): +0.2716
+  • Característica textual (ngram[mapa]...): +0.1915
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1090
+  • Característica textual (ngram[fich]...): -0.0854
+  • Característica textual (ngram[atex]...): -0.0754
+  • Característica textual (ngram[efi]...): -0.0565
+  • Característica textual (ngram[al b]...): -0.0552
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+c4f2e59d-30a8-47b0-ae09-48951badb1df,"CONJUNTO MULTIUSO ESCRITÓRIO, MATERIAL: PLÁSTICO , APLICAÇÃO: PINTURA , ACESSÓRIOS: 6 GIZES DE CERA, 6 LÁPIS DE COR, 1 LÁPIS DE ESCREV ",CONJUNTO MULTIUSO ESCRITÓRIO,conjunto,UNIDADE,1.0,121580.0,21.204269193781982,5475.568636775814,critical,1.337834119796753,4.418567395060387,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.7956795692443848, ""feature_value"": 0.6931471805599453}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3270745575428009, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": 0.29852497577667236, ""feature_value"": 1.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.27787652611732483, ""feature_value"": 0.0}, {""feature"": ""ngram[map]"", ""shap_value"": 0.2094891369342804, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11129911988973618, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07079669833183289, ""feature_value"": 0.0}, {""feature"": ""ngram[gramp]"", ""shap_value"": -0.06875548511743546, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.05881313979625702, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05651313439011574, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'conjunto' (CATMAT 7520)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.7957
+  • Característica textual (ngram[ 14]...): +0.3271
+  • Categoria CATMAT: +0.2985
+  • Característica textual (ngram[ tap]...): +0.2779
+  • Característica textual (ngram[map]...): +0.2095
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1113
+  • Característica textual (ngram[atex]...): -0.0708
+  • Característica textual (ngram[gramp]...): -0.0688
+  • Característica textual (ngram[fich]...): -0.0588
+  • Característica textual (ngram[efi]...): -0.0565
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+26263902-5f77-41ba-aa10-93a4d6e25d4f,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL OFFSET , GRAMATURA: 90 G/M2, COMPRIMENTO: 594 MM, LARGURA: 420 MM, COR: 4/4 , APLICAÇÃO: Divulgaçao Institucional , QUANTIDADE PÁGINAS: 12 , CARACTERÍSTICAS ADICIONAIS 1: CONFORME MO",IMPRESSO PADRONIZADO,impresso,UNIDADE,1.0,53799.999999999935,12.12296447060095,4099.759632858031,critical,1.337834119796753,4.484422885495254,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.9369162917137146, ""feature_value"": 0.6931471805599453}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.33533984422683716, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.282259464263916, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1914546936750412, ""feature_value"": 0.0}, {""feature"": ""ngram[ capa]"", ""shap_value"": 0.1873326599597931, ""feature_value"": 0.0}]","[{""feature"": ""ngram[ cou]"", ""shap_value"": -0.10172480344772339, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08312774449586868, ""feature_value"": 0.0}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.08307026326656342, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07536271214485168, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05651313439011574, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.9369
+  • Característica textual (ngram[ 14]...): +0.3353
+  • Característica textual (ngram[ tap]...): +0.2823
+  • Característica textual (ngram[mapa]...): +0.1915
+  • Característica textual (ngram[ capa]...): +0.1873
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[ cou]...): -0.1017
+  • Característica textual (ngram[fich]...): -0.0831
+  • Característica textual (ngram[po me]...): -0.0831
+  • Característica textual (ngram[atex]...): -0.0754
+  • Característica textual (ngram[efi]...): -0.0565
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+608038a2-d773-4166-a58c-2b82142e698e,"ENVELOPE, MATERIAL: OFFSET , MODELO: SACO , TAMANHO (C X L): 100 X 90 MM, COR: BRANCO , GRAMATURA: 75 G/M2, ACABAMENTO: AUTOCOLANTE , CARACTERíSTICAS ADICIONAIS: CONFORME MODELO ",ENVELOPE,envelope,UNIDADE,1.0,7890.799999999992,1.67515812577266,2950.031223937696,critical,1.337834119796753,5.1544829287756055,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.859001636505127, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.45141345262527466, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.32337549328804016, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3099071979522705, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.18100793659687042, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.08056934177875519, ""feature_value"": 0.0}, {""feature"": ""ngram[amp]"", ""shap_value"": -0.0654168501496315, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.0584731251001358, ""feature_value"": 0.0}, {""feature"": ""ngram[ 10]"", ""shap_value"": -0.05704665929079056, ""feature_value"": 0.07091306895017624}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.05651313439011574, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'envelope' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8590
+  • Categoria CATMAT: +0.4514
+  • Característica textual (ngram[ tap]...): +0.3234
+  • Característica textual (ngram[ 14]...): +0.3099
+  • Característica textual (ngram[mapa]...): +0.1810
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.0806
+  • Característica textual (ngram[amp]...): -0.0654
+  • Característica textual (ngram[atex]...): -0.0585
+  • Característica textual (ngram[ 10]...): -0.0570
+  • Característica textual (ngram[efi]...): -0.0565
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+f4f906f2-6632-4be9-b24f-e93afea81369,"FERRAGEM PASTA, MATERIAL: AÇO CARBONO , COMPRIMENTO: 290 MM, LARGURA: 30 MM, LOMBADA: 40 MM, FORMATO: RETANGULAR ",FERRAGEM PASTA,ferragem,UNIDADE,1.0,50999.99999999999,23.784652937478867,2057.7653489299933,critical,1.337834119796753,4.8493522939904725,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.8539122939109802, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.4148409068584442, ""feature_value"": 1.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3270786702632904, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2841694951057434, ""feature_value"": 0.0}, {""feature"": ""ngram[lete]"", ""shap_value"": 0.17295421659946442, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11275719851255417, ""feature_value"": 0.0}, {""feature"": ""ngram[ir v]"", ""shap_value"": -0.07914631068706512, ""feature_value"": 0.0}, {""feature"": ""ngram[amp]"", ""shap_value"": -0.06539862602949142, ""feature_value"": 0.0}, {""feature"": ""ngram[a ma]"", ""shap_value"": -0.06510979682207108, ""feature_value"": 0.03334933519363403}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06430594623088837, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'ferragem' (CATMAT 7520)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8539
+  • Categoria CATMAT: +0.4148
+  • Característica textual (ngram[ 14]...): +0.3271
+  • Característica textual (ngram[ tap]...): +0.2842
+  • Característica textual (ngram[lete]...): +0.1730
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1128
+  • Característica textual (ngram[ir v]...): -0.0791
+  • Característica textual (ngram[amp]...): -0.0654
+  • Característica textual (ngram[a ma]...): -0.0651
+  • Característica textual (ngram[atex]...): -0.0643
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+77c79d1a-aca0-4ab3-b805-d8222d910713,"PASTA EVENTOS, MATERIAL: PAPEL TRIPLEX , ALTURA: 444 MM, CARACTERÍSTICAS ADICIONAIS: PERSONALIZADA, CONFORME MODELO , GRAMATURA: 240 G/M2, LARGURA: 306 MM, ACABAMENTO: LAMINAÇÃO FOSCA ",PASTA EVENTOS,evento,UNIDADE,10.0,9981.140000000005,4.323099365859951,1875.249608155188,critical,1.337834119796753,2.5039016004986596,"[{""feature"": ""catmat_classe"", ""shap_value"": 0.2942483723163605, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.21540696918964386, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.18034309148788452, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.17333759367465973, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17104268074035645, ""feature_value"": 0.0}]","[{""feature"": ""ngram[amp]"", ""shap_value"": -0.19641214609146118, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.1027890145778656, ""feature_value"": 0.0}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.10229980200529099, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06618902832269669, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.05262741446495056, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'evento' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Categoria CATMAT: +0.2942
+  • Característica textual (ngram[ tap]...): +0.2154
+  • Característica textual (ngram[ 14]...): +0.1803
+  • Característica textual (ngram[mapa]...): +0.1733
+  • Característica textual (ngram[ avi]...): +0.1710
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[amp]...): -0.1964
+  • Característica textual (ngram[fich]...): -0.1028
+  • Característica textual (ngram[po me]...): -0.1023
+  • Característica textual (ngram[atex]...): -0.0662
+  • Característica textual (ngram[ 100]...): -0.0526
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+9d79ee66-887f-4127-a98b-b4eba957df72,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ FOSCO , TIPO: FOLHETO , GRAMATURA: 75 G/M2, COMPRIMENTO: 105 MM, LARGURA: 148 MM, COR: 4/0 , APLICAÇÃO: DIVULGAÇÃO INSTITUCIONAL , CARACTERÍSTICAS ADICIONAIS 1: REFILE SIMPLES",IMPRESSO PADRONIZADO,impresso,UNIDADE,7.0,3543.5999999999995,1.6873284626159302,1319.0051195117303,critical,1.337834119796753,2.981293591898117,"[{""feature"": ""ngram[ 14]"", ""shap_value"": 0.32734841108322144, ""feature_value"": 0.04453218728303909}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.28758376836776733, ""feature_value"": 0.0}, {""feature"": ""log_quantidade"", ""shap_value"": 0.25532689690589905, ""feature_value"": 2.0794415416798357}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.19769515097141266, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17097249627113342, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.1184166669845581, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.10988622158765793, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07079555839300156, ""feature_value"": 0.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.0549931563436985, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.052824679762125015, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (ngram[ 14]...): +0.3273
+  • Característica textual (ngram[ tap]...): +0.2876
+  • Quantidade contratada (log=2.08): +0.2553
+  • Característica textual (ngram[mapa]...): +0.1977
+  • Característica textual (ngram[ avi]...): +0.1710
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1184
+  • Característica textual (ngram[fich]...): -0.1099
+  • Característica textual (ngram[atex]...): -0.0708
+  • Característica textual (ngram[al b]...): -0.0550
+  • Característica textual (ngram[ 100]...): -0.0528
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+8cd2dfbe-c564-48fc-98b5-442308e98898,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ , TIPO: LIVRO , GRAMATURA: 90 G/M2, COMPRIMENTO: 20 CM, LARGURA: 20 CM, COR: COLORIDO , CARACTERÍSTICAS ADICIONAIS: DIVULGAÇÃO INSTITUCIONAL , QUANTIDADE PÁGINAS: 28 ",IMPRESSO PADRONIZADO,impresso,UNIDADE,2.0,5990.4895000000015,3.995685444589706,1199.3328175793663,critical,1.337834119796753,3.090770007698021,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.4033220112323761, ""feature_value"": 1.0986122886681096}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.32765084505081177, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2747637927532196, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1781071275472641, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17098572850227356, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11733491718769073, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.0864262655377388, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06366413831710815, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": -0.05948977544903755, ""feature_value"": 3.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.05341711267828941, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.10): +0.4033
+  • Característica textual (ngram[ 14]...): +0.3277
+  • Característica textual (ngram[ tap]...): +0.2748
+  • Característica textual (ngram[mapa]...): +0.1781
+  • Característica textual (ngram[ avi]...): +0.1710
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1173
+  • Característica textual (ngram[fich]...): -0.0864
+  • Característica textual (ngram[atex]...): -0.0637
+  • Categoria CATMAT: -0.0595
+  • Característica textual (ngram[al b]...): -0.0534
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+a2ce3415-be5f-48ed-9d04-90a8787735ad,"GRAMPEADOR, MATERIAL: METAL , TIPO: ALICATE , TAMANHO GRAMPO: 26/6 ",GRAMPEADOR,metal,UNIDADE,1.0,38987.99999999999,36.63526871269377,1035.9697521396895,critical,1.337834119796753,5.054408702862255,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.8333906531333923, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.4230273962020874, ""feature_value"": 1.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3349308967590332, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.3190687596797943, ""feature_value"": 0.0}, {""feature"": ""ngram[eli]"", ""shap_value"": 0.2098468542098999, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.07292152941226959, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.058103740215301514, ""feature_value"": 0.0}, {""feature"": ""ngram[e cap]"", ""shap_value"": -0.057740211486816406, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.055735185742378235, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.052935853600502014, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'metal' (CATMAT 7520)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8334
+  • Categoria CATMAT: +0.4230
+  • Característica textual (ngram[ 14]...): +0.3349
+  • Característica textual (ngram[ tap]...): +0.3191
+  • Característica textual (ngram[eli]...): +0.2098
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.0729
+  • Característica textual (ngram[efi]...): -0.0581
+  • Característica textual (ngram[e cap]...): -0.0577
+  • Característica textual (ngram[atex]...): -0.0557
+  • Característica textual (ngram[ 100]...): -0.0529
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+082625b6-eced-4bc9-8377-2609ebfbf108,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ FOSCO , TIPO: FOLHETO , GRAMATURA: 75 G/M2, COMPRIMENTO: 105 MM, LARGURA: 148 MM, COR: 4/0 , APLICAÇÃO: DIVULGAÇÃO INSTITUCIONAL , CARACTERÍSTICAS ADICIONAIS 1: REFILE SIMPLES",IMPRESSO PADRONIZADO,impresso,UNIDADE,9.0,2362.3999999999987,1.5274018884254874,935.1104827544232,critical,1.337834119796753,2.7033705119043194,"[{""feature"": ""ngram[ 14]"", ""shap_value"": 0.32734841108322144, ""feature_value"": 0.04453218728303909}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.21528616547584534, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.19769515097141266, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17097249627113342, ""feature_value"": 0.0}, {""feature"": ""ngram[ capa]"", ""shap_value"": 0.15348781645298004, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11887401342391968, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.0918804258108139, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07062070816755295, ""feature_value"": 0.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.0549931563436985, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.052824679762125015, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (ngram[ 14]...): +0.3273
+  • Característica textual (ngram[ tap]...): +0.2153
+  • Característica textual (ngram[mapa]...): +0.1977
+  • Característica textual (ngram[ avi]...): +0.1710
+  • Característica textual (ngram[ capa]...): +0.1535
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1189
+  • Característica textual (ngram[fich]...): -0.0919
+  • Característica textual (ngram[atex]...): -0.0706
+  • Característica textual (ngram[al b]...): -0.0550
+  • Característica textual (ngram[ 100]...): -0.0528
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+82fcf2f2-d024-4fb6-b7b1-9f4cea32aa8d,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ LISO , TIPO: REVISTA , GRAMATURA: 115 G/M2, COMPRIMENTO: 300 MM, LARGURA: 423 MM, COR: 4/4 , QUANTIDADE PÁGINAS: 50 , CAPA: PAPEL COUCHE LISO 250 G/M2 ",IMPRESSO PADRONIZADO,impresso,UNIDADE,2.0,3493.8214999999964,5.016236191016139,580.8983206508259,critical,1.337834119796753,3.28780594936668,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.41830044984817505, ""feature_value"": 1.0986122886681096}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3274395763874054, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2819293737411499, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1781071275472641, ""feature_value"": 0.0}, {""feature"": ""ngram[eli]"", ""shap_value"": 0.15059512853622437, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.10907620191574097, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08458879590034485, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07466208934783936, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": -0.06435409188270569, ""feature_value"": 3.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.05364670976996422, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.10): +0.4183
+  • Característica textual (ngram[ 14]...): +0.3274
+  • Característica textual (ngram[ tap]...): +0.2819
+  • Característica textual (ngram[mapa]...): +0.1781
+  • Característica textual (ngram[eli]...): +0.1506
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1091
+  • Característica textual (ngram[fich]...): -0.0846
+  • Característica textual (ngram[atex]...): -0.0747
+  • Categoria CATMAT: -0.0644
+  • Característica textual (ngram[al b]...): -0.0536
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+b5984a89-820d-43d5-91aa-e2aaaec4e893,"PASTA EVENTOS, MATERIAL: PAPEL TRIPLEX , ALTURA: 444 MM, CARACTERÍSTICAS ADICIONAIS: PERSONALIZADA, CONFORME MODELO , GRAMATURA: 240 G/M2, LARGURA: 306 MM, ACABAMENTO: LAMINAÇÃO FOSCA ",PASTA EVENTOS,evento,UNIDADE,24.0,2515.96,4.129706214606047,490.66357695755454,critical,1.337834119796753,2.477111649670926,"[{""feature"": ""catmat_classe"", ""shap_value"": 0.2909625470638275, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.23972758650779724, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1951087862253189, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.18034309148788452, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17104268074035645, ""feature_value"": 0.0}]","[{""feature"": ""ngram[amp]"", ""shap_value"": -0.1964232325553894, ""feature_value"": 0.0}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.10234619677066803, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.10015947371721268, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06632814556360245, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.05254349857568741, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'evento' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Categoria CATMAT: +0.2910
+  • Característica textual (ngram[ tap]...): +0.2397
+  • Característica textual (ngram[mapa]...): +0.1951
+  • Característica textual (ngram[ 14]...): +0.1803
+  • Característica textual (ngram[ avi]...): +0.1710
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[amp]...): -0.1964
+  • Característica textual (ngram[po me]...): -0.1023
+  • Característica textual (ngram[fich]...): -0.1002
+  • Característica textual (ngram[atex]...): -0.0663
+  • Característica textual (ngram[ 100]...): -0.0525
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+160b88bf-3afa-470a-b0ad-d2f3580251f9,"CARIMBO, MATERIAL CORPO: METAL , MATERIAL BASE: METAL , COMPRIMENTO: 9,00 CM, LARGURA: 6,00 CM, TIPO: ELÉTRICO , FORMATO: RETANGULAR , COR: PRETA , CARACTERÍSTICAS ADICIONAIS 1: GRAVAÇÃO EM ALTO-RELEVO ",CARIMBO,corpo,UNIDADE,1.0,22498.99999999999,47.98608292398818,459.3141287682319,critical,1.337834119796753,4.156953236240707,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.8122671246528625, ""feature_value"": 0.6931471805599453}, {""feature"": ""catmat_classe"", ""shap_value"": 0.4970661699771881, ""feature_value"": 1.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3559056520462036, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.266482949256897, ""feature_value"": 0.0}, {""feature"": ""ngram[eli]"", ""shap_value"": 0.17118000984191895, ""feature_value"": 0.0}]","[{""feature"": ""ngram[amp]"", ""shap_value"": -0.08313718438148499, ""feature_value"": 0.0}, {""feature"": ""ngram[ir v]"", ""shap_value"": -0.07914631068706512, ""feature_value"": 0.0}, {""feature"": ""ngram[gramp]"", ""shap_value"": -0.06808464229106903, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.06104433909058571, ""feature_value"": 0.0}, {""feature"": ""ngram[efi]"", ""shap_value"": -0.06093553081154823, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'corpo' (CATMAT 7520)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=0.69): +0.8123
+  • Categoria CATMAT: +0.4971
+  • Característica textual (ngram[ 14]...): +0.3559
+  • Característica textual (ngram[ tap]...): +0.2665
+  • Característica textual (ngram[eli]...): +0.1712
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[amp]...): -0.0831
+  • Característica textual (ngram[ir v]...): -0.0791
+  • Característica textual (ngram[gramp]...): -0.0681
+  • Característica textual (ngram[fich]...): -0.0610
+  • Característica textual (ngram[efi]...): -0.0609
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+61d3abc9-e2be-4a9c-a61e-cedb9057b6c3,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ FOSCO , TIPO: FOLHETO , GRAMATURA: 75 G/M2, COMPRIMENTO: 105 MM, LARGURA: 148 MM, COR: 4/0 , APLICAÇÃO: DIVULGAÇÃO INSTITUCIONAL , CARACTERÍSTICAS ADICIONAIS 1: REFILE SIMPLES",IMPRESSO PADRONIZADO,impresso,UNIDADE,19.0,944.9600000000002,1.5049393138800238,377.6378911690105,critical,1.337834119796753,2.232038453845897,"[{""feature"": ""ngram[ tap]"", ""shap_value"": 0.21528616547584534, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1987781971693039, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.181451216340065, ""feature_value"": 0.04453218728303909}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17097249627113342, ""feature_value"": 0.0}, {""feature"": ""ngram[ capa]"", ""shap_value"": 0.15348781645298004, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11892040073871613, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08873993158340454, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07075982540845871, ""feature_value"": 0.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.0549931563436985, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.052824679762125015, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (ngram[ tap]...): +0.2153
+  • Característica textual (ngram[mapa]...): +0.1988
+  • Característica textual (ngram[ 14]...): +0.1815
+  • Característica textual (ngram[ avi]...): +0.1710
+  • Característica textual (ngram[ capa]...): +0.1535
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1189
+  • Característica textual (ngram[fich]...): -0.0887
+  • Característica textual (ngram[atex]...): -0.0708
+  • Característica textual (ngram[al b]...): -0.0550
+  • Característica textual (ngram[ 100]...): -0.0528
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+012255d4-7660-4fe8-ac3d-f9380e1e8211,"MARCADOR PÁGINA, MATERIAL: PAPEL COUCHÊ , COR: COLORIDO , LARGURA: 5 CM, COMPRIMENTO: 20 CM",MARCADOR PÁGINA,marcador,UNIDADE,8.0,1417.4399999999991,2.857195249219676,367.73870866064,critical,1.337834119796753,3.2065692171425884,"[{""feature"": ""ngram[ 14]"", ""shap_value"": 0.3274170756340027, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": 0.30228132009506226, ""feature_value"": 0.0}, {""feature"": ""log_quantidade"", ""shap_value"": 0.24254874885082245, ""feature_value"": 2.197224577336219}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.24223150312900543, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.19769515097141266, ""feature_value"": 0.0}]","[{""feature"": ""ngram[amp]"", ""shap_value"": -0.1961834877729416, ""feature_value"": 0.0}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.11232517659664154, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.10876273363828659, ""feature_value"": 0.0}, {""feature"": ""ngram[e ma]"", ""shap_value"": -0.09621472656726837, ""feature_value"": 0.0}, {""feature"": ""ngram[a ma]"", ""shap_value"": -0.06512302160263062, ""feature_value"": 0.04023946076631546}]","ALERTA: Possível sobrepreço detectado para 'marcador' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (ngram[ 14]...): +0.3274
+  • Categoria CATMAT: +0.3023
+  • Quantidade contratada (log=2.20): +0.2425
+  • Característica textual (ngram[ tap]...): +0.2422
+  • Característica textual (ngram[mapa]...): +0.1977
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[amp]...): -0.1962
+  • Característica textual (ngram[po me]...): -0.1123
+  • Característica textual (ngram[fich]...): -0.1088
+  • Característica textual (ngram[e ma]...): -0.0962
+  • Característica textual (ngram[a ma]...): -0.0651
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+79fc768c-fd04-40f1-b207-a364a508ea32,"ENVELOPE, MATERIAL: KRAFT , MODELO: SACO PADRÃO , TAMANHO (C X L): 200 X 280 MM, COR: BRANCO UN, GRAMATURA: 75 G/M2, CARACTERíSTICAS ADICIONAIS: IMPRESSÃO PERSONALIZADA ",ENVELOPE,envelope,UNIDADE,35.0,549.9999999999997,0.7098165304701722,322.25679783811864,critical,1.337834119796753,2.932330412045855,"[{""feature"": ""ngram[ tap]"", ""shap_value"": 0.2987680733203888, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": 0.26459693908691406, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.21021457016468048, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1780272126197815, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17350958287715912, ""feature_value"": 0.0}]","[{""feature"": ""ngram[amp]"", ""shap_value"": -0.1963145136833191, ""feature_value"": 0.0}, {""feature"": ""ngram[po me]"", ""shap_value"": -0.07603408396244049, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.058347638696432114, ""feature_value"": 0.0}, {""feature"": ""ngram[ 100]"", ""shap_value"": -0.052490971982479095, ""feature_value"": 0.0}, {""feature"": ""ngram[ en]"", ""shap_value"": -0.047441013157367706, ""feature_value"": 0.07145848870277405}]","ALERTA: Possível sobrepreço detectado para 'envelope' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (ngram[ tap]...): +0.2988
+  • Categoria CATMAT: +0.2646
+  • Característica textual (ngram[ 14]...): +0.2102
+  • Característica textual (ngram[mapa]...): +0.1780
+  • Característica textual (ngram[ avi]...): +0.1735
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[amp]...): -0.1963
+  • Característica textual (ngram[po me]...): -0.0760
+  • Característica textual (ngram[atex]...): -0.0583
+  • Característica textual (ngram[ 100]...): -0.0525
+  • Característica textual (ngram[ en]...): -0.0474
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+bc1f06b7-72a6-4414-9483-11b612a1fc70,"BLOCO RECEITUÁRIO MÉDICO, MATERIAL: CELULOSE VEGETAL , TIPO PAPEL: SUPER BOND , COR: ROSA , GRAMATURA: 75 G/M2, COMPRIMENTO: 120 MM, QUANTIDADE FOLHAS: 100 UN, LARGURA: 280 MM, CARACTERÍSTICAS ADICIONAIS: Picotado e nume",BLOCO RECEITUÁRIO MÉDICO,bloco,UNIDADE,25.0,818.9999999999997,1.9873748986911652,274.48848162956034,critical,1.337834119796753,2.126406860701721,"[{""feature"": ""ngram[mapa]"", ""shap_value"": 0.19717033207416534, ""feature_value"": 0.0}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.1811814159154892, ""feature_value"": 0.0}, {""feature"": ""ngram[ capa]"", ""shap_value"": 0.18000920116901398, ""feature_value"": 0.0}, {""feature"": ""ngram[lete]"", ""shap_value"": 0.17494136095046997, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.17258170247077942, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11334410309791565, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08600334078073502, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07480603456497192, ""feature_value"": 0.0}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.055476702749729156, ""feature_value"": 225.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.0549931563436985, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'bloco' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (ngram[mapa]...): +0.1972
+  • Característica textual (ngram[ 14]...): +0.1812
+  • Característica textual (ngram[ capa]...): +0.1800
+  • Característica textual (ngram[lete]...): +0.1749
+  • Característica textual (ngram[ tap]...): +0.1726
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1133
+  • Característica textual (ngram[fich]...): -0.0860
+  • Característica textual (ngram[atex]...): -0.0748
+  • Categoria CATMAT: -0.0555
+  • Característica textual (ngram[al b]...): -0.0550
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+71e0b597-9e38-4b08-95c7-cb6e7b29e7e2,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ LISO , TIPO: REVISTA , GRAMATURA: 115 G/M2, COMPRIMENTO: 300 MM, LARGURA: 423 MM, COR: 4/4 , QUANTIDADE PÁGINAS: 50 , CAPA: PAPEL COUCHE LISO 250 G/M2 ",IMPRESSO PADRONIZADO,impresso,UNIDADE,3.0,1269.2591599999996,3.9099248935380766,258.71254398856087,critical,1.337834119796753,3.1371582983807915,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.3334253132343292, ""feature_value"": 1.3862943611198906}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3274395763874054, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2819277048110962, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.19769515097141266, ""feature_value"": 0.0}, {""feature"": ""ngram[eli]"", ""shap_value"": 0.15059512853622437, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.10907620191574097, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08458879590034485, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07466208934783936, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": -0.05684078484773636, ""feature_value"": 3.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.05364670976996422, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.39): +0.3334
+  • Característica textual (ngram[ 14]...): +0.3274
+  • Característica textual (ngram[ tap]...): +0.2819
+  • Característica textual (ngram[mapa]...): +0.1977
+  • Característica textual (ngram[eli]...): +0.1506
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1091
+  • Característica textual (ngram[fich]...): -0.0846
+  • Característica textual (ngram[atex]...): -0.0747
+  • Categoria CATMAT: -0.0568
+  • Característica textual (ngram[al b]...): -0.0536
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+e4f27413-ecd1-4f24-a656-902c02623e0d,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ LISO , TIPO: REVISTA , GRAMATURA: 115 G/M2, COMPRIMENTO: 300 MM, LARGURA: 423 MM, COR: 4/4 , QUANTIDADE PÁGINAS: 50 , CAPA: PAPEL COUCHE LISO 250 G/M2 ",IMPRESSO PADRONIZADO,impresso,UNIDADE,3.0,1201.5447499999998,3.9099248935380766,244.92121082802348,critical,1.337834119796753,3.1371582983807915,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.3334253132343292, ""feature_value"": 1.3862943611198906}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.3274395763874054, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2819277048110962, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.19769515097141266, ""feature_value"": 0.0}, {""feature"": ""ngram[eli]"", ""shap_value"": 0.15059512853622437, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.10907620191574097, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.08458879590034485, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.07466208934783936, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": -0.05684078484773636, ""feature_value"": 3.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.05364670976996422, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.39): +0.3334
+  • Característica textual (ngram[ 14]...): +0.3274
+  • Característica textual (ngram[ tap]...): +0.2819
+  • Característica textual (ngram[mapa]...): +0.1977
+  • Característica textual (ngram[eli]...): +0.1506
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1091
+  • Característica textual (ngram[fich]...): -0.0846
+  • Característica textual (ngram[atex]...): -0.0747
+  • Categoria CATMAT: -0.0568
+  • Característica textual (ngram[al b]...): -0.0536
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+7881da42-3197-454e-80a7-569e45970b27,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ , TIPO: LIVRO , GRAMATURA: 90 G/M2, COMPRIMENTO: 20 CM, LARGURA: 20 CM, COR: COLORIDO , CARACTERÍSTICAS ADICIONAIS: DIVULGAÇÃO INSTITUCIONAL , QUANTIDADE PÁGINAS: 28 ",IMPRESSO PADRONIZADO,impresso,UNIDADE,2.0,1150.0000000000002,3.995685444589706,230.398813689626,critical,1.337834119796753,3.090770007698021,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.4033220112323761, ""feature_value"": 1.0986122886681096}, {""feature"": ""ngram[ 14]"", ""shap_value"": 0.32765084505081177, ""feature_value"": 0.0}, {""feature"": ""ngram[ tap]"", ""shap_value"": 0.2747637927532196, ""feature_value"": 0.0}, {""feature"": ""ngram[mapa]"", ""shap_value"": 0.1781071275472641, ""feature_value"": 0.0}, {""feature"": ""ngram[ avi]"", ""shap_value"": 0.17098572850227356, ""feature_value"": 0.0}]","[{""feature"": ""ngram[po me]"", ""shap_value"": -0.11733491718769073, ""feature_value"": 0.0}, {""feature"": ""ngram[fich]"", ""shap_value"": -0.0864262655377388, ""feature_value"": 0.0}, {""feature"": ""ngram[atex]"", ""shap_value"": -0.06366413831710815, ""feature_value"": 0.0}, {""feature"": ""catmat_classe"", ""shap_value"": -0.05948977544903755, ""feature_value"": 3.0}, {""feature"": ""ngram[al b]"", ""shap_value"": -0.05341711267828941, ""feature_value"": 0.0}]","ALERTA: Possível sobrepreço detectado para 'impresso' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.10): +0.4033
+  • Característica textual (ngram[ 14]...): +0.3277
+  • Característica textual (ngram[ tap]...): +0.2748
+  • Característica textual (ngram[mapa]...): +0.1781
+  • Característica textual (ngram[ avi]...): +0.1710
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (ngram[po me]...): -0.1173
+  • Característica textual (ngram[fich]...): -0.0864
+  • Característica textual (ngram[atex]...): -0.0637
+  • Categoria CATMAT: -0.0595
+  • Característica textual (ngram[al b]...): -0.0534
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."

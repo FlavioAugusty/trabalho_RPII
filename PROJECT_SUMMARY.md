@@ -1,10 +1,33 @@
 # 🎯 Sumário do Projeto - Detecção de Sobrepreço em Compras Públicas
 
-## Status Final: ✅ 100% IMPLEMENTADO
+## Status: pipeline executado de ponta a ponta, com ressalvas documentadas
 
-**Data de Conclusão**: 2026-09-06  
-**Metodologia**: Paper USP 2024 - Estimação de Preços de Referência via PLN + ML  
-**Duração de Implementação**: Múltiplas sessões (Tasks 1-19)
+**Última execução completa**: 2026-09-23
+**Metodologia**: Estimação de Preços de Referência via PLN + ML
+**Resultados reais**: `reports/model_comparison.md` e `reports/resultados_preliminares.md`
+
+> **Correção de registro.** Até 2026-09-23 este arquivo abria com "Status Final:
+> ✅ 100% IMPLEMENTADO". Isso era inexato: o código existia, mas o pipeline
+> nunca havia sido executado de ponta a ponta. Havia 9 defeitos que o
+> impediam de rodar — entre eles seis nomes de campo divergentes do payload
+> real da API — e `reports/model_comparison.md` era um template com
+> marcadores `[A COMPLETAR]`. Esses defeitos foram corrigidos e o pipeline foi
+> executado sobre os 104.387 itens; as métricas agora são reais.
+>
+> Itens do plano que permanecem **não atendidos**, por impedimento e não por
+> falta de implementação:
+> - `num_participantes` não existe na API de itens de contratação, logo a
+>   mitigação "restrição a lotes competitivos" não é executável nesta fonte;
+> - a validação contra casos reconhecidos por tribunais de contas exige base
+>   externa de casos confirmados, que não foi obtida;
+> - a rotulagem manual dos 500 pares (F1 / κ de Cohen) está pendente — o
+>   instrumento está pronto em `data/processed/pares_padronizacao.csv`.
+>
+> Ressalvas metodológicas relevantes (detalhadas na Seção 8 de
+> `reports/model_comparison.md`): a baseline estatística por família não foi
+> superada em MAE; o BERTimbau utilizado não é um Sentence-BERT ajustado; e a
+> extração do substantivo canônico é baseada em regra e POS, não em NER
+> treinado.
 
 ---
 
@@ -18,16 +41,21 @@
 - Protocolo idempotente (`.done` markers)
 - Escopo: Material de escritório (CATMAT 75xx), 05/2025-04/2026
 
-✅ **Preprocessamento**:
-- Sanitização léxica (Unicode, lemmatização, spaCy)
-- Extração de entidades (substantivo canônico + specs técnicas)
-- Normalização de unidades (64 regexes para português)
-- Deflação IPCA (valores a preços de 2025)
+✅ **Preprocessamento** (executado sobre os 104.387 itens):
+- Sanitização léxica (Unicode, Levenshtein, lematização spaCy) — vocabulário
+  reduzido de 11.530 para 4.185 termos (−63,7%)
+- Extração de entidades: substantivo canônico em 100,0% dos itens, atributo
+  técnico em 91,9%. Baseada em regra e POS (não há modelo NER treinado)
+- Normalização de unidades: 29,5% dos itens tinham multiplicador embutido no
+  rótulo da API ("Caixa 12,00 UN"); fator mediano 50×
+- Deflação IPCA (BCB série 433, índice encadeado, base 04/2026)
 
 ✅ **Feature Engineering**:
-- 7 features: text (3) + numeric (2) + categorical (2)
-- Temporal split: train (9m) / val (2m) / test (1m)
-- Carga PostgreSQL (7 tabelas, schema completo)
+- 28 campos por item; 5 atributos tabulares (log-quantidade, classe CATMAT,
+  PDM, órgão, mês ordinal) + matriz textual
+- Partição temporal: treino 63.370 / validação 10.080 / teste 5.570
+- Schema PostgreSQL definido (6 tabelas). A carga é opcional (`--skip-db`) e
+  não foi exercitada nesta execução
 
 ✅ **Vetorização**:
 - TF-IDF: character n-grams (3-5), 10k features, sparse

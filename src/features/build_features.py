@@ -21,6 +21,19 @@ import numpy as np
 from collections import Counter, defaultdict
 
 
+def _s(value, maxlen: int) -> str:
+    """Coerce a raw API value to a truncated string.
+
+    A API do Compras.gov.br devolve varios campos "de codigo" como INTEIRO
+    (codigoClasse=7510, codItemCatalogo=428150) e outros como None. Fatiar
+    esses valores diretamente levanta TypeError, por isso toda conversao
+    para coluna textual passa por aqui.
+    """
+    if value is None:
+        return ''
+    return str(value)[:maxlen]
+
+
 class FeatureBuilder:
     """
     Builds complete feature set and applies temporal partitioning.
@@ -99,15 +112,22 @@ class FeatureBuilder:
         item_id = str(uuid.uuid4())
         
         # Parse date for temporal features
-        date_str = item.get('dataResultadoCompra', '') or item.get('data_homologacao', '')
-        try:
-            if 'T' in date_str:
-                date_obj = datetime.strptime(date_str.split('.')[0], '%Y-%m-%dT%H:%M:%S')
-            elif len(date_str) == 7:  # YYYY-MM
-                date_obj = datetime.strptime(date_str, '%Y-%m')
-            else:
-                date_obj = datetime.strptime(date_str, '%Y-%m-%d')
-        except:
+        # `dataResultado` e o campo real do Compras.gov.br, no formato
+        # "2025-06-27 00:00:00.0000000" (espaco, fracao de 7 digitos).
+        date_str = str(item.get('dataResultado')
+                       or item.get('data_homologacao')
+                       or '')
+        date_obj = None
+        if date_str:
+            head = date_str.split('.')[0]
+            for fmt in ('%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S',
+                        '%Y-%m-%d', '%Y-%m'):
+                try:
+                    date_obj = datetime.strptime(head, fmt)
+                    break
+                except ValueError:
+                    continue
+        if date_obj is None:
             # Fallback: use mes_deflacao
             date_obj = datetime.strptime(mes_deflacao + '-01', '%Y-%m-%d')
         
@@ -116,9 +136,13 @@ class FeatureBuilder:
             # Primary key
             'id': item_id,
             
-            # Identifiers (for joins and tracking)
-            'codigo_item_compra': item.get('codigoItem', '')[:50],
-            'numero_contratacao': item.get('numeroControlePNCP', '')[:50],
+            # Identifiers (for joins and tracking).
+            # Nomes reais do payload: idCompraItem / numeroControlePNCPCompra.
+            'codigo_item_compra': _s(item.get('idCompraItem')
+                                     or item.get('codigoItem'), 50),
+            'numero_contratacao': _s(item.get('numeroControlePNCPCompra')
+                                     or item.get('idContratacaoPNCP')
+                                     or item.get('numeroControlePNCP'), 50),
             
             # Temporal
             'data_inclusao_pncp': item.get('dataInclusaoPncp'),
@@ -126,30 +150,42 @@ class FeatureBuilder:
             'mes_homologacao': mes_deflacao,
             
             # Text fields
-            'descricao_bruta': item.get('descricao_bruta', '') or item.get('descricaoDetalhada', ''),
-            'tokens_limpos': item.get('tokens_limpos', []),
+            'descricao_bruta': (item.get('descricao_bruta')
+                                or item.get('descricaodetalhada')
+                                or item.get('descricaoResumida')
+                                or ''),
+            'tokens_limpos': item.get('tokens_limpos') or [],
             'substantivo_canonico': item.get('substantivo_canonico'),
-            'especificacao_tecnica': item.get('especificacao_tecnica', {}),
+            'especificacao_tecnica': item.get('especificacao_tecnica') or {},
             
-            # Unit and price
-            'unidade_medida_original': item.get('unidadeMedida', '')[:20],
-            'unidade_normalizada': item.get('unidade_normalizada', '')[:20],
+            # Unit and price.
+            # `quantidade` e o nome real (havia `quantidadeContratada`, inexistente).
+            'unidade_medida_original': _s(item.get('unidadeMedida'), 20),
+            'unidade_normalizada': _s(item.get('unidade_normalizada'), 20),
             'fator_conversao': item.get('fator_conversao'),
-            'quantidade_contratada': item.get('quantidadeContratada'),
+            'quantidade_contratada': (item.get('quantidade')
+                                      if item.get('quantidade') is not None
+                                      else item.get('quantidadeResultado')),
             'valor_unitario_observado': item.get('valorUnitarioResultado'),
             'valor_unitario_normalizado': valor_deflacionado,
             
             # Target variable
             'log_preco_normalizado': log_preco,
             
-            # Categorical features
-            'catmat_codigo_classe': item.get('codigoClasse', '')[:10],
-            'catmat_codigo_pdm': item.get('codigoPdm', '')[:20],
-            'catmat_codigo_item': item.get('codItemCatalogo', '')[:30],
+            # Categorical features.
+            # codigoClasse e codItemCatalogo chegam como INTEIRO na API --
+            # fatiar direto (`[:10]`) levantava TypeError.
+            'catmat_codigo_classe': _s(item.get('codigoClasse'), 10),
+            'catmat_codigo_pdm': _s(item.get('codigoPdm'), 20),
+            'catmat_codigo_item': _s(item.get('codItemCatalogo'), 30),
+            # Nome do PDM (Padrao Descritivo de Material). E a "familia" do
+            # item no CATMAT -- usado como chave de agrupamento pelos
+            # baselines por familia e para leitura humana dos alertas.
+            'catmat_nome_pdm': _s(item.get('nomePdm'), 120),
             
             # Agency/organization
-            'orgao_cnpj': item.get('orgaoEntidadeCnpj', '')[:18],
-            'orgao_codigo_unidade': item.get('unidadeOrgaoCodigoUnidade', '')[:20],
+            'orgao_cnpj': _s(item.get('orgaoEntidadeCnpj'), 18),
+            'orgao_codigo_unidade': _s(item.get('unidadeOrgaoCodigoUnidade'), 20),
             
             # Competitiveness (placeholder - not in API)
             'num_participantes': None,

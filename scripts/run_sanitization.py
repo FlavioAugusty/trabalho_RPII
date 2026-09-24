@@ -43,8 +43,9 @@ def main():
         print("   python scripts/download_compras_itens.py --meses 12 --ate 2026-04")
         sys.exit(1)
     
-    # Check for JSONL files
-    jsonl_files = list(input_path.glob('*.jsonl.gz'))
+    # Check for JSONL files. Os arquivos ficam em subdiretorios por classe
+    # CATMAT (classe_7510/2025-05.jsonl.gz), por isso a busca e recursiva.
+    jsonl_files = list(input_path.rglob('*.jsonl.gz'))
     if not jsonl_files:
         print(f"❌ No JSONL.gz files found in {input_path}")
         sys.exit(1)

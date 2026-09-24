@@ -56,10 +56,16 @@ class UnitNormalizer:
         # Patterns for embedded quantities in descriptions
         # Examples: "CX C/ 100", "RESMA 500 FOLHAS", "PACOTE 12 UN"
         
+        # A captura da unidade base inclui `resmas?`, `blocos?` e `rolos?`.
+        # Sem `resmas?` o caso documentado no cabecalho deste modulo falhava:
+        # "PAPEL A4 CX C/ 10 RESMAS" nao reconhecia RESMA como base, caia no
+        # fallback "UNIDADE" e perdia a conversao RESMA->FOLHA (fator 500) --
+        # produzindo preco por resma rotulado como preco por folha.
         self.embedded_quantity_pattern = re.compile(
             r'(caixa|cx|resma|pacote|pct|rolo|blister|saco|envelope|fardo)\s*'
             r'(?:c/|com|de)?\s*(\d+)\s*'
-            r'(unidades?|un|u|folhas?|fls?|fl|metros?|m|pecas?|pcs?)?',
+            r'(unidades?|un|u|folhas?|fls?|fl|metros?|m|pecas?|pcs?|'
+            r'resmas?|blocos?|rolos?)?',
             re.IGNORECASE
         )
         
@@ -69,6 +75,137 @@ class UnitNormalizer:
             r'caixa|cx|resma|pacote|pct|rolo|par|duzia|dz|cento)\b',
             re.IGNORECASE
         )
+        
+        # Pattern para o proprio campo `unidadeMedida` da API, que EMBUTE o
+        # multiplicador em 28,6% dos itens reais:
+        #   "Caixa 12,00 UN"   -> (Caixa, 12,00, UN)
+        #   "Bloco 100,00 FL"  -> (Bloco, 100,00, FL)
+        #   "Rolo 50,00 M"     -> (Rolo, 50,00, M)
+        #   "Caixa 500,00 G"   -> (Caixa, 500,00, G)
+        #   "Caixa 50 UN"      -> (Caixa, 50, UN)      [sem decimais]
+        # O numero usa virgula decimal e pode ter separador de milhar em ponto.
+        self.api_unit_pattern = re.compile(
+            r'^\s*([A-Za-zÀ-ÿ]+)\s+'          # container: Caixa, Bloco, Rolo...
+            r'([\d.]+(?:,\d+)?)\s*'            # quantidade: 12,00 | 5000,00 | 50
+            r'([A-Za-zÀ-ÿ²/]*)\s*$',           # unidade base: UN, FL, M, G (pode faltar)
+            re.IGNORECASE
+        )
+        
+        # Unidades coletivas do portugues, sem numero explicito no rotulo.
+        self.collective_units = {
+            'DEZENA': 10.0,
+            'DUZIA': 12.0,
+            'DÚZIA': 12.0,
+            'CENTENA': 100.0,
+            'CENTO': 100.0,
+            'MILHEIRO': 1000.0,
+            'MILHAR': 1000.0,
+            'PAR': 2.0,
+        }
+        
+        # Abreviacoes de unidade base usadas pela API no rotulo de unidade.
+        self.base_unit_abbrev = {
+            'UN': 'UNIDADE', 'U': 'UNIDADE', 'UND': 'UNIDADE',
+            'FL': 'FOLHA', 'FLS': 'FOLHA', 'FO': 'FOLHA',
+            'M': 'METRO', 'MT': 'METRO', 'CM': 'CENTIMETRO', 'MM': 'MILIMETRO',
+            'G': 'GRAMA', 'GR': 'GRAMA', 'KG': 'QUILOGRAMA',
+            'L': 'LITRO', 'LT': 'LITRO', 'ML': 'MILILITRO',
+            'PC': 'PECA', 'PCS': 'PECA',
+        }
+    
+    @staticmethod
+    def _parse_ptbr_number(raw: str) -> Optional[float]:
+        """Converte numero em convencao brasileira ("5.000,00") para float."""
+        if not raw:
+            return None
+        txt = raw.strip()
+        if ',' in txt:
+            # virgula e o separador decimal; ponto e separador de milhar
+            txt = txt.replace('.', '').replace(',', '.')
+        try:
+            return float(txt)
+        except ValueError:
+            return None
+    
+    def parse_api_unit(self, unit_label: str) -> Optional[Tuple[str, float, str]]:
+        """Extrai (container, multiplicador, unidade_base) do rotulo da API.
+
+        O campo `unidadeMedida` do Compras.gov.br frequentemente ja carrega o
+        fator de conversao ("Caixa 12,00 UN"). Sem interpretar isso, o preco de
+        uma caixa de 12 canetas seria comparado com o preco de 1 caneta --
+        exatamente a incomparabilidade que a normalizacao deve eliminar.
+
+        Retorna None quando o rotulo nao embute quantidade utilizavel.
+        """
+        if not unit_label:
+            return None
+        
+        label = ' '.join(unit_label.split())  # colapsa espacos (ha "Unidade  ")
+        if not label:
+            return None
+        
+        upper = label.upper()
+        
+        # Caso 1: unidade coletiva sem numero ("Centena", "Duzia")
+        if upper in self.collective_units:
+            return ('COLETIVA', self.collective_units[upper], 'UNIDADE')
+        
+        # Caso 2: rotulo com quantidade embutida ("Caixa 12,00 UN")
+        match = self.api_unit_pattern.match(label)
+        if not match:
+            return None
+        
+        container = match.group(1).upper()
+        quantity = self._parse_ptbr_number(match.group(2))
+        base_raw = (match.group(3) or '').upper()
+        
+        # "UNIDADE 0,00" existe no dado real (535 itens): quantidade zero nao e
+        # um multiplicador valido -- dividir por ela levantaria ZeroDivisionError.
+        if quantity is None or quantity <= 0:
+            return None
+        
+        # Rotulos como "Unidade 1,00 UN" nao alteram nada.
+        base_unit = self.base_unit_abbrev.get(base_raw, base_raw or 'UNIDADE')
+        
+        return (container, quantity, base_unit)
+    
+    def resolve_simple_unit(self, unit_label: str) -> Optional[str]:
+        """Resolve um rotulo SEM multiplicador para o nome de unidade base.
+
+        Cobre os rotulos mais frequentes do dado real -- "Unidade" (52,3%),
+        "Unidade  " (17,3%) e o artefato "UNIDADE 0,00 " (535 itens), em que o
+        "0,00" nao e quantidade e sim ausencia de quantidade. Nesses casos o
+        preco ja esta na base da propria unidade: o fator e 1, mas sabemos a
+        que unidade o preco se refere -- diferente de nao conseguir resolver.
+
+        Retorna o nome canonico da unidade, ou None se o rotulo for opaco.
+        """
+        if not unit_label:
+            return None
+        
+        label = ' '.join(unit_label.upper().split())
+        
+        # Remove artefato de quantidade nula ("UNIDADE 0,00" -> "UNIDADE").
+        label = re.sub(r'\s+0+(?:[.,]0+)?\s*$', '', label).strip()
+        if not label:
+            return None
+        
+        # Abreviacao conhecida ("UN", "FL", "M", "KG"...)
+        if label in self.base_unit_abbrev:
+            return self.base_unit_abbrev[label]
+        
+        # Nome completo ja canonico ("UNIDADE", "FOLHA", "METRO", "RESMA"...)
+        known_names = {
+            'UNIDADE', 'FOLHA', 'METRO', 'CENTIMETRO', 'MILIMETRO',
+            'GRAMA', 'QUILOGRAMA', 'LITRO', 'MILILITRO', 'PECA',
+            'CAIXA', 'PACOTE', 'ROLO', 'RESMA', 'BLOCO', 'FRASCO',
+            'TUBO', 'JOGO', 'CONJUNTO', 'KIT', 'ENVELOPE', 'FARDO',
+            'SACO', 'POTE', 'GALAO', 'LATA', 'CARTELA', 'PARES',
+        }
+        if label in known_names:
+            return label
+        
+        return None
     
     def _build_default_conversions(self):
         """
@@ -208,12 +345,23 @@ class UnitNormalizer:
         item['fator_conversao'] = None
         item['valor_unitario_normalizado'] = None
         item['normalizacao_sucesso'] = False
+        # `unidade_convertida` distingue "preco efetivamente colocado em base
+        # canonica" de "preco mantido como veio". Sem essa separacao a taxa de
+        # normalizacao fica inflada, porque o caminho de fallback tambem
+        # marcava sucesso.
+        item['unidade_convertida'] = False
+        item['unidade_fonte'] = 'nao_convertida'
         
         # Required fields
-        substantivo = item.get('substantivo_canonico', '').lower()
-        unit_code = item.get('unidadeMedida', '').upper()
+        # NOTA: `.get(chave, default)` NAO protege contra a chave existir com
+        # valor None -- e exatamente o que entities.py grava quando nao acha
+        # substantivo. Dai o `or ''` em cada campo textual.
+        substantivo = (item.get('substantivo_canonico') or '').lower()
+        # Colapsa espacos: o dado real traz "Unidade" (52,3%) e "Unidade  "
+        # (17,3%) como rotulos distintos para a mesma unidade.
+        unit_code = ' '.join((item.get('unidadeMedida') or '').upper().split())
         price = item.get('valorUnitarioResultado')
-        description = item.get('descricao_bruta', '')
+        description = item.get('descricao_bruta') or ''
         
         if not substantivo or price is None or price <= 0:
             return item
@@ -224,8 +372,12 @@ class UnitNormalizer:
             # Default to UNIDADE if product family not recognized
             canonical_unit = 'UNIDADE'
         
-        # Step 2: Check for embedded quantity/unit in description
-        embedded_info = self.extract_embedded_unit_info(description)
+        # Step 2: o rotulo estruturado da API tem PRIORIDADE sobre o texto
+        # livre, porque e dado tabular e cobre 28,6% dos itens
+        # ("Caixa 12,00 UN", "Bloco 100,00 FL", "Rolo 50,00 M").
+        api_info = self.parse_api_unit(item.get('unidadeMedida') or '')
+        embedded_info = api_info or self.extract_embedded_unit_info(description)
+        fonte = 'api_label' if api_info else ('descricao' if embedded_info else None)
         
         if embedded_info:
             container, multiplier, base_unit = embedded_info
@@ -233,35 +385,57 @@ class UnitNormalizer:
             # Calculate total conversion factor
             # Example: "CX C/ 10 RESMAS" → 10 RESMAS → 10 * 500 = 5000 FOLHAS
             total_factor = multiplier
+            # A unidade resultante e a BASE do rotulo, nao a unidade canonica
+            # da familia -- so viram a canonica se houver conversao explicita.
+            # Sem isso, "Bloco 100,00 FL" produzia preco por FOLHA rotulado
+            # como UNIDADE.
+            resulting_unit = base_unit
             
             # Check if base_unit needs further conversion to canonical_unit
-            if base_unit in self.conversion_table:
-                if canonical_unit in self.conversion_table[base_unit]:
-                    total_factor *= self.conversion_table[base_unit][canonical_unit]
+            if base_unit in self.conversion_table and canonical_unit in self.conversion_table[base_unit]:
+                total_factor *= self.conversion_table[base_unit][canonical_unit]
+                resulting_unit = canonical_unit
             elif base_unit == canonical_unit:
                 # Already in canonical form
-                pass
-            else:
-                # Unknown conversion, use multiplier only
-                pass
+                resulting_unit = canonical_unit
             
-            item['unidade_normalizada'] = canonical_unit
+            item['unidade_normalizada'] = resulting_unit
             item['fator_conversao'] = total_factor
             item['valor_unitario_normalizado'] = price / total_factor
             item['normalizacao_sucesso'] = True
+            item['unidade_convertida'] = total_factor != 1.0
+            item['unidade_fonte'] = fonte
         
         else:
             # Step 3: Use API unit code directly
-            # Map official unit code to normalized name
+            # Map official unit code to normalized name.
+            # `unit_code` ja vem com espacos colapsados para nao tratar
+            # "Unidade" e "Unidade  " como duas unidades distintas (elas somam
+            # 69,6% do dado real).
             unit_name = self.official_units.get(unit_code, unit_code)
             
             # Check if conversion is needed
+            resolved_simple = self.resolve_simple_unit(unit_code)
+            
             if unit_name == canonical_unit:
                 # Already in canonical form
                 item['unidade_normalizada'] = canonical_unit
                 item['fator_conversao'] = 1.0
                 item['valor_unitario_normalizado'] = price
                 item['normalizacao_sucesso'] = True
+                item['unidade_convertida'] = True  # base canonica, fator 1
+                item['unidade_fonte'] = 'identidade'
+            
+            elif resolved_simple:
+                # Rotulo simples e conhecido: sabemos a unidade a que o preco
+                # se refere (fator 1), ainda que ela nao seja a unidade
+                # canonica da familia do produto.
+                item['unidade_normalizada'] = resolved_simple
+                item['fator_conversao'] = 1.0
+                item['valor_unitario_normalizado'] = price
+                item['normalizacao_sucesso'] = True
+                item['unidade_convertida'] = True
+                item['unidade_fonte'] = 'identidade'
             
             elif unit_name in self.conversion_table and canonical_unit in self.conversion_table[unit_name]:
                 # Direct conversion available
@@ -270,13 +444,19 @@ class UnitNormalizer:
                 item['fator_conversao'] = factor
                 item['valor_unitario_normalizado'] = price / factor
                 item['normalizacao_sucesso'] = True
+                item['unidade_convertida'] = True
+                item['unidade_fonte'] = 'tabela'
             
             else:
-                # Cannot convert, assume unit as-is
+                # Cannot convert: mantem o preco como veio, mas registra
+                # explicitamente que NAO houve conversao, para que a metrica de
+                # cobertura nao seja inflada.
                 item['unidade_normalizada'] = unit_name
                 item['fator_conversao'] = 1.0
                 item['valor_unitario_normalizado'] = price
-                item['normalizacao_sucesso'] = True  # Mark success even if no conversion
+                item['normalizacao_sucesso'] = True  # item utilizavel
+                item['unidade_convertida'] = False   # mas sem conversao real
+                item['unidade_fonte'] = 'nao_convertida'
         
         return item
     
@@ -320,6 +500,11 @@ class UnitNormalizer:
         # Items with embedded units detected
         embedded_count = sum(1 for item in items if item.get('fator_conversao', 1.0) != 1.0)
         
+        # Cobertura HONESTA: itens efetivamente colocados em base canonica,
+        # separados dos que apenas passaram sem conversao.
+        converted_count = sum(1 for item in items if item.get('unidade_convertida'))
+        fonte_counts = Counter(item.get('unidade_fonte') for item in items)
+        
         return {
             'total_items': total,
             'normalized_successfully': success_count,
@@ -328,7 +513,10 @@ class UnitNormalizer:
             'embedded_detection_rate': 100 * embedded_count / total if total > 0 else 0,
             'unique_normalized_units': len(unit_counts),
             'normalized_unit_distribution': dict(unit_counts.most_common(10)),
-            'avg_conversion_factor': avg_factor
+            'avg_conversion_factor': avg_factor,
+            'items_converted_to_canonical': converted_count,
+            'conversion_rate': 100 * converted_count / total if total > 0 else 0,
+            'conversion_source_distribution': dict(fonte_counts),
         }
 
 

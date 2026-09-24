@@ -17,6 +17,7 @@ which must be chained to create a level index:
     I_t = I_{t-1} × (1 + r_t / 100)
 """
 
+import csv
 import json
 import gzip
 from datetime import datetime
@@ -68,9 +69,28 @@ class IPCADeflator:
         else:
             open_func = lambda p: open(p, 'r', encoding='utf-8')
         
+        # O downloader (src/sources/ipca.py) grava o CSV nativo do BCB/SGS:
+        #     "data";"valor"
+        #     "01/01/1980";"6,62"
+        # (delimitador ';', campos entre aspas, virgula decimal).
+        # O formato JSONL continua aceito para compatibilidade com fixtures
+        # de teste e eventuais exports manuais.
+        is_csv = ipca_path.endswith('.csv') or ipca_path.endswith('.csv.gz')
+        
         with open_func(ipca_path) as f:
-            for line in f:
-                entry = json.loads(line)
+            if is_csv:
+                reader = csv.DictReader(f, delimiter=';', quotechar='"')
+                rows = (
+                    {
+                        'data': (row.get('data') or '').strip().strip('"'),
+                        'valor': (row.get('valor') or '').strip().strip('"'),
+                    }
+                    for row in reader
+                )
+            else:
+                rows = (json.loads(line) for line in f if line.strip())
+            
+            for entry in rows:
                 date_str = entry.get('data', '')  # DD/MM/YYYY
                 value_str = entry.get('valor', '0')
                 
@@ -156,8 +176,13 @@ class IPCADeflator:
         
         # Parse to YYYY-MM format
         if isinstance(date_value, str):
-            # Try common formats
-            for fmt in ['%Y-%m-%dT%H:%M:%S', '%Y-%m-%d', '%Y-%m']:
+            # Try common formats.
+            # `%Y-%m-%d %H:%M:%S` (com espaco) e o formato real de
+            # `dataResultado` no Compras.gov.br: "2025-06-27 00:00:00.0000000".
+            # A fracao de 7 digitos e descartada pelo split('.') abaixo, pois
+            # %f do strptime aceita no maximo 6.
+            for fmt in ['%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S',
+                        '%Y-%m-%d', '%Y-%m']:
                 try:
                     date_obj = datetime.strptime(date_value.split('.')[0], fmt)
                     month_key = date_obj.strftime('%Y-%m')
@@ -281,9 +306,12 @@ def load_and_deflate(input_path: str, output_path: str, ipca_path: str,
     
     # Deflate prices
     print("Deflating prices to base month...")
+    # `dataResultado` e o nome real do campo no payload do Compras.gov.br
+    # (confirmado contra o JSONL bruto). O antigo `dataResultadoCompra` nao
+    # existe e fazia a deflacao falhar em 100% dos itens.
     items = deflator.deflate_batch(
         items,
-        date_field='dataResultadoCompra',  # Adjust based on actual API field name
+        date_field='dataResultado',
         price_field='valor_unitario_normalizado'
     )
     

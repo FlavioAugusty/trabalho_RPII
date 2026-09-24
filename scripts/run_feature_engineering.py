@@ -39,8 +39,8 @@ def main():
                        help='Test end month (YYYY-MM)')
     parser.add_argument('--skip-db', action='store_true',
                        help='Skip database loading (features file only)')
-    parser.add_argument('--ipca', default='data/raw/ipca/ipca.jsonl',
-                       help='IPCA data file')
+    parser.add_argument('--ipca', default='data/raw/ipca/serie_completa.csv',
+                       help='IPCA data file (CSV nativo do BCB/SGS 433)')
     parser.add_argument('--catalog', default='data/raw/compras_catalogo',
                        help='CATMAT catalog directory')
     args = parser.parse_args()

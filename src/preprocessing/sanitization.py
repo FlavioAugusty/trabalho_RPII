@@ -154,10 +154,14 @@ class TextSanitizer:
         - Replace common abbreviation markers (. in "cx." → "cx")
         - Remove other punctuation
         """
-        # Replace common patterns
-        text = re.sub(r'\bCX\.', 'CX', text)  # cx. → cx
-        text = re.sub(r'\bUN\.', 'UN', text)  # un. → un
-        text = re.sub(r'\bC/', 'COM', text)   # c/ → com
+        # Replace common patterns.
+        # ATENCAO: estas regras sao aplicadas DEPOIS do lower() em sanitize(),
+        # portanto os padroes precisam casar texto minusculo. Escritos em
+        # maiusculas, os tres eram codigo morto -- nunca disparavam, e "c/"
+        # sobrevivia intacto ate a tokenizacao.
+        text = re.sub(r'\bcx\.', 'cx', text, flags=re.IGNORECASE)   # cx. -> cx
+        text = re.sub(r'\bun\.', 'un', text, flags=re.IGNORECASE)   # un. -> un
+        text = re.sub(r'\bc/', ' com ', text, flags=re.IGNORECASE)  # c/  -> com
         
         # Keep only alphanumeric, spaces, and % / @ (for units and emails)
         text = re.sub(r'[^a-z0-9\s%/@]', ' ', text)
@@ -320,15 +324,28 @@ def load_and_sanitize_items(input_path: str, output_path: str,
     items = []
     raw_texts = []
     
-    input_files = list(Path(input_path).parent.glob('*.jsonl.gz'))
+    # Os itens ficam em subdiretorios por classe CATMAT
+    # (compras_itens_contratacao/classe_7510/2025-05.jsonl.gz), por isso a
+    # busca e recursiva a partir de `input_path` -- e nao `.parent`.
+    input_files = sorted(Path(input_path).rglob('*.jsonl.gz'))
     
     for file_path in tqdm(input_files, desc="Reading files"):
         with gzip.open(file_path, 'rt', encoding='utf-8') as f:
             for line in f:
                 item = json.loads(line)
-                # Extract description field
-                desc = item.get('descricaoDetalhada', '') or item.get('descricao', '')
+                # Extract description field.
+                # ATENCAO: o payload real do Compras.gov.br usa
+                # `descricaodetalhada` (tudo minusculo), nao `descricaoDetalhada`.
+                # Os demais nomes ficam como fallback defensivo.
+                desc = (item.get('descricaodetalhada')
+                        or item.get('descricaoDetalhada')
+                        or item.get('descricaoResumida')
+                        or item.get('descricao')
+                        or '')
                 if desc:
+                    # `descricao_bruta` e o nome canonico usado por todas as
+                    # etapas seguintes (entities, units, build_features).
+                    item['descricao_bruta'] = desc
                     items.append(item)
                     raw_texts.append(desc)
     

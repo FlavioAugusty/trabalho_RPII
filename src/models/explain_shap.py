@@ -32,16 +32,19 @@ class SHAPExplainer:
     SHAP explainability for tree-based price prediction models.
     """
     
-    def __init__(self, model, model_type: str = 'tree'):
+    def __init__(self, model, model_type: str = 'tree', random_state: int = 42):
         """
         Initialize SHAP explainer.
         
         Args:
             model: Trained model (RF or XGBoost)
             model_type: Type of explainer ('tree' for RF/XGBoost)
+            random_state: semente da amostragem do background, para que a
+                mesma explicacao seja reproduzivel entre execucoes
         """
         self.model = model
         self.model_type = model_type
+        self.random_state = random_state
         self.explainer: Optional[shap.TreeExplainer] = None
     
     def _prepare_explainer(self, X_background: np.ndarray, max_background: int = 100):
@@ -54,9 +57,13 @@ class SHAPExplainer:
         """
         print(f"Initializing SHAP TreeExplainer...")
         
-        # Sample background if too large
+        # Sample background if too large.
+        # Gerador com semente fixa: sem isso, duas execucoes sobre o mesmo
+        # alerta produziam explicacoes diferentes, o que e inaceitavel para um
+        # alerta que precisa sustentar justificativa de ato administrativo.
         if len(X_background) > max_background:
-            indices = np.random.choice(len(X_background), max_background, replace=False)
+            rng = np.random.default_rng(self.random_state)
+            indices = rng.choice(len(X_background), max_background, replace=False)
             X_background = X_background[indices]
         
         print(f"  Background samples: {len(X_background)}")

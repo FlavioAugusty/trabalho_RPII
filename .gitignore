@@ -3,7 +3,22 @@ __pycache__/
 *.pyc
 .env
 
+# Dados: nenhum dado entra no versionamento. Todos sao reproduziveis pelos
+# scripts de ingestao (protocolo idempotente com marcadores .done).
 data/raw/
 data/interim/
 data/processed/
+data/csv/
+data/sample_raw/
 outputs/
+
+# Modelos treinados e logs de execucao sao artefatos, nao fonte.
+# A barra inicial ANCORA o padrao na raiz do repositorio. Sem ela, "models/"
+# casaria qualquer diretorio com esse nome em qualquer nivel -- inclusive
+# `src/models/`, excluindo do versionamento o codigo-fonte dos modelos.
+/models/
+/logs/
+
+# Arquivos temporarios de lock do Excel
+~$*.xlsx
+~$*.xls

@@ -27,10 +27,10 @@ def main():
                        help='Input entity-enriched JSONL file')
     parser.add_argument('--output', default='data/interim/items_normalized.jsonl.gz',
                        help='Output normalized & deflated JSONL file')
-    parser.add_argument('--catalog', default='data/raw/compras_catalogo/unidades_fornecimento.jsonl.gz',
+    parser.add_argument('--catalog', default='data/raw/compras_catalogo/unidade_fornecimento_completo.jsonl.gz',
                        help='CATMAT unit catalog (optional)')
-    parser.add_argument('--ipca', default='data/raw/ipca/ipca.jsonl',
-                       help='IPCA series file')
+    parser.add_argument('--ipca', default='data/raw/ipca/serie_completa.csv',
+                       help='IPCA series file (CSV nativo do BCB/SGS 433)')
     parser.add_argument('--base-month', default='2026-04',
                        help='Base month for deflation (YYYY-MM, default: 2026-04)')
     args = parser.parse_args()

@@ -307,8 +307,8 @@ def main():
     parser = argparse.ArgumentParser(description='Load features into PostgreSQL database')
     parser.add_argument('--features', required=True,
                        help='Path to features.jsonl.gz')
-    parser.add_argument('--ipca', default='data/raw/ipca/ipca.jsonl',
-                       help='Path to IPCA data')
+    parser.add_argument('--ipca', default='data/raw/ipca/serie_completa.csv',
+                       help='Path to IPCA data (CSV nativo do BCB/SGS 433)')
     parser.add_argument('--catalog', default='data/raw/compras_catalogo',
                        help='Path to CATMAT catalog directory')
     parser.add_argument('--skip-catalog', action='store_true',

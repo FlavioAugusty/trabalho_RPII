@@ -1,0 +1,199 @@
+{
+  "volume": {
+    "itens_brutos": 104387,
+    "com_resultado": 85279,
+    "pct_com_resultado": 81.69503865423856,
+    "orcamento_sigiloso": 13914,
+    "por_classe": {
+      "classe_7510": 73911,
+      "classe_7520": 17837,
+      "classe_7530": 501,
+      "classe_7540": 12138
+    },
+    "n_particoes_mensais": 12
+  },
+  "heterogeneidade": {
+    "itens": 79020,
+    "descricoes_distintas": 15136,
+    "razao_descricoes_por_item": 0.1915464439382435,
+    "familias_pdm": 261,
+    "por_familia_top15": {
+      "FITA ADESIVA": {
+        "itens": 6583,
+        "descricoes_distintas": 1214,
+        "razao": 0.18441440072915086
+      },
+      "PASTA ARQUIVO": {
+        "itens": 5491,
+        "descricoes_distintas": 1470,
+        "razao": 0.26771079949007465
+      },
+      "CANETA ESFEROGRÁFICA": {
+        "itens": 3862,
+        "descricoes_distintas": 532,
+        "razao": 0.13775245986535473
+      },
+      "IMPRESSO PADRONIZADO": {
+        "itens": 3476,
+        "descricoes_distintas": 729,
+        "razao": 0.20972382048331414
+      },
+      "ENVELOPE": {
+        "itens": 3054,
+        "descricoes_distintas": 514,
+        "razao": 0.16830386378519974
+      },
+      "CLIPE": {
+        "itens": 2902,
+        "descricoes_distintas": 301,
+        "razao": 0.10372157133011715
+      },
+      "CANETA MARCA-TEXTO": {
+        "itens": 1983,
+        "descricoes_distintas": 185,
+        "razao": 0.09329299041855774
+      },
+      "CADERNO": {
+        "itens": 1854,
+        "descricoes_distintas": 269,
+        "razao": 0.14509169363538296
+      },
+      "GRAMPEADOR": {
+        "itens": 1842,
+        "descricoes_distintas": 265,
+        "razao": 0.14386536373507058
+      },
+      "GRAMPO GRAMPEADOR": {
+        "itens": 1737,
+        "descricoes_distintas": 168,
+        "razao": 0.09671848013816926
+      },
+      "PINCEL QUADRO BRANCO / MAGNÉTICO": {
+        "itens": 1643,
+        "descricoes_distintas": 229,
+        "razao": 0.1393791844187462
+      },
+      "ETIQUETA ADESIVA": {
+        "itens": 1502,
+        "descricoes_distintas": 648,
+        "razao": 0.43142476697736354
+      },
+      "TESOURA": {
+        "itens": 1472,
+        "descricoes_distintas": 188,
+        "razao": 0.12771739130434784
+      },
+      "CANETA HIDROGRÁFICA": {
+        "itens": 1402,
+        "descricoes_distintas": 284,
+        "razao": 0.20256776034236804
+      },
+      "REFIL TINTA": {
+        "itens": 1294,
+        "descricoes_distintas": 221,
+        "razao": 0.17078825347758886
+      }
+    }
+  },
+  "sanitizacao": {
+    "vocab_bruto": 11530,
+    "vocab_limpo": 4176,
+    "reducao_pct": 63.78143972246314
+  },
+  "normalizacao_unidade": {
+    "itens": 85412,
+    "fontes": {
+      "identidade": 59804,
+      "api_label": 25193,
+      "descricao": 268,
+      "nao_convertida": 147
+    },
+    "com_multiplicador": 25196,
+    "pct_com_multiplicador": 29.499367770336722,
+    "mediana_observada": 10.0,
+    "mediana_normalizada": 0.23755,
+    "fator_mediano": 50.0,
+    "unidades_top5": {
+      "UNIDADE": 77227,
+      "FOLHA": 4097,
+      "METRO": 2161,
+      "GRAMA": 665,
+      "MILILITRO": 514
+    }
+  },
+  "precos": {
+    "quantis": {
+      "p1": 0.001334352290683273,
+      "p5": 0.027899440165818044,
+      "p25": 0.5147143087665429,
+      "p50": 2.279251630599904,
+      "p75": 9.775033945927165,
+      "p95": 59.3953,
+      "p99": 324.9722031043217
+    },
+    "media": 9199.010463375736,
+    "max": 699024505.184522,
+    "razao_p99_p50": 142.57846687107042
+  },
+  "qualidade": {
+    "acima_1M": 6,
+    "acima_100k": 30,
+    "acima_10k": 135,
+    "acima_1k": 409,
+    "abaixo_1centavo": 1970,
+    "top5_extremos": [
+      {
+        "preco": 699024505.184522,
+        "quantidade": 1.0,
+        "pdm": "IMPRESSO PADRONIZADO",
+        "descricao": "Impresso Padronizado características adicionais 1: 4ª via papel jornal, comprimento: 230, cor: 1ª via branca, 2ª via ama"
+      },
+      {
+        "preco": 4868847.81,
+        "quantidade": 1.0,
+        "pdm": "PASTA ARQUIVO",
+        "descricao": "PASTA ARQUIVO, MATERIAL: PAPEL ALCALINO , TIPO: cruz 4 abas com vinco , LARGURA: 108,5 CM, ALTURA: 68 CM, COR: BRANCA , "
+      },
+      {
+        "preco": 2992443.000960177,
+        "quantidade": 1.0,
+        "pdm": "ESTOJO",
+        "descricao": "ESTOJO, MATERIAL NÁILON, COMPRIMENTO 21 CM, LARGURA 10 CM, CARACTERÍSTICASADICIONAIS COM ZIPER, COR PRETA"
+      },
+      {
+        "preco": 2422842.84,
+        "quantidade": 1.0,
+        "pdm": "RÉGUA ESCRITÓRIO",
+        "descricao": "RÉGUA ESCRITÓRIO, MATERIAL: PLÁSTICO , COMPRIMENTO: 30 CM, GRADUAÇÃO: CENTÍMETRO , COR: INCOLOR , CARACTERÍSTICAS ADICIO"
+      },
+      {
+        "preco": 2393536.18,
+        "quantidade": 1.0,
+        "pdm": "CADERNO",
+        "descricao": "CADERNO, TIPO: FICHÁRIO , MATERIAL: papel marfim , MATERIAL CAPA: PU , COMPRIMENTO: 22,9 CM, LARGURA: 16,5 CM, QUANTIDAD"
+      }
+    ]
+  },
+  "estimado_vs_resultado": {
+    "n": 85042,
+    "quantis": {
+      "p1": 0.08689839572192513,
+      "p5": 0.18535086327439335,
+      "p25": 0.4392875993853498,
+      "p50": 0.6653919274641709,
+      "p75": 0.9186116785038323,
+      "p95": 1.0,
+      "p99": 1.0
+    },
+    "media": 0.6536663502738236,
+    "n_acima_estimado": 151,
+    "pct_acima_estimado": 0.17755932362832483,
+    "desconto_mediano_pct": 33.460807253582914
+  },
+  "dispersao_intrafamilia": {
+    "n_familias": 211,
+    "razao_p95_p50_mediana": 7.3290125934022665,
+    "razao_p95_p50_media": 38.82848414257603,
+    "razao_p95_p50_max": 2581.047685919074
+  }
+}

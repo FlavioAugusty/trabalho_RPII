@@ -22,7 +22,7 @@ import json
 import gzip
 import pickle
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 import numpy as np
 from scipy import sparse
 from sklearn.ensemble import RandomForestRegressor
@@ -31,6 +31,10 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error
 import pandas as pd
 from tqdm import tqdm
 
+from models.metrics import stack_features as _stack_features
+from models.tabular import FEATURE_NAMES as TABULAR_FEATURE_NAMES
+from models.tabular import TabularEncoder
+
 
 class RFPricePredictor:
     """
@@ -38,7 +42,8 @@ class RFPricePredictor:
     """
     
     def __init__(self, n_estimators: int = 200, max_depth: int = 20,
-                 min_samples_split: int = 10, random_state: int = 42):
+                 min_samples_split: int = 10, max_features='sqrt',
+                 random_state: int = 42):
         """
         Initialize RF predictor.
         
@@ -46,105 +51,45 @@ class RFPricePredictor:
             n_estimators: Number of trees
             max_depth: Maximum tree depth
             min_samples_split: Minimum samples to split
+            max_features: Atributos sorteados por divisao.
+                O default do scikit-learn para REGRESSAO e 1.0, isto e, avaliar
+                TODOS os atributos em cada no. Com 10.001 colunas (n-gramas de
+                caractere + tabulares) isso torna o treino inviavel: medimos
+                ~8 min para 34 arvores, ~48 min para as 200. Alem do custo, usar
+                todos os atributos correlaciona as arvores e reduz o beneficio do
+                ensemble. 'sqrt' (~100 atributos por divisao) e a pratica
+                consagrada para dados textuais de alta dimensao.
             random_state: Random seed for reproducibility
         """
         self.model = RandomForestRegressor(
             n_estimators=n_estimators,
             max_depth=max_depth,
             min_samples_split=min_samples_split,
+            max_features=max_features,
             n_jobs=-1,  # Use all cores
             random_state=random_state,
-            verbose=1
+            verbose=0
         )
         
-        # Label encoders for categorical features
-        self.catmat_encoder = LabelEncoder()
-        self.orgao_encoder = LabelEncoder()
+        # Codificador tabular compartilhado com o XGBoost (ver models.tabular)
+        self.tabular = TabularEncoder()
         
         self.fitted = False
     
     def _build_tabular_features(self, items: List[Dict], fit: bool = False) -> np.ndarray:
+        """Monta a matriz de atributos tabulares.
+
+        Delega para `models.tabular.TabularEncoder`, compartilhado com a outra
+        familia de modelos. Antes existiam duas implementacoes paralelas deste
+        metodo (uma aqui, outra no modulo irmao), que poderiam divergir sem
+        aviso e quebrar a premissa de que RF e XGBoost recebem exatamente os
+        mesmos atributos -- premissa sem a qual o desenho fatorial nao isola o
+        efeito do algoritmo.
         """
-        Build tabular feature matrix.
-        
-        Features:
-        - quantidade_contratada (log-transformed)
-        - catmat_codigo_classe (label encoded)
-        - orgao_cnpj (label encoded, first 8 digits = base CNPJ)
-        - mes_homologacao (ordinal: months since start)
-        
-        Args:
-            items: List of feature dictionaries
-            fit: Whether to fit encoders (True for training only)
-        
-        Returns:
-            Dense numpy array (n_samples, n_tabular_features)
-        """
-        features = []
-        
-        for item in items:
-            # Quantidade (log-transformed, handle 0)
-            qtd = item.get('quantidade_contratada', 1.0)
-            log_qtd = np.log1p(qtd) if qtd > 0 else 0.0
-            
-            # CATMAT class
-            catmat = item.get('catmat_codigo_classe', 'UNKNOWN')
-            
-            # Orgao (use base CNPJ - first 8 digits)
-            cnpj = item.get('orgao_cnpj', '')
-            orgao_base = cnpj[:8] if cnpj else 'UNKNOWN'
-            
-            # Temporal (months since 2025-05)
-            mes = item.get('mes_homologacao', '2025-05')
-            try:
-                year, month = map(int, mes.split('-'))
-                mes_ordinal = (year - 2025) * 12 + (month - 5)  # Months since 2025-05
-            except:
-                mes_ordinal = 0
-            
-            features.append({
-                'log_quantidade': log_qtd,
-                'catmat': catmat,
-                'orgao': orgao_base,
-                'mes_ordinal': mes_ordinal
-            })
-        
-        # Encode categoricals
-        catmat_values = [f['catmat'] for f in features]
-        orgao_values = [f['orgao'] for f in features]
-        
-        if fit:
-            catmat_encoded = self.catmat_encoder.fit_transform(catmat_values)
-            orgao_encoded = self.orgao_encoder.fit_transform(orgao_values)
-        else:
-            # Handle unseen categories
-            catmat_encoded = []
-            for cat in catmat_values:
-                if cat in self.catmat_encoder.classes_:
-                    catmat_encoded.append(self.catmat_encoder.transform([cat])[0])
-                else:
-                    catmat_encoded.append(-1)  # Unseen category marker
-            catmat_encoded = np.array(catmat_encoded)
-            
-            orgao_encoded = []
-            for org in orgao_values:
-                if org in self.orgao_encoder.classes_:
-                    orgao_encoded.append(self.orgao_encoder.transform([org])[0])
-                else:
-                    orgao_encoded.append(-1)
-            orgao_encoded = np.array(orgao_encoded)
-        
-        # Build matrix
-        X_tabular = np.column_stack([
-            [f['log_quantidade'] for f in features],
-            catmat_encoded,
-            orgao_encoded,
-            [f['mes_ordinal'] for f in features]
-        ])
-        
-        return X_tabular
+        return self.tabular.build(items, fit=fit)
     
-    def fit(self, items: List[Dict], X_text: np.ndarray):
+    def fit(self, items: List[Dict], X_text: np.ndarray,
+            y: Optional[np.ndarray] = None):
         """
         Fit RF model on training data.
         
@@ -157,17 +102,19 @@ class RFPricePredictor:
         # Build tabular features
         X_tabular = self._build_tabular_features(items, fit=True)
         
-        # Concatenate text + tabular
-        # Handle sparse TF-IDF
-        if sparse.issparse(X_text):
-            X_text_dense = X_text.toarray()
+        # Concatenate text + tabular.
+        # NAO densificar: em escala real (85k itens x 10.000 n-gramas) o
+        # .toarray() aloca ~6,8 GB em float64 e torna o treino inviavel.
+        # RandomForestRegressor aceita CSR nativamente.
+        X = _stack_features(X_text, X_tabular)
+        
+        # Extract target.
+        # `y` pode ser passado pronto para treinar sobre o alvo WINSORIZADO
+        # sem alterar os itens (ver src/models/metrics.winsorize_target).
+        if y is None:
+            y = np.array([item['log_preco_normalizado'] for item in items])
         else:
-            X_text_dense = X_text
-        
-        X = np.hstack([X_text_dense, X_tabular])
-        
-        # Extract target
-        y = np.array([item['log_preco_normalizado'] for item in items])
+            y = np.asarray(y, dtype=float)
         
         print(f"Feature matrix shape: {X.shape}")
         print(f"  Text features: {X_text.shape[1]}")
@@ -202,13 +149,8 @@ class RFPricePredictor:
         # Build tabular features (no fitting)
         X_tabular = self._build_tabular_features(items, fit=False)
         
-        # Concatenate
-        if sparse.issparse(X_text):
-            X_text_dense = X_text.toarray()
-        else:
-            X_text_dense = X_text
-        
-        X = np.hstack([X_text_dense, X_tabular])
+        # Concatenate (mantendo esparsidade -- ver comentario em fit)
+        X = _stack_features(X_text, X_tabular)
         
         # Predict
         y_pred = self.model.predict(X)
@@ -283,7 +225,11 @@ class RFPricePredictor:
         
         # Build feature names
         n_text = len(text_feature_names)
-        feature_names = text_feature_names + ['log_quantidade', 'catmat_encoded', 'orgao_encoded', 'mes_ordinal']
+        # Os nomes tabulares vem de models.tabular.FEATURE_NAMES, para nao
+        # dessincronizar da matriz efetivamente construida (a lista estava
+        # hardcoded com 4 nomes quando a matriz passou a ter 5 colunas, o que
+        # rotularia as importancias com o atributo errado).
+        feature_names = list(text_feature_names) + list(TABULAR_FEATURE_NAMES)
         
         # Truncate if mismatch (shouldn't happen, but safety)
         if len(feature_names) > len(importances):
@@ -305,8 +251,10 @@ class RFPricePredictor:
         with open(path, 'wb') as f:
             pickle.dump({
                 'model': self.model,
-                'catmat_encoder': self.catmat_encoder,
-                'orgao_encoder': self.orgao_encoder
+                # `tabular` carrega os tres LabelEncoders ajustados. Sem ele o
+                # modelo recarregado codificaria as categorias de outra forma e
+                # produziria predicoes silenciosamente erradas.
+                'tabular': self.tabular,
             }, f)
         
         print(f"✓ Model saved to {path}")
@@ -319,8 +267,7 @@ class RFPricePredictor:
         
         instance = cls()
         instance.model = data['model']
-        instance.catmat_encoder = data['catmat_encoder']
-        instance.orgao_encoder = data['orgao_encoder']
+        instance.tabular = data['tabular']
         instance.fitted = True
         
         print(f"✓ Model loaded from {path}")

@@ -8,6 +8,13 @@ categoria -- roda em segundos.
 from __future__ import annotations
 
 import argparse
+import sys
+from pathlib import Path
+
+# Permite executar tanto como `python -m scripts.download_ipca` quanto
+# `python scripts/download_ipca.py` (neste segundo caso a raiz do projeto
+# nao entra no sys.path automaticamente).
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.sources.ipca import download_ipca
 

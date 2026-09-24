@@ -25,9 +25,23 @@ Example:
 """
 
 import re
+import unicodedata
 from typing import Dict, List, Optional, Tuple
 import spacy
 from collections import defaultdict
+
+
+def _strip_accents(text: str) -> str:
+    """Remove acentos preservando as letras base ("ofício" -> "oficio").
+
+    Necessario porque os padroes de extracao de especificacao tecnica sao
+    escritos sem acento, enquanto as descricoes do Compras.gov.br sao
+    acentuadas. Decompoe em NFD e descarta as marcas combinantes.
+    """
+    if not text:
+        return text
+    decomposed = unicodedata.normalize('NFD', text)
+    return ''.join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
 class EntityExtractor:
@@ -72,9 +86,14 @@ class EntityExtractor:
         )
         
         # Material patterns
+        # Aceita as formas ADJETIVAS flexionadas, nao apenas o substantivo:
+        # o dado real traz "REGUA PLASTICA", "PASTA PLASTICA", "CAPA METALICA".
+        # Sem as variantes de genero, esses itens ficavam sem `material`.
+        # A normalizacao para a forma canonica e feita em `_canonical_material`.
         self.material_pattern = re.compile(
-            r'\b(papel|plastico|metal|madeira|acrilico|vidro|tecido|couro|'
-            r'borracha|latex|pvc|papelao|kraft|sulfite|carbono|reciclado)\b',
+            r'\b(papel|plastic[oa]|metal|metalic[oa]|madeira|acrilic[oa]|vidro|'
+            r'tecido|couro|borracha|latex|pvc|papelao|kraft|sulfite|'
+            r'carbono|reciclad[oa])\b',
             re.IGNORECASE
         )
         
@@ -131,9 +150,20 @@ class EntityExtractor:
         
         # Extract canonical noun
         substantivo = self._extract_canonical_noun(text, tokens_limpos)
+        if substantivo:
+            # Remove acentos do substantivo. Os dois caminhos de extracao
+            # divergiam: o do spaCy devolvia o lema acentuado ("lapis" com
+            # acento) e o de fallback usava `tokens_limpos`, que ja vem sem
+            # acento -- gerando DUAS formas para o mesmo substantivo e
+            # quebrando o agrupamento por familia.
+            substantivo = _strip_accents(substantivo)
         
-        # Extract technical specifications
-        specs = self._extract_specifications(text)
+        # Extract technical specifications.
+        # Os padroes de `_compile_patterns` sao escritos SEM acento
+        # ("oficio", "plastico"), mas a descricao bruta vem acentuada
+        # ("OFICIO" com acento, "PLASTICO" com acento). Sem remover os acentos
+        # aqui, atributos como `formato` e `material` deixavam de ser extraidos.
+        specs = self._extract_specifications(_strip_accents(text))
         
         return {
             'substantivo_canonico': substantivo,
@@ -166,8 +196,12 @@ class EntityExtractor:
             'peca', 'artigo', 'tipo', 'modelo', 'marca'
         }
         
-        # Extract nouns (POS tag NOUN)
-        nouns = [token.lemma_ for token in doc if token.pos_ == 'NOUN']
+        # Extract nouns (POS tag NOUN).
+        # O lematizador do spaCy devolve lemas CAPITALIZADOS quando classifica
+        # o token como nome proprio (ex.: "bloco" -> "Bloco"). Sem o .lower()
+        # abaixo, "bloco" e "Bloco" viram duas categorias distintas e quebram
+        # o agrupamento por substantivo em todas as etapas seguintes.
+        nouns = [token.lemma_.lower() for token in doc if token.pos_ == 'NOUN']
         
         # Find first non-generic noun
         for noun in nouns:
@@ -176,7 +210,7 @@ class EntityExtractor:
         
         # Fallback: use first token from sanitized list
         if tokens_limpos and len(tokens_limpos) > 0:
-            first_token = tokens_limpos[0]
+            first_token = str(tokens_limpos[0]).lower()
             if first_token not in generic_terms and len(first_token) > 2:
                 return first_token
         
@@ -186,6 +220,25 @@ class EntityExtractor:
             return words[0]
         
         return None
+    
+    # Formas flexionadas -> forma canonica do material.
+    _MATERIAL_CANONICO = {
+        'plastica': 'plastico',
+        'metalica': 'metalico',
+        'metalico': 'metal',
+        'acrilica': 'acrilico',
+        'reciclada': 'reciclado',
+    }
+    
+    def _canonical_material(self, match: str) -> str:
+        """Normaliza a forma encontrada para a forma canonica em minusculas.
+
+        Garante que "REGUA PLASTICA" e "MATERIAL PLASTICO" produzam o mesmo
+        valor de `material` -- sem isso, a mesma propriedade fisica geraria
+        duas categorias distintas no agrupamento.
+        """
+        low = match.lower()
+        return self._MATERIAL_CANONICO.get(low, low)
     
     def _extract_specifications(self, text: str) -> Dict:
         """
@@ -211,15 +264,16 @@ class EntityExtractor:
             specs['cor'] = cor_matches[0].lower()
         
         # Material
-        material_matches = self.material_pattern.findall(text)
+        material_matches = [self._canonical_material(m)
+                            for m in self.material_pattern.findall(text)]
         if material_matches:
             # Could be multiple materials, take first non-generic one
             for mat in material_matches:
-                if mat.lower() not in ['papel', 'plastico', 'metal']:
-                    specs['material'] = mat.lower()
+                if mat not in ['papel', 'plastico', 'metal']:
+                    specs['material'] = mat
                     break
             if 'material' not in specs and material_matches:
-                specs['material'] = material_matches[0].lower()
+                specs['material'] = material_matches[0]
         
         # Dimensões
         dim_match = self.dimensoes_pattern.search(text)

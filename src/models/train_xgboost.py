@@ -28,6 +28,10 @@ from scipy import sparse
 import xgboost as xgb
 from sklearn.preprocessing import LabelEncoder
 from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+from models.metrics import stack_features as _stack_features
+from models.tabular import FEATURE_NAMES as TABULAR_FEATURE_NAMES
+from models.tabular import TabularEncoder
 import pandas as pd
 
 
@@ -39,6 +43,8 @@ class XGBPricePredictor:
     def __init__(self, n_estimators: int = 300, max_depth: int = 6,
                  learning_rate: float = 0.05, subsample: float = 0.8,
                  colsample_bytree: float = 0.8, early_stopping_rounds: int = 50,
+                 objective: str = 'reg:squarederror',
+                 eval_metric: str = None,
                  random_state: int = 42):
         """
         Initialize XGBoost predictor.
@@ -50,8 +56,26 @@ class XGBPricePredictor:
             subsample: Subsample ratio of training instances
             colsample_bytree: Subsample ratio of columns
             early_stopping_rounds: Stop if no improvement for N rounds
+            objective: Funcao de perda. Duas opcoes relevantes aqui:
+                'reg:squarederror'  -- minimiza erro QUADRATICO (L2)
+                'reg:absoluteerror' -- minimiza erro ABSOLUTO (L1)
+                Essa escolha nao e cosmetica. A baseline por familia prediz a
+                MEDIANA do grupo, que e o preditor constante otimo em L1; logo
+                ela tende a ganhar em MAE por construcao. Comparar um modelo
+                treinado em L2 contra ela usando MAE mistura dois efeitos:
+                o do modelo e o do descasamento entre perda e metrica. Treinar
+                com 'reg:absoluteerror' torna a comparacao em MAE legitima.
+                Disponivel a partir do xgboost 2.0.
+            eval_metric: metrica do early stopping. Se None, usa 'mae' para
+                objetivo L1 e 'rmse' para L2 -- casando parada com objetivo.
             random_state: Random seed
         """
+        if eval_metric is None:
+            eval_metric = 'mae' if objective == 'reg:absoluteerror' else 'rmse'
+        
+        self.objective = objective
+        self.eval_metric = eval_metric
+        
         self.model = xgb.XGBRegressor(
             n_estimators=n_estimators,
             max_depth=max_depth,
@@ -59,96 +83,37 @@ class XGBPricePredictor:
             subsample=subsample,
             colsample_bytree=colsample_bytree,
             tree_method='hist',  # Faster histogram-based
+            objective=objective,
+            eval_metric=eval_metric,
             random_state=random_state,
-            n_jobs=-1
+            n_jobs=-1,
+            # xgboost >= 2.0: early stopping e configurado no construtor.
+            early_stopping_rounds=early_stopping_rounds,
         )
         
         self.early_stopping_rounds = early_stopping_rounds
         self.best_iteration = None
         
-        # Label encoders (same as RF)
-        self.catmat_encoder = LabelEncoder()
-        self.orgao_encoder = LabelEncoder()
+        # Codificador tabular compartilhado com o Random Forest
+        self.tabular = TabularEncoder()
         
         self.fitted = False
     
     def _build_tabular_features(self, items: List[Dict], fit: bool = False) -> np.ndarray:
+        """Monta a matriz de atributos tabulares.
+
+        Delega para `models.tabular.TabularEncoder`, compartilhado com a outra
+        familia de modelos. Antes existiam duas implementacoes paralelas deste
+        metodo (uma aqui, outra no modulo irmao), que poderiam divergir sem
+        aviso e quebrar a premissa de que RF e XGBoost recebem exatamente os
+        mesmos atributos -- premissa sem a qual o desenho fatorial nao isola o
+        efeito do algoritmo.
         """
-        Build tabular feature matrix (identical to RF).
-        
-        Args:
-            items: Feature dictionaries
-            fit: Whether to fit encoders
-        
-        Returns:
-            Dense array (n_samples, n_tabular_features)
-        """
-        features = []
-        
-        for item in items:
-            # Quantidade (log-transformed)
-            qtd = item.get('quantidade_contratada', 1.0)
-            log_qtd = np.log1p(qtd) if qtd > 0 else 0.0
-            
-            # CATMAT
-            catmat = item.get('catmat_codigo_classe', 'UNKNOWN')
-            
-            # Orgao (base CNPJ)
-            cnpj = item.get('orgao_cnpj', '')
-            orgao_base = cnpj[:8] if cnpj else 'UNKNOWN'
-            
-            # Temporal
-            mes = item.get('mes_homologacao', '2025-05')
-            try:
-                year, month = map(int, mes.split('-'))
-                mes_ordinal = (year - 2025) * 12 + (month - 5)
-            except:
-                mes_ordinal = 0
-            
-            features.append({
-                'log_quantidade': log_qtd,
-                'catmat': catmat,
-                'orgao': orgao_base,
-                'mes_ordinal': mes_ordinal
-            })
-        
-        # Encode categoricals
-        catmat_values = [f['catmat'] for f in features]
-        orgao_values = [f['orgao'] for f in features]
-        
-        if fit:
-            catmat_encoded = self.catmat_encoder.fit_transform(catmat_values)
-            orgao_encoded = self.orgao_encoder.fit_transform(orgao_values)
-        else:
-            # Handle unseen categories
-            catmat_encoded = []
-            for cat in catmat_values:
-                if cat in self.catmat_encoder.classes_:
-                    catmat_encoded.append(self.catmat_encoder.transform([cat])[0])
-                else:
-                    catmat_encoded.append(-1)
-            catmat_encoded = np.array(catmat_encoded)
-            
-            orgao_encoded = []
-            for org in orgao_values:
-                if org in self.orgao_encoder.classes_:
-                    orgao_encoded.append(self.orgao_encoder.transform([org])[0])
-                else:
-                    orgao_encoded.append(-1)
-            orgao_encoded = np.array(orgao_encoded)
-        
-        # Build matrix
-        X_tabular = np.column_stack([
-            [f['log_quantidade'] for f in features],
-            catmat_encoded,
-            orgao_encoded,
-            [f['mes_ordinal'] for f in features]
-        ])
-        
-        return X_tabular
+        return self.tabular.build(items, fit=fit)
     
     def fit(self, items_train: List[Dict], X_text_train: np.ndarray,
-           items_val: Optional[List[Dict]] = None, X_text_val: Optional[np.ndarray] = None):
+           items_val: Optional[List[Dict]] = None, X_text_val: Optional[np.ndarray] = None,
+           y_train: Optional[np.ndarray] = None):
         """
         Fit XGBoost model with early stopping on validation set.
         
@@ -163,12 +128,17 @@ class XGBPricePredictor:
         # Build tabular features
         X_tabular_train = self._build_tabular_features(items_train, fit=True)
         
-        # Concatenate text + tabular
-        if sparse.issparse(X_text_train):
-            X_text_train = X_text_train.toarray()
-        
-        X_train = np.hstack([X_text_train, X_tabular_train])
-        y_train = np.array([item['log_preco_normalizado'] for item in items_train])
+        # Concatenate text + tabular, preservando esparsidade (XGBRegressor
+        # aceita CSR; densificar 85k x 10k custaria ~6,8 GB).
+        X_train = _stack_features(X_text_train, X_tabular_train)
+        # `y_train` pode ser passado pronto para treinar sobre o alvo
+        # WINSORIZADO (ver src/models/metrics.winsorize_target). O alvo de
+        # validacao permanece SEMPRE o original, para que o early stopping seja
+        # avaliado contra o preco de verdade.
+        if y_train is None:
+            y_train = np.array([item['log_preco_normalizado'] for item in items_train])
+        else:
+            y_train = np.asarray(y_train, dtype=float)
         
         print(f"Feature matrix shape: {X_train.shape}")
         print(f"  Text features: {X_text_train.shape[1]}")
@@ -179,10 +149,7 @@ class XGBPricePredictor:
         if items_val is not None and X_text_val is not None:
             X_tabular_val = self._build_tabular_features(items_val, fit=False)
             
-            if sparse.issparse(X_text_val):
-                X_text_val = X_text_val.toarray()
-            
-            X_val = np.hstack([X_text_val, X_tabular_val])
+            X_val = _stack_features(X_text_val, X_tabular_val)
             y_val = np.array([item['log_preco_normalizado'] for item in items_val])
             
             eval_set = [(X_val, y_val)]
@@ -191,10 +158,12 @@ class XGBPricePredictor:
         print()
         
         # Train with early stopping
+        # A partir do xgboost 2.0, `early_stopping_rounds` NAO e mais aceito
+        # em `fit()` -- passou a ser parametro do construtor (ver
+        # _build_model). Passa-lo aqui levanta TypeError.
         self.model.fit(
             X_train, y_train,
             eval_set=eval_set if eval_set else None,
-            early_stopping_rounds=self.early_stopping_rounds if eval_set else None,
             verbose=True
         )
         
@@ -224,10 +193,7 @@ class XGBPricePredictor:
         # Build features
         X_tabular = self._build_tabular_features(items, fit=False)
         
-        if sparse.issparse(X_text):
-            X_text = X_text.toarray()
-        
-        X = np.hstack([X_text, X_tabular])
+        X = _stack_features(X_text, X_tabular)
         
         # Predict
         y_pred = self.model.predict(X)
@@ -300,7 +266,11 @@ class XGBPricePredictor:
         importances = self.model.feature_importances_
         
         # Build feature names
-        feature_names = text_feature_names + ['log_quantidade', 'catmat_encoded', 'orgao_encoded', 'mes_ordinal']
+        # Os nomes tabulares vem de models.tabular.FEATURE_NAMES, para nao
+        # dessincronizar da matriz efetivamente construida (a lista estava
+        # hardcoded com 4 nomes quando a matriz passou a ter 5 colunas, o que
+        # rotularia as importancias com o atributo errado).
+        feature_names = list(text_feature_names) + list(TABULAR_FEATURE_NAMES)
         
         # Safety truncation
         min_len = min(len(feature_names), len(importances))
@@ -321,8 +291,9 @@ class XGBPricePredictor:
         with open(path, 'wb') as f:
             pickle.dump({
                 'model': self.model,
-                'catmat_encoder': self.catmat_encoder,
-                'orgao_encoder': self.orgao_encoder,
+                # `tabular` carrega os tres LabelEncoders ajustados (ver
+                # comentario equivalente no Random Forest).
+                'tabular': self.tabular,
                 'best_iteration': self.best_iteration
             }, f)
         
@@ -336,8 +307,7 @@ class XGBPricePredictor:
         
         instance = cls()
         instance.model = data['model']
-        instance.catmat_encoder = data['catmat_encoder']
-        instance.orgao_encoder = data['orgao_encoder']
+        instance.tabular = data['tabular']
         instance.best_iteration = data.get('best_iteration')
         instance.fitted = True
         

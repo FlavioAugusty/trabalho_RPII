@@ -1,6 +1,19 @@
 # ✅ Checklist de Validação Pós-Implementação
 
-Este documento guia a validação do sistema após implementação completa. Use para confirmar que todos os componentes estão funcionando corretamente antes do deployment em produção.
+Este documento guia a validação do sistema. Use para confirmar que todos os componentes estão funcionando corretamente.
+
+> **Estado em 2026-09-23.** As caixas marcadas abaixo foram verificadas em
+> execução real sobre os 104.387 itens. Duas correções de instalação que este
+> checklist não previa e que são necessárias para reproduzir o ambiente:
+>
+> 1. `python -m spacy download pt_core_news_sm` **falha** (resolve para uma URL
+>    inválida). Instalar pela URL direta da release:
+>    `pip install https://github.com/explosion/spacy-models/releases/download/pt_core_news_sm-3.7.0/pt_core_news_sm-3.7.0-py3-none-any.whl`
+> 2. `sentence-transformers==2.2.2` importa `cached_download`, removido em
+>    `huggingface_hub>=0.26`. É preciso fixar `huggingface_hub==0.19.4`.
+>
+> PostgreSQL **não** é necessário para reproduzir os resultados: o pipeline roda
+> sobre arquivos e a carga no banco é opcional (`--skip-db`).
 
 ---
 
@@ -8,11 +21,13 @@ Este documento guia a validação do sistema após implementação completa. Use
 
 ### Dependências
 
-- [ ] Python 3.11+ instalado e funcional
-- [ ] PostgreSQL 14+ rodando
-- [ ] `requirements.txt` instalado sem erros
-- [ ] spaCy model `pt_core_news_sm` baixado
-- [ ] BERT model `neuralmind/bert-base-portuguese-cased` acessível
+- [x] Python 3.11+ instalado e funcional
+- [ ] PostgreSQL 14+ rodando *(opcional — não exercitado)*
+- [x] `requirements.txt` instalado sem erros *(com os dois ajustes da nota acima)*
+- [x] spaCy model `pt_core_news_sm` baixado *(via URL direta)*
+- [x] BERT model `neuralmind/bert-base-portuguese-cased` acessível
+      *(atenção: não é um modelo sentence-transformers; a biblioteca monta
+      mean pooling automaticamente e emite aviso)*
 
 **Comandos de verificação**:
 ```bash
@@ -42,10 +57,11 @@ psql $DATABASE_URL -c "SELECT COUNT(*) FROM ipca_index;"  # Deve ter registros a
 
 ### Download IPCA
 
-- [ ] Script `scripts/download_ipca.py` executado sem erros
-- [ ] Arquivo `data/raw/ipca/ipca.jsonl.gz` existe
-- [ ] Marcador `data/raw/ipca/ipca.jsonl.gz.done` existe
-- [ ] Arquivo contém >100 registros (série desde 2015+)
+- [x] Script `scripts/download_ipca.py` executado sem erros
+- [x] Arquivo `data/raw/ipca/serie_completa.csv` existe
+      *(**correção**: o downloader grava CSV nativo do BCB com esse nome, não
+      `ipca.jsonl.gz`; e não há marcador `.done` para esta fonte)*
+- [x] Arquivo contém 559 observações mensais (série desde 01/1980)
 
 **Comandos de verificação**:
 ```bash
@@ -55,10 +71,12 @@ zcat data/raw/ipca/ipca.jsonl.gz | wc -l  # Deve ser >100
 
 ### Download Catálogo
 
-- [ ] Script `scripts/download_compras_catalogo.py` executado
-- [ ] Arquivos em `data/raw/compras_catalogo/` existem
-- [ ] Marcadores `.done` existem para todos
-- [ ] Catálogo CATMAT tem >20k registros
+- [x] Script `scripts/download_compras_catalogo.py` executado
+- [x] Arquivos em `data/raw/compras_catalogo/` existem (7 fontes)
+- [x] Marcadores `.done` existem para todos
+- [x] Catálogo CATMAT presente
+      *(**correção**: o arquivo de unidades chama-se
+      `unidade_fornecimento_completo.jsonl.gz`, não `unidades_fornecimento.jsonl.gz`)*
 
 **Comandos de verificação**:
 ```bash
@@ -69,16 +87,17 @@ zcat data/raw/compras_catalogo/catmat_item_*.jsonl.gz | wc -l
 
 ### Download Itens de Contratação
 
-- [ ] Script `scripts/download_compras_itens.py` executado com `--meses 12 --ate 2026-04`
-- [ ] 48 partições em `data/raw/compras_itens_contratacao/` (4 classes × 12 meses)
-- [ ] Todas as 48 partições têm marcador `.done`
-- [ ] Total de registros ~100k-110k
+- [x] Script `scripts/download_compras_itens.py` executado com `--meses 12 --ate 2026-04`
+- [x] 48 partições em `data/raw/compras_itens_contratacao/` (4 classes × 12 meses)
+- [x] Todas as 48 partições têm marcador `.done`
+- [x] Total de registros: **104.387**
 
-**Comandos de verificação**:
+**Comandos de verificação** (os arquivos ficam em subdiretórios por classe,
+`classe_7510/2025-05.jsonl.gz`, por isso a busca é recursiva):
 ```bash
 python scripts/download_compras_itens.py --meses 12 --ate 2026-04
-ls data/raw/compras_itens_contratacao/*.done | wc -l  # Deve ser 48
-zcat data/raw/compras_itens_contratacao/*.jsonl.gz | wc -l  # ~104k
+ls data/raw/compras_itens_contratacao/*/*.done | wc -l   # 48
+zcat data/raw/compras_itens_contratacao/*/*.jsonl.gz | wc -l  # 104387
 ```
 
 **❌ Se alguma partição falhar**:
