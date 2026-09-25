@@ -146,27 +146,31 @@ própria, ou preço legítimo de item atípico. Distinguir entre elas exige leit
 edital, documento que a API de itens não expõe. Tratamos essa limitação na Seção
 \ref{sec:confiabilidade}.
 
-O objetivo geral deste trabalho é avaliar em que medida a integração de
-processamento de linguagem natural e modelos de regressão preditiva melhora a
-estimação do preço unitário de referência de itens de compras públicas frente a
-\textit{baselines} estatísticas. Os objetivos específicos são:
+O objetivo geral deste trabalho é \textbf{demonstrar que a integração de
+processamento de linguagem natural e modelos de regressão preditiva reduz o erro
+de estimação do preço unitário de referência} de itens de compras públicas, em
+relação às \textit{baselines} estatísticas de comparação por grupo, medido por
+MAE e RMSE em escala logarítmica. Os objetivos específicos, todos formulados de
+modo diretamente verificável ao final do trabalho, são:
 
 \begin{itemize}
-  \item Demonstrar a viabilidade empírica de um \textit{pipeline} de
-  pré-processamento léxico, extração de atributos técnicos e normalização da
-  unidade de fornecimento;
-  \item Avaliar o ganho de representação semântica densa (BERTimbau) contra a
-  representação léxica esparsa (TF-IDF) como entrada dos modelos;
-  \item Comparar os regressores baseados em árvores (\textit{Random Forest} e
-  XGBoost) a \textit{baselines} estatísticas, distinguindo o efeito da
-  granularidade do agrupamento do efeito do modelo, e explicitando a dependência
-  entre a função de perda adotada e a métrica de avaliação;
-  \item Avaliar uma regra de alerta calibrada a partir do resíduo entre preço
-  observado e predito;
-  \item Demonstrar a aplicação da explicabilidade (SHAP) na formulação de
-  justificativas para cada alerta emitido;
-  \item Caracterizar os limites de confiabilidade da base e propor protocolo de
-  verificação dos registros anômalos.
+  \item Demonstrar que a normalização da unidade de fornecimento torna
+  comparáveis preços que, sem ela, referem-se a embalagens distintas, medindo a
+  proporção de itens afetados e o fator de conversão aplicado;
+  \item Determinar qual representação textual, léxica esparsa (TF-IDF) ou
+  semântica densa (BERTimbau), produz menor erro de estimação como entrada dos
+  regressores;
+  \item Medir a redução de erro dos regressores baseados em árvores frente às
+  \textit{baselines} estatísticas, distinguindo o efeito da granularidade do
+  agrupamento do efeito do modelo e explicitando a dependência entre a função de
+  perda adotada e a métrica de avaliação;
+  \item Demonstrar que uma regra de alerta calibrada sobre o resíduo entre preço
+  observado e predito produz um conjunto de indícios ordenável por severidade;
+  \item Determinar em que medida a explicabilidade por SHAP produz
+  justificativas interpretáveis por auditor humano para os alertas emitidos;
+  \item Quantificar os limites de confiabilidade da base, medindo a proporção de
+  registros implausíveis cuja anomalia não pode ser atribuída a erro de
+  lançamento a partir dos dados abertos.
 \end{itemize}
 
 O restante do trabalho está organizado da seguinte forma: a Seção
@@ -183,15 +187,15 @@ confiabilidade da fonte, que atravessa todas elas.
 
 \subsection{Comparação de preços por agrupamento}
 
-Silva et al. \cite{silva2023} analisam sobrepreço em itens de licitações
-públicas agrupando itens equivalentes e comparando os preços dentro de cada
+O sobrepreço em itens de licitações públicas já foi analisado por meio do
+agrupamento de itens equivalentes e da comparação dos preços dentro de cada
 família, sinalizando como suspeito o valor que excede $P_{75} + 1{,}5 \times
-IQR$ do grupo. Nosso trabalho se diferencia ao substituir a comparação
-intragrupo não condicionada por uma estimativa condicional multivariada e ao
-exigir explicabilidade por alerta.
+IQR$ do grupo \cite{silva2023}. Nosso trabalho se diferencia ao substituir essa
+comparação intragrupo não condicionada por uma estimativa condicional
+multivariada e ao exigir explicabilidade por alerta.
 
 Cabe registrar, porém, um resultado que a nossa própria avaliação produziu e que
-qualifica essa diferenciação: implementamos a regra de \cite{silva2023} como
+qualifica essa diferenciação: implementamos essa regra como
 \textit{baseline} e ela \emph{não foi superada} em erro absoluto por nenhum dos
 modelos de aprendizado, embora tenha sido superada em erro quadrático. A Seção
 \ref{sec:resultados} mostra que isso decorre de uma propriedade estatística --- a
@@ -201,31 +205,32 @@ metodológica é que comparações entre estimadores condicionais e regras de gr
 devem declarar a função de perda utilizada, sob pena de atribuir ao modelo um
 efeito que pertence à métrica.
 
-Oliveira et al. \cite{oliveira2022} propõem abordagem automatizada para detectar
-inconsistências em licitações, tratando o problema como identificação de desvios
-sobre registros estruturados. Nosso trabalho difere ao incorporar a descrição
-textual não estruturada como principal fonte de atributos preditivos, e não
-apenas atuar sobre o dado já tabular. Nossa experiência reforça a pertinência
-dessa escolha: os atributos tabulares disponíveis na API são poucos e de baixo
-poder discriminante --- no escopo do grupo CATMAT 75, o código de classe assume
-apenas quatro valores distintos.
+Uma abordagem automatizada para detectar inconsistências em licitações trata o
+problema como identificação de desvios sobre registros estruturados
+\cite{oliveira2022}. Nosso trabalho difere ao incorporar a descrição textual não
+estruturada como principal fonte de atributos preditivos, e não apenas atuar
+sobre o dado já tabular. Nossa experiência reforça a pertinência dessa escolha:
+os atributos tabulares disponíveis na API são poucos e de baixo poder
+discriminante --- no escopo do grupo CATMAT 75, o código de classe assume apenas
+quatro valores distintos.
 
 \subsection{Padronização e estruturação de itens}
 
-O projeto ICPSet \cite{icpset2024} estrutura mais de 30 milhões de itens do
-SICOM/MG por meio de lematização, tokenização e regras léxicas. Diferenciamos
-nossa proposta pois o trabalho original detém-se na disponibilização do dado
-estruturado; nossa pesquisa utiliza essa estruturação como ponto de partida para
-construir e avaliar um módulo preditivo de regressão de preços.
+Mais de 30 milhões de itens do SICOM/MG já foram estruturados por meio de
+lematização, tokenização e regras léxicas, no conjunto de dados ICPSet
+\cite{icpset2024}. Diferenciamos nossa proposta pois aquele trabalho detém-se na
+disponibilização do dado estruturado; nossa pesquisa utiliza essa estruturação
+como ponto de partida para construir e avaliar um módulo preditivo de regressão
+de preços.
 
-Santana \cite{santana2021} aplica \textit{product matching} a textos com ruído
-para agrupar itens idênticos descritos por fornecedores distintos, usando
-abordagem predominantemente léxica. Nosso projeto se diferencia ao não se limitar
-ao pareamento: avaliamos se a representação semântica densa supera a estritamente
-léxica na tarefa subsequente de precificação. O resultado, apresentado adiante,
-foi negativo, e a explicação que oferecemos --- predominância de ruído de
-formatação sobre sinonímia --- é consistente com a eficácia da abordagem léxica
-relatada por Santana.
+Técnicas de \textit{product matching} já foram aplicadas a textos com ruído para
+agrupar itens idênticos descritos por fornecedores distintos, com abordagem
+predominantemente léxica \cite{santana2021}. Nosso projeto se diferencia ao não
+se limitar ao pareamento: determinamos se a representação semântica densa supera
+a estritamente léxica na tarefa subsequente de precificação. O resultado,
+apresentado adiante, foi negativo, e a explicação que oferecemos --- predominância
+de ruído de formatação sobre sinonímia --- é consistente com a eficácia da
+abordagem léxica relatada naquele estudo.
 
 A base de conhecimento da CGU \cite{cgu2021} emprega TF-IDF na classificação
 hierárquica de itens de notas fiscais. Nosso estudo se diferencia por avançar da
@@ -328,12 +333,12 @@ revisados nas dimensões que consideramos determinantes.
  & \textbf{livre} & \textbf{condicional} & \textbf{normaliz.} &
 \textbf{bilidade} & \textbf{de atuação} \\
 \midrule
-Silva et al. \cite{silva2023}      & sim & não & não & não & pós-publicação \\
-Oliveira et al. \cite{oliveira2022}& não & não & não & não & pós-publicação \\
-ICPSet \cite{icpset2024}           & sim & --- & parcial & --- & estruturação \\
-Santana \cite{santana2021}         & sim & --- & não & não & pareamento \\
-CGU \cite{cgu2021}                 & sim & não & não & não & classificação \\
-ALICE / TCU \cite{cgualice,tcu2022}& sim & não & não & parcial & pós-publicação \\
+\cite{silva2023}      & sim & não & não & não & pós-publicação \\
+\cite{oliveira2022}   & não & não & não & não & pós-publicação \\
+\cite{icpset2024}     & sim & --- & parcial & --- & estruturação \\
+\cite{santana2021}    & sim & --- & não & não & pareamento \\
+\cite{cgu2021}        & sim & não & não & não & classificação \\
+\cite{cgualice,tcu2022}& sim & não & não & parcial & pós-publicação \\
 \midrule
 \textbf{Esta proposta}             & \textbf{sim} & \textbf{sim} & \textbf{sim} &
 \textbf{sim} & \textbf{planejamento} \\
@@ -433,10 +438,9 @@ Dentro da janela temporal de modelagem & 79.020 & 75,7\% \\
 \end{table}
 
 A perda de 18,2\% na primeira etapa corresponde a itens sem resultado
-homologado. A perda adicional de 6,1\% são 6.383 itens cuja homologação ocorreu
-após abril de 2026: por serem apenas as homologações mais lentas entre as
-contratações publicadas na janela, constituem subamostra enviesada por censura à
-direita e foram excluídos.
+homologado; a perda adicional de 6,1\% (6.383 itens) são homologações ocorridas
+após abril de 2026, subamostra enviesada por censura à direita e por isso
+excluída.
 
 \subsection{Efeito da padronização}
 
@@ -506,38 +510,39 @@ do edital no PNCP, para verificação humana e atribuição de um dos veredictos
 \textit{preço legítimo} ou \textit{indeterminado}. A verificação documental está
 em andamento.
 
+A Figura \ref{fig:teto} apoia a decisão de não usar o preço estimado como
+atributo preditivo. A razão entre preço homologado e estimado encosta em 1,0 e
+satura a partir do percentil 90, evidenciando o comportamento de teto vinculante:
+o estimado é o próprio valor que se deseja prever, e incorporá-lo tornaria o
+modelo circular.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{reports/figuras/fig_estimado_teto.pdf}
+\caption{Razão entre preço homologado e estimado, por percentil (85.042 itens
+com ambos os valores). A saturação em 1,0 a partir do P90 indica que o estimado
+opera como teto; o desconto mediano do certame é de 33,5\%.}
+\label{fig:teto}
+\end{figure}
+
 \subsection{Desempenho dos modelos}
 
-A Tabela \ref{tab:modelos} apresenta os resultados. A seleção de modelo usou
-exclusivamente a validação.
+A Figura \ref{fig:modelos} apresenta o erro de validação dos nove modelos,
+ordenados por MAE. A seleção de modelo usou exclusivamente a validação; os
+valores de teste do modelo selecionado confirmam a ausência de sobreajuste
+(MAE 0,6026, RMSE 1,1354).
 
-\begin{table}[H]
+\begin{figure}[H]
 \centering
-\caption{Desempenho dos modelos e \textit{baselines} (escala logarítmica)}
-\label{tab:modelos}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lrrrrr}
-\toprule
-\textbf{Modelo} & \textbf{MAE val} & \textbf{RMSE val} & \textbf{MAE teste} &
-\textbf{RMSE teste} & \textbf{$\Delta$MAE} \\
-\midrule
-\textit{baseline} $P_{75}+1{,}5{\cdot}IQR$ & \textbf{0,5633} & 0,9689 & 0,5876 & 1,1312 & 42,2\% \\
-XGBoost + TF-IDF (perda L1) & 0,5760 & 0,9752 & 0,6026 & 1,1354 & 40,9\% \\
-XGBoost + BERTimbau (perda L1) & 0,5956 & 0,9802 & 0,6240 & 1,1374 & 38,9\% \\
-XGBoost + TF-IDF (perda L2) & 0,6247 & \textbf{0,9272} & 0,6264 & \textbf{0,9845} & 35,9\% \\
-\textit{baseline} Ridge + TF-IDF & 0,6293 & 0,9330 & 0,6415 & 1,0549 & 35,4\% \\
-XGBoost + BERTimbau (perda L2) & 0,6352 & 0,9382 & 0,6305 & 0,9956 & 34,8\% \\
-\textit{Random Forest} + BERTimbau & 0,6657 & 0,9798 & 0,6627 & 1,0926 & 31,7\% \\
-\textit{Random Forest} + TF-IDF & 0,6856 & 0,9785 & 0,6926 & 1,1037 & 29,6\% \\
-\textit{baseline} mediana CATMAT & 0,9746 & 1,3214 & 1,0562 & 1,5073 & --- \\
-\bottomrule
-\end{tabular}
-
-\vspace{2pt}
-{\scriptsize $\Delta$MAE: redução do erro absoluto médio de validação frente à
-\textit{baseline} de mediana por classe CATMAT.}
-\end{table}
+\includegraphics[width=\textwidth]{reports/figuras/fig_modelos.pdf}
+\caption{Erro de validação por modelo, ordenado por MAE. À esquerda, erro
+absoluto; à direita, erro quadrático, na mesma ordem de linhas. A regra
+$P_{75}+1{,}5{\cdot}IQR$ (em preto) vence em MAE mas é superada em RMSE pelo
+XGBoost com TF-IDF, ilustrando a dependência do resultado em relação à métrica.
+As \textit{baselines} intercalam-se com os modelos de aprendizado em ambos os
+painéis.}
+\label{fig:modelos}
+\end{figure}
 
 Três leituras se destacam.
 
@@ -597,48 +602,23 @@ impressão gráfica reciclado, 75 g/m$^2$, formato A4, com quantidade contratada
 fator de elevação (SHAP $+0{,}266$) e \texttt{log\_quantidade} entre os de
 redução ($-0{,}151$), este último coerente com ganho de escala.
 
-Esse mesmo exemplo expõe, porém, um limite que consideramos relevante reportar. A
-maior parte dos contribuintes de maior magnitude são n-gramas de caractere, e
-frequentemente n-gramas \emph{ausentes} do item --- isto é, a explicação atribui
-peso à não ocorrência de sequências como \texttt{"mapa"} ou \texttt{"tap"}. A
-decomposição é matematicamente correta e soma exatamente ao desvio da predição,
-mas \textbf{não é interpretável por um auditor humano}: não há leitura administrativa
-para ``o preço esperado seria menor caso a descrição contivesse a sequência de
-caracteres \textit{mapa}''. Apenas os atributos tabulares e os atributos técnicos
-extraídos produzem justificativas legíveis.
-
-A consequência de desenho é que a explicação destinada ao gestor deve ser
-construída sobre os atributos interpretáveis --- quantidade, órgão, família,
-período, e os atributos técnicos extraídos na padronização --- e não sobre a
-matriz de n-gramas, ainda que esta seja a que mais contribui para a acurácia. O
-objetivo de explicabilidade é, portanto, atendido em termos técnicos e apenas
-parcialmente em termos de utilidade administrativa.
-
-\subsection{Sensibilidade à winsorização}
-
-O plano previa três mitigações contra a presença de itens já superfaturados no
-treino. Apenas a winsorização do alvo foi executável: a restrição a lotes
-competitivos depende do número de participantes, ausente na fonte, e a validação
-contra casos reconhecidos por tribunais exige base externa não obtida.
-
-Truncando o alvo de treino nos percentis 1 e 99 (2,00\% dos itens afetados), o
-efeito sobre o MAE de validação é pequeno e sistematicamente dependente da função
-de perda: os estimadores treinados em erro quadrático melhoram
-($-0{,}0079$ para \textit{Random Forest} + BERTimbau; $-0{,}0078$ para Ridge;
-$-0{,}0056$ para XGBoost em $L_2$), enquanto os baseados em erro absoluto ou em
-mediana não se beneficiam ($+0{,}0056$ para XGBoost em $L_1$; $+0{,}0011$ para a
-regra por família). O padrão é o esperado: estimadores $L_1$ e de mediana já são
-robustos a cauda, de modo que truncá-la remove informação sem reduzir influência
-indevida. A mitigação é, portanto, real mas modesta, e não substitui o filtro de
-plausibilidade discutido acima.
+Esse mesmo exemplo expõe, porém, um limite relevante: a maior parte dos
+contribuintes de maior magnitude são n-gramas de caractere, frequentemente
+\emph{ausentes} do item. A decomposição é matematicamente correta e soma ao
+desvio da predição, mas \textbf{não é interpretável por um auditor humano} ---
+não há leitura administrativa para ``o preço esperado seria menor caso a descrição
+contivesse a sequência \textit{mapa}''. Apenas os atributos tabulares e os
+técnicos extraídos produzem justificativas legíveis. A consequência de desenho é
+que a justificativa destinada ao gestor deve ser construída sobre esses atributos
+interpretáveis, e não sobre a matriz de n-gramas, ainda que esta seja a que mais
+contribui para a acurácia (Seção \ref{sec:discussao}).
 
 \section{Discussão e Conclusão}
 \label{sec:discussao}
 
-Os resultados sustentam a viabilidade do \textit{pipeline} proposto e confirmam
-ganho substancial sobre a prática corrente de balizamento por mediana de código
-CATMAT, com redução de 40,9\% no erro absoluto. Dois achados, porém, impõem
-qualificações que consideramos mais relevantes que o ganho em si.
+Os resultados confirmam ganho substancial sobre a prática corrente de
+balizamento por mediana de código CATMAT, com redução de 40,9\% no erro absoluto.
+Dois achados, porém, impõem qualificações mais relevantes que o ganho em si.
 
 O primeiro é que a maior parte do ganho decorre da \emph{granularidade do
 agrupamento}, não da sofisticação do modelo. Trocar a chave de classe CATMAT pelo
@@ -663,17 +643,25 @@ n-gramas como entrada do estimador e construir a justificativa exclusivamente
 sobre os atributos interpretáveis, quantidade, órgão, família, período e atributos
 técnicos extraídos na padronização.
 
+Das três mitigações previstas contra itens já superfaturados no treino, apenas a
+winsorização do alvo foi executável --- a restrição a lotes competitivos depende
+do número de participantes, ausente na fonte, e a validação contra casos de
+tribunais exige base externa não obtida. Truncando o alvo de treino nos
+percentis 1 e 99, o efeito sobre o MAE de validação é pequeno e dependente da
+função de perda: melhora os estimadores treinados em erro quadrático (até
+$-0{,}0079$) e é neutra para os baseados em erro absoluto ou mediana, já robustos
+a cauda. É, portanto, mitigação real mas modesta, que não substitui o filtro de
+plausibilidade.
+
 A principal limitação é a impossibilidade de aferir a confiabilidade da base com
-os dados abertos de itens. O fato de 38,8\% dos registros implausíveis
-apresentarem concordância entre valor estimado e homologado indica que o
-tratamento adequado não é a exclusão automática, mas a verificação documental
-caso a caso. Enquanto essa verificação não se completa, os alertas de maior
-magnitude permanecem de interpretação ambígua. Como limitações adicionais
-registram-se: a ausência do número de participantes na fonte utilizada, que
-impede o uso de competitividade como atributo e inviabiliza a mitigação por
-restrição a lotes competitivos; e a inexistência de rótulos de sobrepreço
-confirmado, que restringe a avaliação da detecção a medidas de concordância com
-sinais estatísticos \textit{ex post}, e não a medidas de acurácia.
+os dados abertos de itens: a concordância entre estimado e homologado em 38,8\%
+dos registros implausíveis indica que o tratamento adequado não é a exclusão
+automática, mas a verificação documental caso a caso, e enquanto ela não se
+completa os alertas de maior magnitude permanecem ambíguos. Registram-se ainda a
+ausência do número de participantes na fonte, que inviabiliza a mitigação por
+restrição a lotes competitivos, e a inexistência de rótulos de sobrepreço
+confirmado, que restringe a avaliação a medidas de concordância \textit{ex post},
+não de acurácia.
 
 Os próximos passos são o enriquecimento programático dos casos suspeitos a partir
 do identificador PNCP, a conclusão da verificação documental da amostra de

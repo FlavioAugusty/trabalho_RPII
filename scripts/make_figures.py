@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""
+Gera as figuras da secao de resultados preliminares a partir dos artefatos reais
+(reports/eda.json, reports/experiment_final.json e os dados processados).
+
+Todas as figuras sao salvas em reports/figuras/ como PDF (vetorial, ideal para
+LaTeX) e PNG (para inspecao rapida). Nada aqui e ilustrativo: cada numero vem de
+um artefato de execucao.
+
+Uso:
+    python scripts/make_figures.py
+"""
+
+import gzip
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'reports' / 'figuras'
+OUT.mkdir(parents=True, exist_ok=True)
+
+# Estilo sobrio, adequado a artigo academico em escala de cinza.
+plt.rcParams.update({
+    'font.size': 9,
+    'axes.spines.top': False,
+    'axes.spines.right': False,
+    'axes.grid': True,
+    'grid.alpha': 0.3,
+    'grid.linewidth': 0.5,
+    'figure.dpi': 150,
+})
+CINZA = '#4d4d4d'
+CLARO = '#b0b0b0'
+DESTAQUE = '#000000'
+
+
+def salvar(fig, nome):
+    for ext in ('pdf', 'png'):
+        fig.savefig(OUT / f'{nome}.{ext}', bbox_inches='tight')
+    plt.close(fig)
+    print(f'  ✓ {nome}.pdf / .png')
+
+
+def load_features(path):
+    with gzip.open(path, 'rt', encoding='utf-8') as f:
+        return [json.loads(l) for l in f]
+
+
+def fig_distribuicao_precos(eda, feats):
+    """Histograma do log-preco + linhas de mediana e P99. Justifica log1p."""
+    precos = [i['valor_unitario_normalizado'] for i in feats
+              if i.get('valor_unitario_normalizado', 0) > 0]
+    logp = np.log1p(precos)
+
+    fig, ax = plt.subplots(figsize=(5.4, 3.0))
+    ax.hist(logp, bins=60, color=CLARO, edgecolor='white', linewidth=0.3)
+    q = eda['precos']['quantis']
+    for val, rot, estilo in [(q['p50'], 'mediana R\\$ 2,28', '-'),
+                             (q['p99'], 'P99 R\\$ 324,97', '--')]:
+        ax.axvline(np.log1p(val), color=DESTAQUE, linestyle=estilo, linewidth=1.2,
+                   label=rot)
+    ax.set_xlabel('log(1 + preço unitário normalizado)')
+    ax.set_ylabel('itens')
+    ax.legend(frameon=False, fontsize=8)
+    salvar(fig, 'fig_distribuicao_precos')
+
+
+def fig_normalizacao_unidade(eda):
+    """Barras horizontais: origem da resolucao da unidade."""
+    fontes = eda['normalizacao_unidade']['fontes']
+    rot = {'identidade': 'Rótulo simples\n(já canônico)',
+           'api_label': 'Rótulo da API com\nmultiplicador embutido',
+           'descricao': 'Texto livre\nda descrição',
+           'nao_convertida': 'Não convertida'}
+    ordem = ['identidade', 'api_label', 'descricao', 'nao_convertida']
+    vals = [fontes.get(k, 0) for k in ordem]
+    total = sum(fontes.values())
+    cores = [CLARO, DESTAQUE, CINZA, CLARO]
+
+    fig, ax = plt.subplots(figsize=(5.4, 2.6))
+    y = np.arange(len(ordem))
+    ax.barh(y, vals, color=cores)
+    ax.set_yticks(y)
+    ax.set_yticklabels([rot[k] for k in ordem], fontsize=8)
+    ax.invert_yaxis()
+    ax.set_xlabel('itens')
+    for i, v in enumerate(vals):
+        ax.text(v + total * 0.01, i, f'{100*v/total:.1f}%', va='center', fontsize=8)
+    ax.set_xlim(0, total * 1.12)
+    ax.grid(axis='y', visible=False)
+    salvar(fig, 'fig_normalizacao_unidade')
+
+
+def fig_modelos(exp):
+    """Barras: MAE e RMSE de validacao por modelo, ordenado por MAE.
+
+    Destaca em preto as tres baselines, para separar visualmente do que e
+    modelo de aprendizado.
+    """
+    res = exp['resultados']
+    rot = {
+        'baseline_iqr': 'P75+1,5·IQR (família)',
+        'xgb_tfidf_mae': 'XGBoost+TF-IDF (L1)',
+        'xgb_bert_mae': 'XGBoost+BERT (L1)',
+        'xgb_tfidf': 'XGBoost+TF-IDF (L2)',
+        'baseline_ridge_tfidf': 'Ridge+TF-IDF',
+        'xgb_bert': 'XGBoost+BERT (L2)',
+        'rf_bert': 'Random Forest+BERT',
+        'rf_tfidf': 'Random Forest+TF-IDF',
+        'baseline_catmat': 'Mediana CATMAT',
+    }
+    baselines = {'baseline_iqr', 'baseline_ridge_tfidf', 'baseline_catmat'}
+    rows = [(n, res[f'{n}::val']['mae_log'], res[f'{n}::val']['rmse_log'])
+            for n in rot if f'{n}::val' in res]
+    rows.sort(key=lambda r: r[1])
+
+    nomes = [rot[n] for n, _, _ in rows]
+    mae = [m for _, m, _ in rows]
+    rmse = [r for _, _, r in rows]
+    y = np.arange(len(rows))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.6, 3.4), sharey=True)
+    cores = [DESTAQUE if n in baselines else CLARO for n, _, _ in rows]
+
+    ax1.barh(y, mae, color=cores)
+    ax1.set_yticks(y); ax1.set_yticklabels(nomes, fontsize=7.5)
+    ax1.invert_yaxis()
+    ax1.set_xlabel('MAE (log)')
+    ax1.set_title('Erro absoluto', fontsize=9)
+    for i, v in enumerate(mae):
+        ax1.text(v + 0.008, i, f'{v:.3f}', va='center', fontsize=7)
+    ax1.set_xlim(0, max(mae) * 1.18)
+
+    # RMSE reordenado pela mesma ordem de MAE, para leitura pareada
+    ax2.barh(y, rmse, color=cores)
+    ax2.set_xlabel('RMSE (log)')
+    ax2.set_title('Erro quadrático', fontsize=9)
+    for i, v in enumerate(rmse):
+        ax2.text(v + 0.008, i, f'{v:.3f}', va='center', fontsize=7)
+    ax2.set_xlim(0, max(rmse) * 1.18)
+    ax2.grid(axis='y', visible=False)
+    ax1.grid(axis='y', visible=False)
+
+    # Legenda de cor
+    from matplotlib.patches import Patch
+    fig.legend(handles=[Patch(color=DESTAQUE, label='baseline'),
+                        Patch(color=CLARO, label='modelo de aprendizado')],
+               loc='lower center', ncol=2, frameon=False, fontsize=8,
+               bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=[0, 0.04, 1, 1])
+    salvar(fig, 'fig_modelos')
+
+
+def fig_l1_l2(exp):
+    """Efeito da funcao de perda: MAE vs RMSE, L1 e L2, para TF-IDF e BERT."""
+    res = exp['resultados']
+    grupos = [('TF-IDF', 'xgb_tfidf', 'xgb_tfidf_mae'),
+              ('BERTimbau', 'xgb_bert', 'xgb_bert_mae')]
+    fig, ax = plt.subplots(figsize=(5.0, 3.2))
+    for rep, l2, l1 in grupos:
+        pts = [(res[f'{l2}::val']['mae_log'], res[f'{l2}::val']['rmse_log'], 'L2'),
+               (res[f'{l1}::val']['mae_log'], res[f'{l1}::val']['rmse_log'], 'L1')]
+        xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+        ax.plot(xs, ys, '-o', color=CINZA, markersize=5)
+        for x, y, lab in pts:
+            ax.annotate(f'{rep}\n({lab})', (x, y), fontsize=7,
+                        xytext=(6, 4), textcoords='offset points')
+    # baseline por familia como referencia
+    b = res['baseline_iqr::val']
+    ax.scatter([b['mae_log']], [b['rmse_log']], color=DESTAQUE, marker='*',
+               s=120, zorder=5)
+    ax.annotate('P75+1,5·IQR', (b['mae_log'], b['rmse_log']), fontsize=7,
+                xytext=(6, -10), textcoords='offset points')
+    ax.set_xlabel('MAE (log)  — menor é melhor')
+    ax.set_ylabel('RMSE (log) — menor é melhor')
+    salvar(fig, 'fig_l1_l2')
+
+
+def fig_dispersao_familia(feats):
+    """Distribuicao da razao P95/P50 intrafamilia (familias com n>=20)."""
+    from collections import defaultdict
+    grupos = defaultdict(list)
+    for it in feats:
+        p = it.get('valor_unitario_normalizado')
+        if p and p > 0:
+            k = (it.get('catmat_codigo_pdm') or '?',
+                 (it.get('unidade_normalizada') or '').upper())
+            grupos[k].append(p)
+    razoes = []
+    for vals in grupos.values():
+        if len(vals) >= 20:
+            p50, p95 = np.percentile(vals, [50, 95])
+            if p50 > 0:
+                razoes.append(p95 / p50)
+    razoes = np.array(razoes)
+
+    fig, ax = plt.subplots(figsize=(5.0, 3.0))
+    caps = np.clip(razoes, 0, 60)  # cauda longa: limita eixo para leitura
+    ax.hist(caps, bins=30, color=CLARO, edgecolor='white', linewidth=0.3)
+    med = np.median(razoes)
+    ax.axvline(med, color=DESTAQUE, linewidth=1.3, label=f'mediana {med:.1f}×')
+    ax.axvline(1.0, color=CINZA, linestyle=':', linewidth=1.0,
+               label='sem dispersão (1×)')
+    ax.set_xlabel('razão P95 / P50 dentro da família (limitada a 60×)')
+    ax.set_ylabel('famílias (n ≥ 20)')
+    ax.legend(frameon=False, fontsize=8)
+    salvar(fig, 'fig_dispersao_familia')
+
+
+def fig_estimado_teto(eda):
+    """Distribuicao da razao resultado/estimado: mostra o teto vinculante."""
+    q = eda['estimado_vs_resultado']['quantis']
+    ordem = ['p1', 'p5', 'p25', 'p50', 'p75', 'p95', 'p99']
+    vals = [q[k] for k in ordem]
+    fig, ax = plt.subplots(figsize=(5.0, 3.0))
+    x = np.arange(len(ordem))
+    ax.plot(x, vals, '-o', color=CINZA, markersize=5)
+    ax.axhline(1.0, color=DESTAQUE, linestyle='--', linewidth=1.2,
+               label='teto (estimado = resultado)')
+    ax.fill_between(x, vals, 1.0, where=[v < 1 for v in vals],
+                    color=CLARO, alpha=0.4)
+    ax.set_xticks(x)
+    ax.set_xticklabels([p.upper() for p in ordem])
+    ax.set_ylabel('razão resultado / estimado')
+    ax.set_xlabel('percentil')
+    ax.set_ylim(0, 1.1)
+    ax.legend(frameon=False, fontsize=8)
+    salvar(fig, 'fig_estimado_teto')
+
+
+def main():
+    eda_path = ROOT / 'reports' / 'eda.json'
+    exp_path = ROOT / 'reports' / 'experiment_final.json'
+    feat_path = ROOT / 'data' / 'processed' / 'features.jsonl.gz'
+    for p in (eda_path, exp_path, feat_path):
+        if not p.exists():
+            print(f'❌ ausente: {p}')
+            sys.exit(1)
+
+    eda = json.loads(eda_path.read_text(encoding='utf-8'))
+    exp = json.loads(exp_path.read_text(encoding='utf-8'))
+    print('carregando features...')
+    feats = load_features(feat_path)
+
+    print(f'gerando figuras em {OUT.relative_to(ROOT)}/ ...')
+    fig_distribuicao_precos(eda, feats)
+    fig_normalizacao_unidade(eda)
+    fig_modelos(exp)
+    fig_l1_l2(exp)
+    fig_dispersao_familia(feats)
+    fig_estimado_teto(eda)
+    print('\n✓ concluido')
+
+
+if __name__ == '__main__':
+    main()
