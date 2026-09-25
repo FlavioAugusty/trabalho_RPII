@@ -60,6 +60,16 @@ def main():
     ap.add_argument('--top-n', type=int, default=30,
                     help='Quantos alertas explicar (ordenados por razao de preco)')
     ap.add_argument('--background', type=int, default=200)
+    ap.add_argument('--min-price', type=float, default=None,
+                    help='Filtra alertas por valor observado minimo')
+    ap.add_argument('--max-price', type=float, default=None,
+                    help='Filtra alertas por valor observado maximo. Util para '
+                         'obter exemplos REPRESENTATIVOS: os maiores R_i sao '
+                         'dominados por registros de valor implausivel, que '
+                         'exigem verificacao documental antes de qualquer '
+                         'leitura como sobrepreco')
+    ap.add_argument('--suffix', default='explained',
+                    help='Sufixo do arquivo de saida')
     args = ap.parse_args()
 
     models_dir = Path(args.models_dir)
@@ -114,6 +124,13 @@ def main():
 
     # Alertas, do maior para o menor R_i
     df = pd.read_csv(alerts_csv)
+    n_total = len(df)
+    if args.min_price is not None:
+        df = df[df['valor_observado'] >= args.min_price]
+    if args.max_price is not None:
+        df = df[df['valor_observado'] <= args.max_price]
+    if len(df) != n_total:
+        print(f"filtro de preco: {len(df)} de {n_total} alertas")
     df = df.nlargest(args.top_n, 'razao_preco').reset_index(drop=True)
     print(f"\nExplicando {len(df)} alertas de maior razao de preco...")
 
@@ -156,7 +173,7 @@ def main():
             'explicacao_texto': texto,
         })
 
-    out_csv = reports_dir / f'{args.model}_{args.tag}_alerts_explained.csv'
+    out_csv = reports_dir / f'{args.model}_{args.tag}_alerts_{args.suffix}.csv'
     pd.DataFrame(registros).to_csv(out_csv, index=False)
     print(f"\n✓ {len(registros)} alertas explicados -> {out_csv}")
 
