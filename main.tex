@@ -39,40 +39,42 @@ Flavio Augusto Faustino de Carvalho\inst{1}}
 \maketitle
 
 \begin{resumo}
-O objetivo deste trabalho é avaliar em que medida uma plataforma analítica que
-estima o preço unitário de referência melhora a detecção de sobrepreço em
-compras públicas. O problema que motiva a pesquisa é a ausência de um preço de
-referência comparável por item, decorrente da falta de padronização das
-descrições textuais das contratações brasileiras. O método combina sanitização
-léxica, extração de atributos técnicos, normalização da unidade de fornecimento,
-vetorização textual (TF-IDF e BERTimbau) e regressores baseados em árvores
-(\textit{Random Forest} e XGBoost), com explicabilidade por SHAP. Sobre 104.387
-itens de material de escritório, o pipeline reduz o vocabulário em 63,8\% e
-identifica que 29,5\% dos registros embutem o multiplicador da embalagem no
-próprio rótulo da unidade, o que inviabilizava a comparação direta de preços. O
-melhor modelo reduz o erro absoluto médio em 40,9\% frente à prática corrente de
-comparação pela mediana do código CATMAT. Dois resultados contrariam as
-expectativas iniciais e são discutidos: a representação léxica esparsa superou a
-semântica densa, e uma regra estatística por família não foi superada em erro
-absoluto, ainda que o tenha sido em erro quadrático.
+O objetivo deste trabalho é demonstrar que a integração de processamento de
+linguagem natural e modelos de regressão preditiva reduz o erro de estimação do
+preço unitário de referência de itens de compras públicas. O problema que motiva
+a pesquisa é a ausência de um preço de referência comparável por item, decorrente
+da falta de padronização das descrições textuais das contratações brasileiras.
+Este relatório apresenta os avanços parciais, cobrindo a construção do
+\textit{pipeline} de pré-processamento e a análise exploratória de 104.387 itens
+de material de escritório. Entre os achados, o \textit{pipeline} reduz o
+vocabulário em 63,8\% e identifica que 29,5\% dos registros embutem o
+multiplicador da embalagem no próprio rótulo da unidade, o que inviabilizava a
+comparação direta de preços; que a dispersão de preço persiste dentro da própria
+família, com o percentil 95 chegando a 7,3 vezes a mediana; e que o preço
+estimado pelo órgão opera como teto vinculante, com o certame obtendo desconto
+mediano de 33,5\%. Registra-se ainda uma limitação central: não é possível aferir
+a confiabilidade da base apenas com os dados abertos, pois registros de aparência
+absurda podem corresponder a lotes ou unidades atípicas cujo sentido só o edital
+esclarece. A modelagem preditiva constitui a etapa subsequente.
 \end{resumo}
 
 \begin{abstract}
-This work evaluates to what extent an analytical platform that estimates unit
-reference prices improves overpricing detection in public procurement. The
-motivating problem is the absence of a comparable per-item reference price,
-caused by the lack of standardization in the textual descriptions of Brazilian
-procurement records. The method combines lexical sanitization, technical
-attribute extraction, unit-of-supply normalization, text vectorization (TF-IDF
-and BERTimbau), and tree-based regressors (Random Forest and XGBoost), with
-SHAP-based explainability. Over 104,387 office-supply items, the pipeline
-reduces vocabulary by 63.8\% and finds that 29.5\% of records embed the package
-multiplier in the unit label itself, which prevented direct price comparison.
-The best model reduces mean absolute error by 40.9\% against the current
-practice of comparing medians by CATMAT code. Two findings contradict initial
-expectations and are discussed: the sparse lexical representation outperformed
-the dense semantic one, and a family-level statistical rule was not surpassed in
-absolute error, although it was in squared error.
+This work aims to demonstrate that integrating natural language processing and
+predictive regression models reduces the estimation error of unit reference
+prices for public procurement items. The motivating problem is the absence of a
+comparable per-item reference price, caused by the lack of standardization in the
+textual descriptions of Brazilian procurement records. This report presents
+partial progress, covering the preprocessing pipeline and the exploratory
+analysis of 104,387 office-supply items. Among the findings, the pipeline reduces
+vocabulary by 63.8\% and shows that 29.5\% of records embed the package
+multiplier in the unit label itself, which prevented direct price comparison;
+that price dispersion persists within the same family, with the 95th percentile
+reaching 7.3 times the median; and that the agency's estimated price acts as a
+binding ceiling, with tenders achieving a median discount of 33.5\%. A central
+limitation is also recorded: the reliability of the data cannot be assessed from
+the open item data alone, since seemingly absurd records may correspond to lots
+or atypical units whose meaning only the tender document clarifies. Predictive
+modeling is the subsequent stage.
 \end{abstract}
 
 \section{Introdução}
@@ -384,10 +386,11 @@ gramatura, dimensões, acondicionamento, capacidade).
 
 A \textbf{normalização da unidade de fornecimento} padroniza as unidades por
 dicionários de conversão e, criticamente, interpreta o multiplicador embutido no
-rótulo da API. Por fim, a \textbf{vetorização textual} compara duas matrizes: o
+rótulo da API. Por fim, a \textbf{vetorização textual} comparará duas matrizes: o
 TF-IDF sobre n-gramas de caractere de 3 a 5, que resolve variações ortográficas;
 e o BERTimbau \cite{souza2020}, que gera \textit{embeddings} densos de 768
-dimensões com \textit{pooling} médio.
+dimensões com \textit{pooling} médio, na linha das redes siamesas para
+similaridade de sentenças \cite{reimers2019}.
 
 \subsection{Modelagem preditiva, alerta e avaliação}
 
@@ -402,18 +405,22 @@ e_i = \log(1 + p_i) - \log(1 + \hat{p}_i),
 R_i = \frac{p_i}{\hat{p}_i} \approx \exp(e_i)
 \end{equation}
 
-Um item é sinalizado como indício de sobrepreço quando $R_i > \tau$, com $\tau$
-calibrado por percentis no conjunto de validação. Cada alerta é acompanhado de
-decomposição SHAP \cite{lundberg2017}.
+Um item será sinalizado como indício de sobrepreço quando $R_i > \tau$, com
+$\tau$ calibrado por percentis no conjunto de validação, e cada alerta será
+acompanhado de decomposição SHAP \cite{lundberg2017}.
 
-A partição dos dados é estritamente temporal: treino de 05/2025 a 01/2026,
-validação em 02--03/2026 e teste em 04/2026. Vetorizadores e estatísticas de
-\textit{baseline} são ajustados somente no treino. Três \textit{baselines} servem
-de referência: a mediana histórica por classe CATMAT; a regressão Ridge sobre
-TF-IDF; e a regra $P_{75} + 1{,}5 \times IQR$ por família \cite{silva2023}. A
-qualidade da estimativa é medida por MAE e RMSE em escala logarítmica. Os
-experimentos usam Python com \textit{scikit-learn}, \textit{xgboost} e
-\textit{shap}.
+A partição dos dados é estritamente temporal, para evitar vazamento de
+informação: treino de 05/2025 a 01/2026, validação em 02--03/2026 e teste em
+04/2026. Os regressores previstos são o \textit{Random Forest} \cite{breiman2001} e o
+XGBoost \cite{chen2016}. Vetorizadores e estatísticas de \textit{baseline} serão
+ajustados somente no treino, e a qualidade da estimativa será medida por MAE e
+RMSE em escala logarítmica, tendo como referência três \textit{baselines}: a
+mediana histórica por classe CATMAT, a regressão Ridge sobre TF-IDF e a regra
+$P_{75} + 1{,}5 \times IQR$ por família \cite{silva2023}. Os experimentos
+utilizarão Python com \textit{scikit-learn}, \textit{xgboost} e \textit{shap}.
+Este relatório parcial cobre até a análise exploratória dos dados (Seção
+\ref{sec:resultados}); a modelagem preditiva e a geração de alertas constituem a
+etapa subsequente do cronograma.
 
 \section{Resultados Preliminares}
 \label{sec:resultados}
@@ -530,149 +537,42 @@ opera como teto; o desconto mediano do certame é de 33,5\%.}
 \label{fig:teto}
 \end{figure}
 
-\subsection{Desempenho dos modelos}
-
-A Figura \ref{fig:modelos} apresenta o erro de validação dos nove modelos,
-ordenados por MAE. A seleção de modelo usou exclusivamente a validação; os
-valores de teste do modelo selecionado confirmam a ausência de sobreajuste
-(MAE 0,6026, RMSE 1,1354).
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{fig_modelos}
-\caption{Erro de validação por modelo, ordenado por MAE. À esquerda, erro
-absoluto; à direita, erro quadrático, na mesma ordem de linhas. A regra
-$P_{75}+1{,}5{\cdot}IQR$ (em preto) vence em MAE mas é superada em RMSE pelo
-XGBoost com TF-IDF, ilustrando a dependência do resultado em relação à métrica.
-As \textit{baselines} intercalam-se com os modelos de aprendizado em ambos os
-painéis.}
-\label{fig:modelos}
-\end{figure}
-
-Três leituras se destacam.
-
-\textbf{Contra a prática corrente, o ganho é inequívoco.} A comparação pela
-mediana do código CATMAT apresenta MAE de 0,9746; o melhor modelo atinge 0,5760,
-redução de 40,9\%. Todos os oito concorrentes superam essa referência.
-
-\textbf{A granularidade do agrupamento pesa mais que a escolha do modelo.} As
-\textit{baselines} de mediana por classe CATMAT e por família diferem apenas na
-chave de agrupamento --- quatro valores contra 261 --- e o MAE cai de 0,9746 para
-0,5633. Isolar corretamente a família responde por mais ganho do que qualquer
-modelo avaliado.
-
-\textbf{A regra estatística não foi superada em erro absoluto.} A regra
-$P_{75}+1{,}5{\cdot}IQR$ obtém MAE de 0,5633 contra 0,5760 do melhor modelo, mas
-é superada em RMSE (0,9689 contra 0,9272, 4,3\% melhor). A explicação é
-estatística: a mediana é o preditor constante que minimiza o erro absoluto, de
-modo que uma mediana por família é ótima em $L_1$ quase por construção, enquanto
-os regressores, na configuração padrão, minimizam erro quadrático. Ao treinar o
-XGBoost com objetivo de erro absoluto, o MAE melhora 7,8\% e o RMSE piora 5,2\%,
-reduzindo a distância de 10,9\% para 2,3\% sem revertê-la. Comparações desse tipo
-devem, portanto, declarar a função de perda adotada.
-
-\subsection{Representação textual e geração de alertas}
-
-A representação léxica esparsa superou a densa nas duas comparações com XGBoost,
-que é o algoritmo mais forte (0,5760 contra 0,5956 em perda $L_1$; 0,6247 contra
-0,6352 em $L_2$). O resultado contraria a expectativa inicial e é coerente com a
-natureza do ruído descrita na Seção \ref{sec:introducao}: variação de formatação
-sobre \textit{template} padronizado, que n-gramas de caractere tratam
-diretamente. Registra-se ainda que o \textit{checkpoint} utilizado é o BERTimbau
-com \textit{pooling} médio, e não um modelo ajustado por treino contrastivo para
-similaridade de sentenças.
-
-Com o modelo selecionado, os limiares calibrados na validação são $R_i > 3{,}58$
-(moderado), $8{,}31$ (alto) e $40{,}13$ (crítico), gerando 630 alertas em 5.570
-itens de teste (11,3\%), distribuídos em 283 moderados, 265 altos e 82 críticos.
-
-Um resultado de ordem prática merece destaque: o topo do \textit{ranking} de
-alertas é ocupado pelos registros implausíveis discutidos anteriormente. Entre os
-trinta alertas de maior $R_i$, \emph{nenhum} apresenta valor observado dentro de
-faixa plausível para material de escritório. O maior $R_i$ do conjunto de teste é
-um clipe de papel com valor observado de R\$ 1.980.440,66 contra R\$ 0,0561
-preditos. Sem filtro de plausibilidade prévio --- e sem a verificação documental que
-permita classificar esses casos --- o gestor que consultar os vinte primeiros
-alertas não encontrará casos de sobrepreço propriamente dito. A utilidade
-operacional do sistema depende, portanto, da resolução da questão de
-confiabilidade tratada na Seção \ref{sec:confiabilidade}.
-
-\subsection{Explicabilidade: alcance e limite}
-
-Restringindo a análise a alertas de valor observado plausível, obtém-se exemplos
-representativos do mecanismo. O caso de maior $R_i$ nessa faixa é um papel para
-impressão gráfica reciclado, 75 g/m$^2$, formato A4, com quantidade contratada de
-50 unidades, valor observado de R\$ 370,68 e predito de R\$ 1,76 --- razão de
-134,8$\times$. A decomposição SHAP indica \texttt{catmat\_classe} como principal
-fator de elevação (SHAP $+0{,}266$) e \texttt{log\_quantidade} entre os de
-redução ($-0{,}151$), este último coerente com ganho de escala.
-
-Esse mesmo exemplo expõe, porém, um limite relevante: a maior parte dos
-contribuintes de maior magnitude são n-gramas de caractere, frequentemente
-\emph{ausentes} do item. A decomposição é matematicamente correta e soma ao
-desvio da predição, mas \textbf{não é interpretável por um auditor humano} ---
-não há leitura administrativa para ``o preço esperado seria menor caso a descrição
-contivesse a sequência \textit{mapa}''. Apenas os atributos tabulares e os
-técnicos extraídos produzem justificativas legíveis. A consequência de desenho é
-que a justificativa destinada ao gestor deve ser construída sobre esses atributos
-interpretáveis, e não sobre a matriz de n-gramas, ainda que esta seja a que mais
-contribui para a acurácia (Seção \ref{sec:discussao}).
-
 \section{Discussão e Conclusão}
 \label{sec:discussao}
 
-Os resultados confirmam ganho substancial sobre a prática corrente de
-balizamento por mediana de código CATMAT, com redução de 40,9\% no erro absoluto.
-Dois achados, porém, impõem qualificações mais relevantes que o ganho em si.
+A análise exploratória sustenta, nesta etapa, três conclusões que orientam a fase
+de modelagem.
 
-O primeiro é que a maior parte do ganho decorre da \emph{granularidade do
-agrupamento}, não da sofisticação do modelo. Trocar a chave de classe CATMAT pelo
-padrão descritivo de material, mantendo a mesma estatística, produz redução de
-erro maior que a obtida por qualquer regressor. Isso sugere que investimento em
-padronização e identificação correta de família tem retorno superior ao
-investimento em capacidade preditiva, ao menos neste domínio.
+A primeira é que a padronização das descrições e, sobretudo, a normalização da
+unidade de fornecimento são condição necessária para qualquer comparação de
+preços neste domínio. Sem a interpretação do multiplicador embutido no rótulo da
+unidade, 29,5\% dos itens teriam preços incomparáveis entre si, e a sanitização
+reduziu o vocabulário em 63,8\%. O ruído dominante mostrou-se de formatação sobre
+um \textit{template} semi-padronizado, e não de sinonímia livre --- caracterização
+que orientará a escolha da representação textual na etapa seguinte.
 
-O segundo é que a comparação entre estimadores condicionais e regras de grupo
-depende criticamente da métrica escolhida. Reportar apenas MAE favorece
-estimadores de mediana; reportar apenas RMSE favorece os treinados em erro
-quadrático. Trabalhos que comparem essas famílias sem explicitar a função de
-perda podem atribuir ao método um efeito que pertence à métrica.
+A segunda é que a dispersão de preço persiste mesmo dentro da mesma família e
+unidade canônica: o percentil 95 de uma família típica é 7,3 vezes a sua mediana.
+Isso indica que uma comparação por grupo não condicionada trata como anomalia
+diferenças que podem ser legítimas --- de quantidade, órgão, região ou data --- e
+justifica a estimativa condicional que constitui o objetivo central do trabalho.
 
-Um terceiro achado diz respeito à explicabilidade, e tem consequência de projeto.
-A decomposição SHAP sobre a matriz de n-gramas de caractere é tecnicamente
-correta, mas produz justificativas centradas em sequências de caracteres ---
-muitas vezes ausentes do item --- sem leitura administrativa possível. Há, assim,
-tensão entre a representação que maximiza acurácia e a que sustenta motivação de
-ato administrativo. A saída que propomos é dissociar as duas camadas: manter os
-n-gramas como entrada do estimador e construir a justificativa exclusivamente
-sobre os atributos interpretáveis, quantidade, órgão, família, período e atributos
-técnicos extraídos na padronização.
+A terceira, e principal limitação identificada, é a impossibilidade de aferir a
+confiabilidade da base apenas com os dados abertos de itens. A concordância entre
+valor estimado e homologado em 38,8\% dos registros implausíveis indica que o
+tratamento adequado não é a exclusão automática, mas a verificação documental
+caso a caso. Registra-se ainda a ausência do número de participantes na fonte
+utilizada, que impedirá o uso da competitividade como atributo, e a inexistência
+de rótulos de sobrepreço confirmado, que restringirá a avaliação da detecção a
+medidas de concordância com sinais estatísticos, e não de acurácia.
 
-Das três mitigações previstas contra itens já superfaturados no treino, apenas a
-winsorização do alvo foi executável --- a restrição a lotes competitivos depende
-do número de participantes, ausente na fonte, e a validação contra casos de
-tribunais exige base externa não obtida. Truncando o alvo de treino nos
-percentis 1 e 99, o efeito sobre o MAE de validação é pequeno e dependente da
-função de perda: melhora os estimadores treinados em erro quadrático (até
-$-0{,}0079$) e é neutra para os baseados em erro absoluto ou mediana, já robustos
-a cauda. É, portanto, mitigação real mas modesta, que não substitui o filtro de
-plausibilidade.
-
-A principal limitação é a impossibilidade de aferir a confiabilidade da base com
-os dados abertos de itens: a concordância entre estimado e homologado em 38,8\%
-dos registros implausíveis indica que o tratamento adequado não é a exclusão
-automática, mas a verificação documental caso a caso, e enquanto ela não se
-completa os alertas de maior magnitude permanecem ambíguos. Registram-se ainda a
-ausência do número de participantes na fonte, que inviabiliza a mitigação por
-restrição a lotes competitivos, e a inexistência de rótulos de sobrepreço
-confirmado, que restringe a avaliação a medidas de concordância \textit{ex post},
-não de acurácia.
-
-Os próximos passos são o enriquecimento programático dos casos suspeitos a partir
-do identificador PNCP, a conclusão da verificação documental da amostra de
-triagem, a rotulagem manual independente da amostra de 500 pares para avaliação
-da padronização por F1 pareado e $\kappa$ de Cohen, e a incorporação de filtro de
-plausibilidade anterior à geração de alertas.
+Os próximos passos, correspondentes à etapa de modelagem do cronograma, são: o
+treinamento e a avaliação dos regressores frente às \textit{baselines}
+estatísticas; o enriquecimento programático dos registros implausíveis a partir
+do identificador PNCP, com a conclusão de sua verificação documental; a rotulagem
+manual independente da amostra de 500 pares, para avaliação da padronização por
+F1 pareado e $\kappa$ de Cohen; e a incorporação de um filtro de plausibilidade
+anterior à geração de alertas.
 
 \begin{thebibliography}{99}
 \small
