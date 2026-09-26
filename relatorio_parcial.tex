@@ -3,6 +3,11 @@
 \usepackage{sbc-template}
 
 \usepackage{graphicx,url}
+% Procura as figuras em varios locais, para funcionar tanto se elas estiverem
+% em reports/figuras/ quanto soltas na mesma pasta do .tex (padrao do Overleaf
+% ao subir arquivos avulsos). Sem extensao no \includegraphics, o LaTeX escolhe
+% automaticamente entre .pdf e .png conforme o que estiver presente.
+\graphicspath{{reports/figuras/}{figuras/}{./}}
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
 \usepackage{amsmath,amssymb}
@@ -518,7 +523,7 @@ modelo circular.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.66\textwidth]{reports/figuras/fig_estimado_teto.pdf}
+\includegraphics[width=0.66\textwidth]{fig_estimado_teto}
 \caption{Razão entre preço homologado e estimado, por percentil (85.042 itens
 com ambos os valores). A saturação em 1,0 a partir do P90 indica que o estimado
 opera como teto; o desconto mediano do certame é de 33,5\%.}
@@ -534,7 +539,7 @@ valores de teste do modelo selecionado confirmam a ausência de sobreajuste
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{reports/figuras/fig_modelos.pdf}
+\includegraphics[width=\textwidth]{fig_modelos}
 \caption{Erro de validação por modelo, ordenado por MAE. À esquerda, erro
 absoluto; à direita, erro quadrático, na mesma ordem de linhas. A regra
 $P_{75}+1{,}5{\cdot}IQR$ (em preto) vence em MAE mas é superada em RMSE pelo
