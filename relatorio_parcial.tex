@@ -463,45 +463,56 @@ desejado: a etapa colapsa variantes grafadas de um mesmo termo sem descartar
 conteúdo informativo.
 
 A extração de atributos cobre 100,0\% dos itens quanto ao substantivo canônico e
-94,4\% quanto a ao menos um atributo técnico. A Tabela \ref{tab:unidade} resume o
+94,4\% quanto a ao menos um atributo técnico. A Figura \ref{fig:unidade} resume o
 efeito da normalização da unidade de fornecimento, a etapa de maior impacto sobre
-a comparabilidade.
+a comparabilidade: em 29,5\% dos itens o multiplicador da embalagem estava
+embutido no rótulo estruturado da API. Nesses 25.196 itens, o fator de conversão
+mediano é de 50$\times$, e o preço mediano cai de R\$ 10,00 (observado) para
+R\$ 0,24 (normalizado) --- é a diferença entre comparar o preço de uma caixa e o de
+uma unidade.
 
-\begin{table}[H]
+\begin{figure}[H]
 \centering
-\caption{Normalização da unidade de fornecimento (85.412 itens)}
-\label{tab:unidade}
-\footnotesize
-\begin{tabular}{lrr}
-\toprule
-\textbf{Origem da resolução da unidade} & \textbf{Itens} & \textbf{\%} \\
-\midrule
-Rótulo estruturado da API, com multiplicador embutido & 25.193 & 29,5\% \\
-Rótulo simples já canônico & 59.804 & 70,0\% \\
-Texto livre da descrição & 268 & 0,3\% \\
-Não convertida & 147 & 0,2\% \\
-\midrule
-\multicolumn{3}{l}{\textit{Nos 25.196 itens com multiplicador aplicado:}} \\
-\quad fator de conversão mediano & \multicolumn{2}{r}{50,0$\times$} \\
-\quad preço mediano observado & \multicolumn{2}{r}{R\$ 10,0000} \\
-\quad preço mediano normalizado & \multicolumn{2}{r}{R\$ 0,2376} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=0.82\textwidth]{fig_normalizacao_unidade}
+\caption{Origem da resolução da unidade de fornecimento (85.412 itens). Os
+29,5\% cujo rótulo embute o multiplicador (por exemplo, \texttt{"Caixa 12,00 UN"})
+teriam preço incomparável sem a conversão.}
+\label{fig:unidade}
+\end{figure}
 
 \subsection{Distribuição de preços e dispersão intrafamília}
 
 O preço unitário normalizado tem mediana de R\$ 2,2793, percentil 99 de
 R\$ 324,97 e máximo de R\$ 699.024.505,18. A média, R\$ 9.199,01, é quatro mil
-vezes a mediana --- distribuição dominada por valores extremos, o que justifica
-modelar $\log(1+p)$.
+vezes a mediana --- distribuição dominada por valores extremos (Figura
+\ref{fig:precos}), o que justifica modelar $\log(1+p)$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_distribuicao_precos}
+\caption{Distribuição do preço unitário normalizado, em escala logarítmica
+$\log(1+p)$. A forte assimetria à direita e a longa cauda superior motivam a
+transformação logarítmica do alvo.}
+\label{fig:precos}
+\end{figure}
 
 Entre as 211 famílias com ao menos vinte itens, a razão entre o percentil 95 e a
 mediana \emph{interna} à família tem valor mediano de 7,3$\times$ e média de
-38,8$\times$. Ou seja: mesmo após padronizar a descrição, converter a unidade e
-deflacionar o valor, persiste dispersão substancial dentro do grupo. Parte dela é
-legítima --- quantidade, órgão, região, data --- e é precisamente essa parcela que
-a estimativa condicional isola.
+38,8$\times$ (Figura \ref{fig:dispersao}). Ou seja: mesmo após padronizar a
+descrição, converter a unidade e deflacionar o valor, persiste dispersão
+substancial dentro do grupo. Parte dela é legítima --- quantidade, órgão, região,
+data --- e é precisamente essa parcela que a estimativa condicional isola, o que
+constitui a motivação central da fase de modelagem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_dispersao_familia}
+\caption{Dispersão de preço \emph{dentro} de cada família (razão P95/P50), para
+as 211 famílias com pelo menos vinte itens. A cauda é truncada em 60$\times$ para
+leitura; a mediana de 7,3$\times$ mostra que a padronização, sozinha, não torna
+os preços homogêneos.}
+\label{fig:dispersao}
+\end{figure}
 
 \subsection{Triagem dos registros implausíveis}
 
