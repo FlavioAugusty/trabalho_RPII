@@ -35,9 +35,15 @@ plt.rcParams.update({
     'grid.linewidth': 0.5,
     'figure.dpi': 150,
 })
-CINZA = '#4d4d4d'
-CLARO = '#b0b0b0'
-DESTAQUE = '#000000'
+# Paleta de cores sobria, distinguivel tambem em impressao P&B pela luminosidade.
+AZUL = '#2c6fbb'       # cor primaria (barras, histogramas)
+LARANJA = '#e67e22'    # destaque / categoria de interesse
+VERDE = '#27ae60'      # linhas de referencia positivas
+VERMELHO = '#c0392b'   # limiares / linhas criticas
+CINZA = '#7f8c8d'      # elementos secundarios
+# Aliases mantidos para compatibilidade com o codigo existente.
+CLARO = AZUL
+DESTAQUE = LARANJA
 
 
 def salvar(fig, nome):
@@ -59,11 +65,11 @@ def fig_distribuicao_precos(eda, feats):
     logp = np.log1p(precos)
 
     fig, ax = plt.subplots(figsize=(5.4, 3.0))
-    ax.hist(logp, bins=60, color=CLARO, edgecolor='white', linewidth=0.3)
+    ax.hist(logp, bins=60, color=AZUL, edgecolor='white', linewidth=0.3)
     q = eda['precos']['quantis']
-    for val, rot, estilo in [(q['p50'], 'mediana R\\$ 2,28', '-'),
-                             (q['p99'], 'P99 R\\$ 324,97', '--')]:
-        ax.axvline(np.log1p(val), color=DESTAQUE, linestyle=estilo, linewidth=1.2,
+    for val, rot, cor in [(q['p50'], 'mediana R\\$ 2,28', VERDE),
+                          (q['p99'], 'P99 R\\$ 324,97', VERMELHO)]:
+        ax.axvline(np.log1p(val), color=cor, linestyle='--', linewidth=1.6,
                    label=rot)
     ax.set_xlabel('log(1 + preço unitário normalizado)')
     ax.set_ylabel('itens')
@@ -81,7 +87,8 @@ def fig_normalizacao_unidade(eda):
     ordem = ['identidade', 'api_label', 'descricao', 'nao_convertida']
     vals = [fontes.get(k, 0) for k in ordem]
     total = sum(fontes.values())
-    cores = [CLARO, DESTAQUE, CINZA, CLARO]
+    # Laranja destaca a categoria de interesse (multiplicador embutido).
+    cores = [AZUL, LARANJA, CINZA, VERMELHO]
 
     fig, ax = plt.subplots(figsize=(5.4, 2.6))
     y = np.arange(len(ordem))
@@ -126,7 +133,7 @@ def fig_modelos(exp):
     y = np.arange(len(rows))
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.6, 3.4), sharey=True)
-    cores = [DESTAQUE if n in baselines else CLARO for n, _, _ in rows]
+    cores = [LARANJA if n in baselines else AZUL for n, _, _ in rows]
 
     ax1.barh(y, mae, color=cores)
     ax1.set_yticks(y); ax1.set_yticklabels(nomes, fontsize=7.5)
@@ -149,8 +156,8 @@ def fig_modelos(exp):
 
     # Legenda de cor
     from matplotlib.patches import Patch
-    fig.legend(handles=[Patch(color=DESTAQUE, label='baseline'),
-                        Patch(color=CLARO, label='modelo de aprendizado')],
+    fig.legend(handles=[Patch(color=LARANJA, label='baseline'),
+                        Patch(color=AZUL, label='modelo de aprendizado')],
                loc='lower center', ncol=2, frameon=False, fontsize=8,
                bbox_to_anchor=(0.5, -0.04))
     fig.tight_layout(rect=[0, 0.04, 1, 1])
@@ -167,14 +174,15 @@ def fig_l1_l2(exp):
         pts = [(res[f'{l2}::val']['mae_log'], res[f'{l2}::val']['rmse_log'], 'L2'),
                (res[f'{l1}::val']['mae_log'], res[f'{l1}::val']['rmse_log'], 'L1')]
         xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
-        ax.plot(xs, ys, '-o', color=CINZA, markersize=5)
+        cor = AZUL if rep == 'TF-IDF' else VERDE
+        ax.plot(xs, ys, '-o', color=cor, markersize=6, label=rep)
         for x, y, lab in pts:
             ax.annotate(f'{rep}\n({lab})', (x, y), fontsize=7,
                         xytext=(6, 4), textcoords='offset points')
     # baseline por familia como referencia
     b = res['baseline_iqr::val']
-    ax.scatter([b['mae_log']], [b['rmse_log']], color=DESTAQUE, marker='*',
-               s=120, zorder=5)
+    ax.scatter([b['mae_log']], [b['rmse_log']], color=LARANJA, marker='*',
+               s=140, zorder=5)
     ax.annotate('P75+1,5·IQR', (b['mae_log'], b['rmse_log']), fontsize=7,
                 xytext=(6, -10), textcoords='offset points')
     ax.set_xlabel('MAE (log)  — menor é melhor')
@@ -202,10 +210,10 @@ def fig_dispersao_familia(feats):
 
     fig, ax = plt.subplots(figsize=(5.0, 3.0))
     caps = np.clip(razoes, 0, 60)  # cauda longa: limita eixo para leitura
-    ax.hist(caps, bins=30, color=CLARO, edgecolor='white', linewidth=0.3)
+    ax.hist(caps, bins=30, color=AZUL, edgecolor='white', linewidth=0.3)
     med = np.median(razoes)
-    ax.axvline(med, color=DESTAQUE, linewidth=1.3, label=f'mediana {med:.1f}×')
-    ax.axvline(1.0, color=CINZA, linestyle=':', linewidth=1.0,
+    ax.axvline(med, color=LARANJA, linewidth=1.8, label=f'mediana {med:.1f}×')
+    ax.axvline(1.0, color=VERDE, linestyle=':', linewidth=1.4,
                label='sem dispersão (1×)')
     ax.set_xlabel('razão P95 / P50 dentro da família (limitada a 60×)')
     ax.set_ylabel('famílias (n ≥ 20)')
@@ -220,11 +228,11 @@ def fig_estimado_teto(eda):
     vals = [q[k] for k in ordem]
     fig, ax = plt.subplots(figsize=(5.0, 3.0))
     x = np.arange(len(ordem))
-    ax.plot(x, vals, '-o', color=CINZA, markersize=5)
-    ax.axhline(1.0, color=DESTAQUE, linestyle='--', linewidth=1.2,
+    ax.plot(x, vals, '-o', color=AZUL, markersize=6, linewidth=1.8)
+    ax.axhline(1.0, color=VERMELHO, linestyle='--', linewidth=1.6,
                label='teto (estimado = resultado)')
     ax.fill_between(x, vals, 1.0, where=[v < 1 for v in vals],
-                    color=CLARO, alpha=0.4)
+                    color=AZUL, alpha=0.15)
     ax.set_xticks(x)
     ax.set_xticklabels([p.upper() for p in ordem])
     ax.set_ylabel('razão resultado / estimado')
