@@ -17,6 +17,23 @@
 \usepackage{enumitem}
 \setlist{nosep,topsep=2pt,partopsep=0pt}
 
+% \citetab{chave}: escreve a referencia no formato "Autor et al. (ano)" a partir
+% do rotulo do \bibitem (ex.: [Silva et al. 2023] -> Silva et al. (2023)). Usado
+% na tabela de trabalhos correlatos, onde o autor aparece sem colchetes, sem
+% digitar nome e ano manualmente: o LaTeX continua gerenciando a referencia.
+\ExplSyntaxOn
+\NewDocumentCommand{\citetab}{m}{
+  \cs_if_exist:cTF {b@#1}
+    {
+      \tl_set:Nv \l_tmpa_tl {b@#1}
+      \seq_set_split:NnV \l_tmpa_seq {~} \l_tmpa_tl
+      \seq_pop_right:NN \l_tmpa_seq \l_tmpb_tl
+      \seq_use:Nn \l_tmpa_seq {~} ~ (\l_tmpb_tl)
+    }
+    { \textbf{??} }
+}
+\ExplSyntaxOff
+
 \setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}
 
@@ -342,44 +359,38 @@ estimativa elaborada no planejamento, e não na disputa.
 \centering
 \caption{Comparativo entre abordagens da literatura e este trabalho}
 \label{tab:correlatos}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-% Colunas alinhadas a esquerda: justificadas, celulas estreitas abrem grandes
-% espacos entre palavras.
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.15cm}%
->{\raggedright\arraybackslash}p{3.1cm}%
->{\raggedright\arraybackslash}p{2.7cm}%
->{\raggedright\arraybackslash}X@{}}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.55cm}p{3.15cm}p{3.05cm}X@{}}
 \toprule
 \textbf{Referência} & \textbf{Método} & \textbf{Dados Utilizados} &
 \textbf{Contribuição deste Trabalho} \\
 \midrule
-\cite{silva2023} & Agrupamento + regra $Q_3+1{,}5\cdot IQR$ & Itens de licitações
-públicas & Estimativa condicional a quantidade, órgão e período, com
-explicação por alerta. \\
-\cite{silva2024} & Três estratégias de agrupamento + IQR & SICOM (MG), com casos
-anotados & Mostra que a vantagem da regra em MAE decorre da função de perda. \\
-\cite{araujo2024} & \textit{Isolation Forest}, LOF e \textit{One-Class SVM} &
-Propostas em licitações (PB) & Alerta como razão entre preço observado e
-predito, diretamente interpretável. \\
-\cite{oliveira2024icpset} & Padronização léxica e extração de atributos & 30 mi
-de itens do SICOM (MG) & Usa a estruturação como entrada de um módulo
-preditivo de preços. \\
-\cite{brum2024} & Oito representações para agrupamento não supervisionado & 2 mi
-de itens de compras & Estende a comparação de representações à regressão de
-preços. \\
-\cite{costa2024} & Banco de preços com desambiguação de itens & Licitações,
-contratos e NF-e (MG) & Preço de referência condicional e justificado por
-SHAP. \\
-\cite{santana2021} & \textit{Product matching} léxico & Descrições de
+\citetab{silva2023} & Agrupamento e regra IQR & Licitações públicas &
+Estima o preço condicionado à compra. \\
+\citetab{silva2024} & Três agrupamentos e regra IQR & SICOM (MG), com casos
+anotados & Atribui a vantagem da regra à função de perda. \\
+\citetab{araujo2024} & \textit{Isolation Forest}, LOF e \textit{One-Class SVM} &
+Propostas em licitações (PB) & Expressa o alerta como razão entre preço
+observado e predito. \\
+\citetab{oliveira2024icpset} & Padronização léxica de itens & 30 milhões de
+itens (SICOM-MG) & Usa a padronização como entrada da regressão. \\
+\citetab{brum2024} & Oito representações para agrupamento & 2 milhões de itens
+de compras & Compara as representações na regressão de preços. \\
+\citetab{costa2024} & Banco de preços com desambiguação & Licitações, contratos e
+NF-e (MG) & Preço condicional e justificado por SHAP. \\
+\citetab{oliveira2022} & Detecção de inconsistências & Registros estruturados
+de licitações & Usa a descrição textual como preditor. \\
+\citetab{oliveira2023} & Indicadores de qualidade de dados & Dados
+governamentais (MG) & Quantifica registros implausíveis não atribuíveis a
+erro. \\
+\citetab{santana2021} & \textit{Product matching} léxico & Descrições de
 fornecedores & Avança do pareamento para a precificação. \\
-\cite{cgu2021} & TF-IDF para classificação hierárquica & Notas fiscais
-eletrônicas & Avança da classificação para a regressão contínua. \\
-\cite{oliveira2023} & Indicadores de qualidade de dados & Dados governamentais
-(MG) & Quantifica registros implausíveis não atribuíveis a erro. \\
-\cite{cgualice,tcu2022} & Mineração de texto e aprendizado de máquina & Editais,
-atas e disputas & Desloca a análise para a fase de planejamento. \\
+\citetab{cgu2021} & TF-IDF para classificação & Notas fiscais eletrônicas &
+Avança da classificação para a regressão. \\
+\citetab{cgualice}; \citetab{tcu2022} & Mineração de texto e aprendizado de
+máquina & Editais, atas e disputas & Desloca a análise para o planejamento. \\
 \bottomrule
 \end{tabularx}
 \end{table}
