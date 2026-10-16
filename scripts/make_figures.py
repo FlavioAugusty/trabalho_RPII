@@ -242,27 +242,127 @@ def fig_estimado_teto(eda):
     salvar(fig, 'fig_estimado_teto')
 
 
-def main():
-    eda_path = ROOT / 'reports' / 'eda.json'
-    exp_path = ROOT / 'reports' / 'experiment_final.json'
-    feat_path = ROOT / 'data' / 'processed' / 'features.jsonl.gz'
-    for p in (eda_path, exp_path, feat_path):
-        if not p.exists():
-            print(f'❌ ausente: {p}')
-            sys.exit(1)
+def fig_shap_exemplo(csv_path):
+    """Decomposicao SHAP do alerta representativo (valor plausivel).
 
-    eda = json.loads(eda_path.read_text(encoding='utf-8'))
-    exp = json.loads(exp_path.read_text(encoding='utf-8'))
-    print('carregando features...')
-    feats = load_features(feat_path)
+    Separa por cor os atributos interpretaveis (tabulares) dos n-gramas de
+    caractere, tornando visivel o limite de interpretabilidade discutido no
+    texto: as contribuicoes de maior magnitude sao n-gramas, muitas vezes
+    ausentes do item.
+    """
+    import pandas as pd
+    from matplotlib.patches import Patch
+    df = pd.read_csv(csv_path)
+    alvo = df.iloc[0]  # maior R_i entre os alertas de valor plausivel
+    contrib = (json.loads(alvo['shap_top_positivos'])
+               + json.loads(alvo['shap_top_negativos']))
+    contrib.sort(key=lambda c: c['shap_value'])
+
+    def rotulo(nome):
+        if nome.startswith('ngram['):
+            return 'n-grama "' + nome[6:-1] + '"'
+        return nome
+
+    nomes = [rotulo(c['feature']) for c in contrib]
+    vals = [c['shap_value'] for c in contrib]
+    cores = [CINZA if c['feature'].startswith('ngram[') else LARANJA
+             for c in contrib]
+
+    fig, ax = plt.subplots(figsize=(5.4, 3.2))
+    y = np.arange(len(contrib))
+    ax.barh(y, vals, color=cores)
+    ax.axvline(0, color='black', linewidth=0.8)
+    ax.set_yticks(y)
+    ax.set_yticklabels(nomes, fontsize=7.5)
+    ax.set_xlabel('contribuição SHAP para log(1 + preço predito)')
+    for i, v in enumerate(vals):
+        ax.text(v + (0.008 if v >= 0 else -0.008), i, f'{v:+.3f}',
+                va='center', ha='left' if v >= 0 else 'right', fontsize=7)
+    lim = max(abs(v) for v in vals) * 1.35
+    ax.set_xlim(-lim, lim)
+    ax.grid(axis='y', visible=False)
+    ax.legend(handles=[Patch(color=LARANJA, label='atributo interpretável'),
+                       Patch(color=CINZA, label='n-grama de caractere')],
+              frameon=False, fontsize=7.5, loc='lower right')
+    salvar(fig, 'fig_shap_exemplo')
+
+
+def fig_alertas_faixa(csv_path):
+    """Alertas por severidade e faixa de valor observado.
+
+    Mostra que os alertas criticos concentram os valores implausiveis
+    (acima de R$ 1.000 por unidade), que exigem verificacao documental.
+    """
+    import pandas as pd
+    al = pd.read_csv(csv_path)
+    faixas = ['≤ R$ 10', 'R$ 10–100', 'R$ 100–1 mil', 'R$ 1 mil–10 mil',
+              '> R$ 10 mil']
+    al['faixa'] = pd.cut(al['valor_observado'], [0, 10, 100, 1e3, 1e4, 1e15],
+                         labels=faixas)
+    ordem_sev = [('moderate', 'moderado', AZUL), ('high', 'alto', LARANJA),
+                 ('critical', 'crítico', VERMELHO)]
+    tab = pd.crosstab(al['faixa'], al['severidade']).reindex(faixas).fillna(0)
+
+    fig, ax = plt.subplots(figsize=(5.4, 3.0))
+    x = np.arange(len(faixas))
+    base = np.zeros(len(faixas))
+    for chave, rot, cor in ordem_sev:
+        v = tab[chave].values if chave in tab else np.zeros(len(faixas))
+        ax.bar(x, v, bottom=base, color=cor, label=rot, width=0.7)
+        base += v
+    for i, tot in enumerate(base):
+        ax.text(i, tot + 4, f'{int(tot)}', ha='center', fontsize=7.5)
+    ax.set_xticks(x)
+    ax.set_xticklabels(faixas, fontsize=7.5)
+    ax.set_xlabel('valor unitário observado do item alertado')
+    ax.set_ylabel('alertas')
+    ax.set_ylim(0, base.max() * 1.15)
+    ax.grid(axis='x', visible=False)
+    ax.legend(frameon=False, fontsize=8, title='severidade', title_fontsize=8)
+    salvar(fig, 'fig_alertas_faixa')
+
+
+def main():
+    """Gera todas as figuras cujas entradas estiverem disponiveis.
+
+    As figuras de EDA dependem do arquivo de features (grande, fora do
+    versionamento); as de modelagem dependem apenas dos artefatos em reports/.
+    Figuras cujas entradas faltam sao puladas com aviso, em vez de abortar.
+    """
+    rep = ROOT / 'reports'
+    eda_path = rep / 'eda.json'
+    exp_path = rep / 'experiment_final.json'
+    feat_path = ROOT / 'data' / 'processed' / 'features.jsonl.gz'
+    alerts_csv = rep / 'xgb_tfidf_mae_final_alerts.csv'
+    shap_csv = rep / 'xgb_tfidf_mae_final_alerts_representativos.csv'
+
+    eda = json.loads(eda_path.read_text(encoding='utf-8')) if eda_path.exists() else None
+    exp = json.loads(exp_path.read_text(encoding='utf-8')) if exp_path.exists() else None
+    feats = None
+    if feat_path.exists():
+        print('carregando features...')
+        feats = load_features(feat_path)
 
     print(f'gerando figuras em {OUT.relative_to(ROOT)}/ ...')
-    fig_distribuicao_precos(eda, feats)
-    fig_normalizacao_unidade(eda)
-    fig_modelos(exp)
-    fig_l1_l2(exp)
-    fig_dispersao_familia(feats)
-    fig_estimado_teto(eda)
+    tarefas = [
+        ('fig_distribuicao_precos', eda is not None and feats is not None,
+         lambda: fig_distribuicao_precos(eda, feats)),
+        ('fig_normalizacao_unidade', eda is not None,
+         lambda: fig_normalizacao_unidade(eda)),
+        ('fig_dispersao_familia', feats is not None,
+         lambda: fig_dispersao_familia(feats)),
+        ('fig_estimado_teto', eda is not None, lambda: fig_estimado_teto(eda)),
+        ('fig_modelos', exp is not None, lambda: fig_modelos(exp)),
+        ('fig_l1_l2', exp is not None, lambda: fig_l1_l2(exp)),
+        ('fig_shap_exemplo', shap_csv.exists(), lambda: fig_shap_exemplo(shap_csv)),
+        ('fig_alertas_faixa', alerts_csv.exists(),
+         lambda: fig_alertas_faixa(alerts_csv)),
+    ]
+    for nome, disponivel, fn in tarefas:
+        if disponivel:
+            fn()
+        else:
+            print(f'  - {nome}: entradas ausentes, mantida a versao existente')
     print('\n✓ concluido')
 
 

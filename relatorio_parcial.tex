@@ -3,15 +3,15 @@
 \usepackage{sbc-template}
 
 \usepackage{graphicx,url}
-% Procura as figuras em varios locais, para funcionar tanto se elas estiverem
-% em reports/figuras/ quanto soltas na mesma pasta do .tex (padrao do Overleaf
-% ao subir arquivos avulsos). Sem extensao no \includegraphics, o LaTeX escolhe
-% automaticamente entre .pdf e .png conforme o que estiver presente.
+% Procura as figuras em varios locais: em reports/figuras/ (repositorio) ou
+% soltas na mesma pasta do .tex (padrao do Overleaf ao subir arquivos avulsos).
+% Sem extensao no \includegraphics, o LaTeX escolhe entre .pdf e .png.
 \graphicspath{{reports/figuras/}{figuras/}{./}}
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{float}
 \usepackage{booktabs}
 \usepackage{enumitem}
@@ -39,67 +39,57 @@ Flavio Augusto Faustino de Carvalho\inst{1}}
 \maketitle
 
 \begin{resumo}
-O objetivo deste trabalho é demonstrar que a integração de processamento de
-linguagem natural e modelos de regressão preditiva reduz o erro de estimação do
-preço unitário de referência de itens de compras públicas. O problema que motiva
-a pesquisa é a ausência de um preço de referência comparável por item, decorrente
-da falta de padronização das descrições textuais das contratações brasileiras.
-Este relatório apresenta os avanços parciais, cobrindo a construção do
-\textit{pipeline} de pré-processamento e a análise exploratória de 104.387 itens
-de material de escritório. Entre os achados, o \textit{pipeline} reduz o
-vocabulário em 63,8\% e identifica que 29,5\% dos registros embutem o
-multiplicador da embalagem no próprio rótulo da unidade, o que inviabilizava a
-comparação direta de preços; que a dispersão de preço persiste dentro da própria
-família, com o percentil 95 chegando a 7,3 vezes a mediana; e que o preço
-estimado pelo órgão opera como teto vinculante, com o certame obtendo desconto
-mediano de 33,5\%. Registra-se ainda uma limitação central: não é possível aferir
-a confiabilidade da base apenas com os dados abertos, pois registros de aparência
-absurda podem corresponder a lotes ou unidades atípicas cujo sentido só o edital
-esclarece. A modelagem preditiva constitui a etapa subsequente.
+Este trabalho busca demonstrar que a integração de processamento de linguagem
+natural e modelos de regressão reduz o erro de estimação do preço unitário de
+referência de itens de compras públicas, insumo para a detecção de sobrepreço. O
+problema motivador é a ausência de um preço comparável por item, decorrente da
+falta de padronização das descrições. Sobre 104.387 itens de material de
+escritório, o \textit{pipeline} reduz o vocabulário em 63,8\% e revela que 29,5\%
+dos registros embutem o multiplicador da embalagem no rótulo da unidade. Nos
+resultados parciais, o XGBoost sobre TF-IDF reduz o erro absoluto em 40,9\% frente
+à mediana por código CATMAT, mas não supera a mediana por família nessa métrica,
+apenas em erro quadrático --- efeito que atribuímos à função de perda. A
+representação léxica superou a semântica, e constatamos que a confiabilidade da
+base não pode ser aferida apenas com os dados abertos.
 \end{resumo}
 
 \begin{abstract}
 This work aims to demonstrate that integrating natural language processing and
-predictive regression models reduces the estimation error of unit reference
-prices for public procurement items. The motivating problem is the absence of a
-comparable per-item reference price, caused by the lack of standardization in the
-textual descriptions of Brazilian procurement records. This report presents
-partial progress, covering the preprocessing pipeline and the exploratory
-analysis of 104,387 office-supply items. Among the findings, the pipeline reduces
-vocabulary by 63.8\% and shows that 29.5\% of records embed the package
-multiplier in the unit label itself, which prevented direct price comparison;
-that price dispersion persists within the same family, with the 95th percentile
-reaching 7.3 times the median; and that the agency's estimated price acts as a
-binding ceiling, with tenders achieving a median discount of 33.5\%. A central
-limitation is also recorded: the reliability of the data cannot be assessed from
-the open item data alone, since seemingly absurd records may correspond to lots
-or atypical units whose meaning only the tender document clarifies. Predictive
-modeling is the subsequent stage.
+regression models reduces the estimation error of unit reference prices for
+public procurement items, an input for overpricing detection. The motivating
+problem is the absence of a comparable per-item price, caused by unstandardized
+descriptions. Over 104,387 office-supply items, the pipeline reduces vocabulary
+by 63.8\% and reveals that 29.5\% of records embed the package multiplier in the
+unit label. In the partial results, XGBoost over TF-IDF reduces absolute error by
+40.9\% against the median by CATMAT code, but does not outperform the median by
+product family on that metric, only on squared error --- an effect we attribute
+to the loss function. The lexical representation outperformed the semantic one,
+and we found that data reliability cannot be assessed from open data alone.
 \end{abstract}
 
+% =============================================================================
 \section{Introdução}
 \label{sec:introducao}
 
 As compras governamentais respondem por parcela significativa da despesa pública
 brasileira, e todo o ciclo dessas contratações deixa rastro em portais como o
 Compras.gov.br, o Portal Nacional de Contratações Públicas (PNCP) e os sistemas
-de tribunais de contas estaduais \cite{icpset2024}. A Nova Lei de Licitações
-(Lei nº 14.133/2021) reforçou a relevância do tema ao exigir pesquisa de preços
-fundamentada e motivação expressa dos atos administrativos, iniciando um
-movimento em que órgãos de controle já operam ferramentas de inteligência
-artificial sobre esses dados \cite{cgualice,tcu2022}.
+dos tribunais de contas \cite{oliveira2024icpset}. A Nova Lei de Licitações
+reforçou a relevância do tema ao exigir pesquisa de preços fundamentada e ao
+definir sobrepreço como o preço orçado ou contratado em valor expressivamente
+superior aos preços referenciais de mercado \cite{brasil2021}. Órgãos de controle
+já operam ferramentas de inteligência artificial sobre esses dados
+\cite{cgualice,tcu2022}.
 
 O problema específico tratado aqui é a ausência de um preço de referência
-confiável e comparável por item. Fornecedores e órgãos empregam redações
-distintas, abreviações, sinonímias comerciais e erros de digitação para o mesmo
-produto \cite{santana2021}. Nossa análise sobre 104.387 itens de material de
-escritório permite qualificar essa afirmação com precisão maior do que a
-literatura costuma oferecer, e a qualificação altera o desenho da solução. As
-descrições não são texto inteiramente livre: elas seguem o padrão descritivo do
-CATMAT, e por isso se repetem em média 5,2 vezes na base. A heterogeneidade
-concentra-se \emph{dentro} de cada família: um único produto canônico, a caneta
-esferográfica, aparece sob 532 redações diferentes. O par abaixo, extraído da
-base, ilustra o caso típico:
+confiável e comparável por item. Órgãos e fornecedores empregam redações
+distintas, abreviações e erros de digitação para o mesmo produto
+\cite{santana2021}, de modo que itens equivalentes entram na base como itens
+diferentes. Nossa análise sobre 104.387 itens de material de escritório qualifica
+essa dificuldade: as descrições seguem o padrão descritivo do CATMAT e se repetem
+em média 5,2 vezes, mas a heterogeneidade concentra-se \emph{dentro} de cada
+família --- a caneta esferográfica aparece sob 532 redações diferentes. O par
+abaixo, extraído da base, ilustra o caso típico:
 
 \begin{quote}
 \footnotesize
@@ -110,327 +100,361 @@ base, ilustra o caso típico:
 \end{quote}
 
 A diferença textual entre A e B são dois-pontos e espaços; a diferença de preço é
-de 95\%. O ruído dominante é, portanto, de \emph{formatação} sobre um
-\textit{template} semi-padronizado, e não de sinonímia livre --- constatação que
-explica por que representações de n-gramas de caractere se mostraram mais
-eficazes que \textit{embeddings} semânticos neste domínio (Seção
-\ref{sec:resultados}).
+de 95\%. O ruído dominante é, portanto, de formatação sobre um \textit{template}
+semi-padronizado, e não de sinonímia livre.
 
-Uma segunda constatação empírica reposiciona o objeto de análise. Comparando o
-preço homologado com o preço estimado pelo próprio órgão, observamos que apenas
-0,18\% dos itens fecham acima da estimativa, e que os percentis de 90 a 99 da
-razão entre os dois valores saturam exatamente em 1,000. A estimativa oficial
-opera, na prática, como teto vinculante, e o certame obtém desconto mediano de
-33,5\% sobre ela. Se há sobrepreço, ele está embutido na \emph{estimativa
-elaborada na fase de planejamento}, não na disputa. Esse achado sustenta
-diretamente o deslocamento da capacidade analítica para a fase interna de
-planejamento, que é a diferenciação que propomos frente a ferramentas que operam
-sobre o documento já publicado.
-
-A literatura brasileira já produziu contribuições relevantes, mas persistem três
-lacunas que orientam esta pesquisa. A primeira é metodológica: as abordagens
-predominantes comparam preços unitários dentro de agrupamentos homogêneos, sem
-condicionar a comparação às variáveis que legitimamente alteram o preço, como
-quantidade, órgão comprador, região e data. Nossos dados mostram que essa
-dispersão legítima é substancial: mesmo após padronizar a descrição, converter a
-unidade e deflacionar o valor, o percentil 95 de uma família típica é 7,3 vezes a
-sua mediana. A segunda lacuna é a opacidade algorítmica: alertas estatísticos sem
-justificativa auditável dificilmente sustentam ato administrativo que precisa ser
-motivado \cite{revistaft2023}.
-
-A terceira lacuna emergiu da própria execução e merece registro explícito, por
-condicionar toda a interpretação dos resultados: \textbf{não é possível aferir a
-confiabilidade da base usando apenas os dados abertos}. A base contém registros
-de aparência absurda --- um clipe de papel a R\$ 1,98 milhão por unidade, um
-impresso padronizado a R\$ 672,97 milhões. A leitura imediata seria classificá-los
-como erro de lançamento, mas essa conclusão não se sustenta: em 38,8\% dos 183
-itens com preço unitário acima de R\$ 10.000, o valor estimado é
-\emph{idêntico} ao valor homologado. Havendo concordância entre dois campos
-preenchidos em momentos distintos do processo, a hipótese de erro de digitação
-isolado é frágil, e passam a ser plausíveis outras explicações --- item que é na
-verdade um lote precificado globalmente, unidade de fornecimento com semântica
-própria, ou preço legítimo de item atípico. Distinguir entre elas exige leitura do
-edital, documento que a API de itens não expõe. Tratamos essa limitação na Seção
-\ref{sec:confiabilidade}.
+A literatura já oferece contribuições relevantes, mas persistem três lacunas. A
+primeira é metodológica: as abordagens predominantes comparam preços dentro de
+agrupamentos homogêneos sem condicioná-los às variáveis que legitimamente alteram
+o preço, como quantidade, órgão e data \cite{silva2023,silva2024}. Nossos dados
+mostram que essa dispersão é substancial: mesmo após padronizar a descrição,
+converter a unidade e deflacionar o valor, o percentil 95 de uma família típica é
+7,3 vezes a sua mediana. A segunda é a opacidade: alertas estatísticos sem
+justificativa auditável dificilmente sustentam um ato administrativo, que precisa
+ser motivado \cite{revistaft2023}. A terceira emergiu da própria execução: não é
+possível aferir a confiabilidade da base apenas com os dados abertos. Registros de
+aparência absurda --- um clipe de papel a R\$ 1,98 milhão por unidade --- podem
+corresponder a lotes ou unidades atípicas cujo sentido só o edital esclarece.
 
 O objetivo geral deste trabalho é \textbf{demonstrar que a integração de
 processamento de linguagem natural e modelos de regressão preditiva reduz o erro
 de estimação do preço unitário de referência} de itens de compras públicas, em
 relação às \textit{baselines} estatísticas de comparação por grupo, medido por
-MAE e RMSE em escala logarítmica. Os objetivos específicos, todos formulados de
-modo diretamente verificável ao final do trabalho, são:
+MAE e RMSE em escala logarítmica. Os objetivos específicos são:
 
 \begin{itemize}
-  \item Demonstrar que a normalização da unidade de fornecimento torna
-  comparáveis preços que, sem ela, referem-se a embalagens distintas, medindo a
-  proporção de itens afetados e o fator de conversão aplicado;
+  \item Demonstrar que a normalização da unidade de fornecimento torna comparáveis
+  preços que, sem ela, referem-se a embalagens distintas;
   \item Determinar qual representação textual, léxica esparsa (TF-IDF) ou
-  semântica densa (BERTimbau), produz menor erro de estimação como entrada dos
-  regressores;
+  semântica densa (BERTimbau), produz menor erro de estimação;
   \item Medir a redução de erro dos regressores baseados em árvores frente às
-  \textit{baselines} estatísticas, distinguindo o efeito da granularidade do
-  agrupamento do efeito do modelo e explicitando a dependência entre a função de
-  perda adotada e a métrica de avaliação;
-  \item Demonstrar que uma regra de alerta calibrada sobre o resíduo entre preço
-  observado e predito produz um conjunto de indícios ordenável por severidade;
-  \item Determinar em que medida a explicabilidade por SHAP produz
-  justificativas interpretáveis por auditor humano para os alertas emitidos;
-  \item Quantificar os limites de confiabilidade da base, medindo a proporção de
-  registros implausíveis cuja anomalia não pode ser atribuída a erro de
-  lançamento a partir dos dados abertos.
+  \textit{baselines}, distinguindo o efeito da granularidade do agrupamento do
+  efeito do modelo e da função de perda;
+  \item Demonstrar que uma regra de alerta calibrada sobre o resíduo da predição
+  produz indícios ordenáveis por severidade;
+  \item Determinar em que medida a explicabilidade por SHAP produz justificativas
+  interpretáveis por um auditor humano;
+  \item Quantificar a proporção de registros implausíveis cuja anomalia não pode
+  ser atribuída a erro de lançamento a partir dos dados abertos.
 \end{itemize}
 
 O restante do trabalho está organizado da seguinte forma: a Seção
-\ref{sec:correlatos} apresenta os trabalhos relacionados e detalha as
-diferenciações desta proposta. A Seção \ref{sec:metodo} descreve o método. A
-Seção \ref{sec:resultados} apresenta os resultados preliminares. A Seção
-\ref{sec:discussao} discute os achados e conclui.
+\ref{sec:fundamentos} apresenta os fundamentos teóricos; a Seção
+\ref{sec:correlatos}, os trabalhos correlatos e as diferenciações desta proposta;
+a Seção \ref{sec:metodo}, a metodologia; a Seção \ref{sec:resultados}, os
+resultados parciais; e a Seção \ref{sec:discussao} discute os achados e conclui.
 
-\section{Trabalhos Relacionados}
+% =============================================================================
+\section{Fundamentos Teóricos}
+\label{sec:fundamentos}
+
+\subsection{Sobrepreço e preço de referência}
+
+A Lei nº 14.133/2021 distingue sobrepreço, que se caracteriza já no orçamento ou
+na contratação por valor expressivamente superior aos referenciais de mercado, de
+superfaturamento, que pressupõe dano efetivo na execução \cite{brasil2021}. A
+detecção de sobrepreço depende, portanto, de um \emph{preço de referência} por
+item. Como os preços nominais de diferentes períodos não são diretamente
+comparáveis, eles são deflacionados por um índice de preços. A série do IPCA
+publicada pelo Banco Central informa a variação mensal $r_t$, a partir da qual se
+constrói o índice encadeado $I_t = I_{t-1}(1 + r_t/100)$; o preço $p_t$ é levado à
+data-base $b$ por $p_t^{(b)} = p_t \, I_b / I_t$.
+
+\subsection{Pré-processamento textual}
+
+A padronização de descrições combina etapas clássicas de processamento de
+linguagem natural. A \emph{tokenização} segmenta o texto em unidades; a
+\emph{lematização} reduz formas flexionadas ao lema (``plásticas'' $\rightarrow$
+``plástico''); e a correção ortográfica aproxima termos raros do vocabulário
+frequente pela distância de edição, que conta o número mínimo de inserções,
+remoções e substituições entre duas cadeias \cite{levenshtein1966}. Atributos
+técnicos como gramatura, dimensões e cor podem então ser extraídos por regras
+sobre o texto normalizado.
+
+\subsection{Representação textual}
+
+Para que um regressor consuma texto, cada descrição precisa virar um vetor. No
+modelo TF-IDF, o peso de um termo $t$ em um documento $d$ cresce com sua
+frequência no documento e decresce com o número de documentos que o contêm
+\cite{salton1988}:
+\begin{equation}
+w_{t,d} = \mathrm{tf}_{t,d} \cdot \log \frac{N}{\mathrm{df}_t},
+\end{equation}
+em que $N$ é o número de documentos e $\mathrm{df}_t$ o número de documentos com
+$t$. Usando n-gramas de \emph{caractere} como termos, a representação torna-se
+robusta a variações de grafia e pontuação, pois descrições que diferem apenas em
+espaços e sinais compartilham a maior parte de seus n-gramas. O vetor resultante
+é esparso e de alta dimensão.
+
+Modelos de linguagem baseados em \textit{Transformers}, como o BERT, produzem
+representações densas e contextuais, em que a mesma palavra recebe vetores
+distintos conforme o contexto \cite{devlin2019}. O BERTimbau é um BERT
+pré-treinado em português brasileiro \cite{souza2020}. Uma representação de
+sentença pode ser obtida pela média dos vetores de seus \textit{tokens}
+(\textit{mean pooling}); redes siamesas ajustadas especificamente para
+similaridade de sentenças, como o Sentence-BERT, tendem a produzir vetores mais
+adequados à comparação semântica \cite{reimers2019}.
+
+\subsection{Regressão com árvores de decisão}
+
+Árvores de regressão particionam recursivamente o espaço de atributos e predizem
+um valor constante em cada folha. Isoladas, têm alta variância. O \textit{Random
+Forest} reduz essa variância treinando $B$ árvores sobre amostras \textit{bootstrap}
+e sorteando um subconjunto de atributos a cada divisão, com predição
+$\hat{f}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x)$ \cite{breiman2001}. O
+\textit{gradient boosting}, por outro lado, constrói as árvores sequencialmente,
+cada uma ajustada ao gradiente da perda em relação às predições anteriores:
+$F_m(x) = F_{m-1}(x) + \eta\, h_m(x)$, com taxa de aprendizado $\eta$
+\cite{friedman2001}. O XGBoost implementa esse esquema com regularização explícita
+da complexidade das árvores e algoritmos eficientes para dados esparsos
+\cite{chen2016}.
+
+\subsection{Funções de perda e métricas}
+
+A qualidade de uma estimativa $\hat{y}_i$ é medida pelo erro absoluto médio e pela
+raiz do erro quadrático médio:
+\begin{equation}
+\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|,
+\qquad
+\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}.
+\end{equation}
+As duas métricas recompensam estimadores diferentes. Entre todos os preditores
+constantes, a \emph{média} minimiza o erro quadrático e a \emph{mediana} minimiza
+o erro absoluto. Um modelo treinado com perda quadrática ($L_2$) otimiza, assim, o
+RMSE, enquanto um treinado com perda absoluta ($L_1$) otimiza o MAE. Essa
+propriedade é central para interpretar os resultados da Seção
+\ref{sec:resultados}.
+
+\subsection{Detecção de valores discrepantes e explicabilidade}
+
+Uma regra robusta e amplamente usada para identificar valores discrepantes
+considera suspeito todo valor acima de $Q_3 + 1{,}5 \cdot IQR$, em que $Q_3$ é o
+terceiro quartil e $IQR = Q_3 - Q_1$ o intervalo interquartil \cite{tukey1977}.
+Aplicada dentro de cada família de itens, ela é a base de abordagens de detecção
+de sobrepreço da literatura \cite{silva2023}.
+
+Para explicar predições individuais, os valores de Shapley, da teoria dos jogos
+cooperativos, distribuem o resultado entre os participantes segundo sua
+contribuição marginal média sobre todas as coalizões possíveis \cite{shapley1953}.
+O SHAP aplica essa ideia a modelos de aprendizado, atribuindo a cada atributo $j$
+uma contribuição $\phi_j$ tal que a predição se decompõe aditivamente em
+$\hat{f}(x) = \phi_0 + \sum_j \phi_j$, em que $\phi_0$ é a predição média
+\cite{lundberg2017}. Para modelos de árvores, esses valores podem ser calculados
+de forma exata e eficiente.
+
+% =============================================================================
+\section{Trabalhos Correlatos}
 \label{sec:correlatos}
 
-Organizamos a literatura em quatro frentes, seguidas da discussão do problema de
-confiabilidade da fonte, que atravessa todas elas.
+Organizamos a literatura em quatro frentes e, ao final, sintetizamos o
+posicionamento desta proposta na Tabela \ref{tab:correlatos}.
 
-\subsection{Comparação de preços por agrupamento}
+\subsection{Detecção de sobrepreço por agrupamento}
 
-O sobrepreço em itens de licitações públicas já foi analisado por meio do
+O sobrepreço em itens de licitações públicas foi analisado por meio do
 agrupamento de itens equivalentes e da comparação dos preços dentro de cada
-família, sinalizando como suspeito o valor que excede $P_{75} + 1{,}5 \times
-IQR$ do grupo \cite{silva2023}. Nosso trabalho se diferencia ao substituir essa
-comparação intragrupo não condicionada por uma estimativa condicional
-multivariada e ao exigir explicabilidade por alerta.
+família, sinalizando como suspeito o valor acima de $Q_3 + 1{,}5 \cdot IQR$ do
+grupo \cite{silva2023}. A versão estendida desse estudo comparou três estratégias
+de agrupamento das descrições e avaliou a detecção contra um conjunto de dados de
+referência com casos anotados, sobre dados do SICOM, de Minas Gerais
+\cite{silva2024}. Nosso trabalho se diferencia ao substituir a comparação
+intragrupo não condicionada por uma estimativa condicional multivariada, que
+considera quantidade, órgão e período, e ao exigir explicabilidade por alerta.
 
-Cabe registrar, porém, um resultado que a nossa própria avaliação produziu e que
-qualifica essa diferenciação: implementamos essa regra como
-\textit{baseline} e ela \emph{não foi superada} em erro absoluto por nenhum dos
-modelos de aprendizado, embora tenha sido superada em erro quadrático. A Seção
+Implementamos essa regra como \textit{baseline}, e o resultado qualifica a
+diferenciação: ela não foi superada em erro absoluto por nenhum modelo de
+aprendizado, embora tenha sido superada em erro quadrático. A Seção
 \ref{sec:resultados} mostra que isso decorre de uma propriedade estatística --- a
-mediana é o preditor constante que minimiza o erro absoluto --- e não de
-superioridade intrínseca da abordagem não condicional. A consequência
-metodológica é que comparações entre estimadores condicionais e regras de grupo
-devem declarar a função de perda utilizada, sob pena de atribuir ao modelo um
-efeito que pertence à métrica.
+mediana minimiza o erro absoluto --- e não de superioridade intrínseca da
+comparação não condicional. Comparações entre estimadores condicionais e regras
+de grupo devem, por isso, declarar a função de perda adotada.
 
-Uma abordagem automatizada para detectar inconsistências em licitações trata o
-problema como identificação de desvios sobre registros estruturados
-\cite{oliveira2022}. Nosso trabalho difere ao incorporar a descrição textual não
-estruturada como principal fonte de atributos preditivos, e não apenas atuar
-sobre o dado já tabular. Nossa experiência reforça a pertinência dessa escolha:
-os atributos tabulares disponíveis na API são poucos e de baixo poder
-discriminante --- no escopo do grupo CATMAT 75, o código de classe assume apenas
-quatro valores distintos.
+Em uma linha complementar, propostas anômalas em processos licitatórios da
+Paraíba foram detectadas com três algoritmos não supervisionados --- \textit{Isolation
+Forest}, \textit{Local Outlier Factor} e \textit{One-Class SVM} ---, avaliados em um
+conjunto controlado com anomalias conhecidas, com melhor desempenho do
+\textit{One-Class SVM} \cite{araujo2024}. Diferentemente dessa abordagem, que trata
+a anomalia como desvio em um espaço de atributos, estimamos explicitamente o preço
+esperado, o que permite expressar o alerta como uma razão entre preço observado e
+predito, diretamente interpretável.
 
-\subsection{Padronização e estruturação de itens}
+\subsection{Padronização e representação de itens}
 
-Mais de 30 milhões de itens do SICOM/MG já foram estruturados por meio de
-lematização, tokenização e regras léxicas, no conjunto de dados ICPSet
-\cite{icpset2024}. Diferenciamos nossa proposta pois aquele trabalho detém-se na
-disponibilização do dado estruturado; nossa pesquisa utiliza essa estruturação
-como ponto de partida para construir e avaliar um módulo preditivo de regressão
-de preços.
+Mais de 30 milhões de itens do SICOM foram padronizados e estruturados por meio de
+tokenização, correção ortográfica, lematização e extração de atributos como cor,
+material, quantidade e unidade de medida, no conjunto de dados ICPSet
+\cite{oliveira2024icpset}. O trabalho detém-se na disponibilização do dado
+estruturado; nossa pesquisa utiliza essa estruturação como ponto de partida para
+um módulo preditivo de preços.
 
-Técnicas de \textit{product matching} já foram aplicadas a textos com ruído para
+Oito representações de sentença foram comparadas para agrupar, sem supervisão,
+itens similares de compras públicas, a partir de mais de 2 milhões de itens, com o
+fim de definir preços de referência \cite{brum2024}. Os autores concluíram que
+métodos supervisionados sofisticados oferecem pouca vantagem sobre
+representações não supervisionadas e que o conhecimento específico do domínio é
+determinante. Nosso estudo leva essa comparação da tarefa de agrupamento para a de
+\emph{regressão de preços}, e os resultados apontam na mesma direção: a
+representação léxica superou a semântica densa.
+
+Técnicas de \textit{product matching} foram aplicadas a textos com ruído para
 agrupar itens idênticos descritos por fornecedores distintos, com abordagem
-predominantemente léxica \cite{santana2021}. Nosso projeto se diferencia ao não
-se limitar ao pareamento: determinamos se a representação semântica densa supera
-a estritamente léxica na tarefa subsequente de precificação. O resultado,
-apresentado adiante, foi negativo, e a explicação que oferecemos --- predominância
-de ruído de formatação sobre sinonímia --- é consistente com a eficácia da
-abordagem léxica relatada naquele estudo.
+predominantemente léxica \cite{santana2021}, e o TF-IDF foi empregado na
+classificação hierárquica de itens de notas fiscais \cite{cgu2021}. Nosso trabalho
+avança do pareamento e da classificação para o problema contínuo de regressão.
 
-A base de conhecimento da CGU \cite{cgu2021} emprega TF-IDF na classificação
-hierárquica de itens de notas fiscais. Nosso estudo se diferencia por avançar da
-classificação de itens para o problema contínuo de regressão de valores de
-referência.
+Uma dimensão pouco explorada nesses trabalhos revelou-se determinante: a
+\textbf{normalização da unidade de fornecimento}. Verificamos que 29,5\% dos itens
+embutem o multiplicador da embalagem no próprio rótulo da unidade
+(\texttt{"Caixa 12,00 UN"}), com fator mediano de 50. Sem interpretá-lo,
+compara-se o preço de uma caixa de doze canetas com o de uma caneta.
 
-Uma dimensão pouco explorada por esses trabalhos, e que se revelou determinante
-no nosso caso, é a \textbf{normalização da unidade de fornecimento}. Verificamos
-que 29,5\% dos itens embutem o multiplicador da embalagem no próprio rótulo da
-unidade (por exemplo, \texttt{"Caixa 12,00 UN"}, \texttt{"Bloco 100,00 FL"}), com
-fator mediano de 50. Sem interpretar esse rótulo, compara-se o preço de uma caixa
-de doze canetas com o preço de uma caneta --- exatamente a incomparabilidade que a
-padronização deveria eliminar. Tratar a descrição textual sem tratar a unidade é,
-portanto, insuficiente.
+\subsection{Bancos de preços e qualidade dos dados}
+
+A ferramenta Quanto Custa, desenvolvida em parceria entre o Ministério Público de
+Minas Gerais e a UFMG, integra licitações, contratos e notas fiscais e usa fontes
+externas para estabelecer preços de referência, com desambiguação de itens e
+análise de variação de preço \cite{costa2024}. É a iniciativa mais próxima do
+nosso objetivo; diferenciamo-nos por estimar o preço de forma condicional às
+características da compra e por acompanhar cada alerta de uma justificativa
+quantitativa.
+
+Inconsistências em licitações também foram identificadas de forma automatizada,
+como desvios sobre registros estruturados \cite{oliveira2022}, e a qualidade de
+dados governamentais de Minas Gerais foi avaliada com ferramentas abertas,
+revelando problemas que impactam diretamente as aplicações construídas sobre esses
+dados \cite{oliveira2023}. Nossa experiência converge com esse diagnóstico e o
+estende a um caso específico: em 38,8\% dos registros de preço implausível, o valor
+estimado é idêntico ao homologado, o que torna frágil a hipótese de erro de
+lançamento e exige verificação documental no edital. Até onde verificamos, os
+trabalhos revisados não propõem protocolo para essa decisão.
 
 \subsection{Inteligência artificial nos órgãos de controle}
 
-O ALICE \cite{cgualice} e os sistemas do TCU \cite{tcu2022,idp2022} aplicam
-mineração de texto e aprendizado de máquina a editais, atas e disputas, operando
-sobre o documento já publicado ou liquidado. Nossa proposta se distingue por
-deslocar a capacidade analítica para a fase interna de planejamento, articulando
-padronização, previsão condicional e alerta explicável de forma preventiva.
-
-O achado do preço estimado como teto vinculante, relatado na Seção
-\ref{sec:introducao}, dá sustentação empírica a essa escolha. Se o resultado do
-certame raramente excede a estimativa oficial, o exame do documento publicado
-tende a capturar apenas a etapa em que a margem já foi consumida pelo desconto
-competitivo, enquanto a decisão que fixou o patamar de preço ocorreu antes, na
-elaboração do Termo de Referência.
-
-\subsection{Explicabilidade aplicada ao controle}
-
-A exigência de motivação expressa dos atos administrativos, reforçada pela Lei nº
-14.133/2021, impõe restrição concreta ao desenho de sistemas de alerta
-\cite{revistaft2023}. Adotamos SHAP \cite{lundberg2017} pela propriedade de
-decompor a predição individual em contribuições por atributo, o que permite
-apresentar, para cada alerta, quais características do item elevaram ou
-reduziram o preço esperado.
-
-Nossa implementação registrou uma exigência prática ausente da discussão
-metodológica usual: a \textbf{reprodutibilidade da explicação}. A amostragem do
-conjunto de referência do explicador precisa ter semente fixa, sob pena de duas
-execuções sobre o mesmo alerta produzirem justificativas diferentes --- o que
-inviabilizaria o uso da explicação como fundamento de ato administrativo.
-
-\subsection{Confiabilidade da fonte de dados}
-\label{sec:confiabilidade}
-
-Os trabalhos revisados tratam os dados abertos de compras como insumo confiável,
-e a literatura sobre padrões de dados em contratações \cite{rac2021} discute
-interoperabilidade e completude, mas não oferece protocolo para decidir se um
-registro de aparência anômala é erro de cadastro ou informação correta cujo
-sentido depende do edital.
-
-Essa lacuna nos afetou diretamente. Ao tentar validar os registros extremos,
-constatamos que os dados abertos de itens não trazem elementos suficientes para o
-julgamento. Três exemplos, todos com quantidade contratada igual a 1:
-
-\begin{itemize}
-  \item um impresso padronizado com valor unitário de R\$ 672.969.074,40, com
-  valor estimado \emph{idêntico} e unidade registrada como
-  \texttt{"Unidade 0"};
-  \item um impresso padronizado a R\$ 180.904.299,84, com unidade
-  \texttt{"Milheiro"}, isto é, preço por mil unidades;
-  \item uma pasta arquivo a R\$ 4.868.847,81, com valor estimado de
-  R\$ 5.325.373,56 --- ordem de grandeza compatível entre planejado e contratado.
-\end{itemize}
-
-Nos dois primeiros, a aritmética do registro fecha e os campos concordam entre
-si. A interpretação mais provável é a de item que corresponde a um lote
-precificado globalmente e registrado como unidade singular, hipótese que só o
-edital confirma. Por isso, evitamos deliberadamente afirmar que tais registros
-são erros: o que os dados autorizam dizer é que são \emph{implausíveis para a
-família} e que \emph{requerem verificação documental}.
-
-A verificação é factível, ainda que não automatizável sem esforço adicional. Cada
-item carrega o identificador de contratação no PNCP (campo
-\texttt{idContratacaoPNCP}, no formato \texttt{CNPJ-1-SEQUENCIAL/ANO}), a partir
-do qual se constrói o endereço público do edital. Confirmamos que a API de
-consulta do PNCP está acessível e responde a requisições, o que viabiliza o
-enriquecimento programático dos casos suspeitos em etapa futura. A Seção
-\ref{sec:resultados} apresenta o protocolo de triagem que adotamos.
-
-\subsection{Síntese comparativa}
-
-A Tabela \ref{tab:correlatos} posiciona esta proposta frente aos trabalhos
-revisados nas dimensões que consideramos determinantes.
+O ALICE e os sistemas do TCU aplicam mineração de texto e aprendizado de máquina
+a editais, atas e disputas, operando sobre o documento já publicado
+\cite{cgualice,tcu2022,idp2022}. Nossa proposta se distingue por deslocar a
+análise para a fase de planejamento. Um achado empírico sustenta essa escolha:
+apenas 0,18\% dos itens fecham acima do valor estimado, e o certame obtém desconto
+mediano de 33,5\% sobre ele. Se há sobrepreço, ele tende a estar embutido na
+estimativa elaborada no planejamento, e não na disputa.
 
 \begin{table}[H]
 \centering
-\caption{Posicionamento frente aos trabalhos relacionados}
+\caption{Comparativo entre abordagens da literatura e este trabalho}
 \label{tab:correlatos}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.05}
-\begin{tabular}{lccccc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+% Colunas alinhadas a esquerda: justificadas, celulas estreitas abrem grandes
+% espacos entre palavras.
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.15cm}%
+>{\raggedright\arraybackslash}p{3.1cm}%
+>{\raggedright\arraybackslash}p{2.7cm}%
+>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Trabalho} & \textbf{Texto} & \textbf{Estimativa} & \textbf{Unidade} &
-\textbf{Explica-} & \textbf{Fase} \\
- & \textbf{livre} & \textbf{condicional} & \textbf{normaliz.} &
-\textbf{bilidade} & \textbf{de atuação} \\
+\textbf{Referência} & \textbf{Método} & \textbf{Dados Utilizados} &
+\textbf{Contribuição deste Trabalho} \\
 \midrule
-\cite{silva2023}      & sim & não & não & não & pós-publicação \\
-\cite{oliveira2022}   & não & não & não & não & pós-publicação \\
-\cite{icpset2024}     & sim & --- & parcial & --- & estruturação \\
-\cite{santana2021}    & sim & --- & não & não & pareamento \\
-\cite{cgu2021}        & sim & não & não & não & classificação \\
-\cite{cgualice,tcu2022}& sim & não & não & parcial & pós-publicação \\
-\midrule
-\textbf{Esta proposta}             & \textbf{sim} & \textbf{sim} & \textbf{sim} &
-\textbf{sim} & \textbf{planejamento} \\
+\cite{silva2023} & Agrupamento + regra $Q_3+1{,}5\cdot IQR$ & Itens de licitações
+públicas & Estimativa condicional a quantidade, órgão e período, com
+explicação por alerta. \\
+\cite{silva2024} & Três estratégias de agrupamento + IQR & SICOM (MG), com casos
+anotados & Mostra que a vantagem da regra em MAE decorre da função de perda. \\
+\cite{araujo2024} & \textit{Isolation Forest}, LOF e \textit{One-Class SVM} &
+Propostas em licitações (PB) & Alerta como razão entre preço observado e
+predito, diretamente interpretável. \\
+\cite{oliveira2024icpset} & Padronização léxica e extração de atributos & 30 mi
+de itens do SICOM (MG) & Usa a estruturação como entrada de um módulo
+preditivo de preços. \\
+\cite{brum2024} & Oito representações para agrupamento não supervisionado & 2 mi
+de itens de compras & Estende a comparação de representações à regressão de
+preços. \\
+\cite{costa2024} & Banco de preços com desambiguação de itens & Licitações,
+contratos e NF-e (MG) & Preço de referência condicional e justificado por
+SHAP. \\
+\cite{santana2021} & \textit{Product matching} léxico & Descrições de
+fornecedores & Avança do pareamento para a precificação. \\
+\cite{cgu2021} & TF-IDF para classificação hierárquica & Notas fiscais
+eletrônicas & Avança da classificação para a regressão contínua. \\
+\cite{oliveira2023} & Indicadores de qualidade de dados & Dados governamentais
+(MG) & Quantifica registros implausíveis não atribuíveis a erro. \\
+\cite{cgualice,tcu2022} & Mineração de texto e aprendizado de máquina & Editais,
+atas e disputas & Desloca a análise para a fase de planejamento. \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-Duas colunas merecem comentário. A normalização da unidade de fornecimento, que
-nenhum dos trabalhos revisados trata de forma explícita, revelou-se determinante:
-sem ela, 29,5\% dos itens teriam preços incomparáveis entre si. E a fase de
-atuação é a diferenciação de maior alcance prático, sustentada pelo achado do
-preço estimado como teto vinculante.
-
-\section{Método}
+% =============================================================================
+\section{Metodologia}
 \label{sec:metodo}
 
-\subsection{Fontes de dados e escopo}
+\subsection{Dados e escopo}
 
 Utilizamos exclusivamente fontes públicas: os dados abertos de itens de
-contratação do Compras.gov.br, o catálogo CATMAT e a série histórica do IPCA
-(Banco Central, série SGS 433). O escopo é o grupo CATMAT 75 --- utensílios de
-escritório e material de expediente --- restrito às classes 7510, 7520, 7530 e
-7540, ao longo de doze meses de publicação encerrados em abril de 2026. O ICPSet
-\cite{icpset2024} permanece como \textit{benchmark} externo de padronização.
+contratação do Compras.gov.br, o catálogo CATMAT e a série histórica do IPCA. O
+escopo é o grupo CATMAT 75 --- utensílios de escritório e material de expediente
+---, nas classes 7510, 7520, 7530 e 7540, ao longo de doze meses de publicação
+encerrados em abril de 2026. A base principal tem 104.387 itens e 47 colunas; o
+alvo é o preço unitário homologado, e o identificador PNCP de cada item permite
+localizar o edital correspondente. Todos os valores foram deflacionados para abril
+de 2026.
 
-Todos os valores são deflacionados para uma data-base fixa (abril de 2026) com
-índice encadeado $I_t = I_{t-1} \times (1 + r_t/100)$ construído a partir da
-variação mensal do IPCA.
+\subsection{\textit{Pipeline} de pré-processamento}
 
-\subsection{Arquitetura do \textit{pipeline}}
+O fluxo tem quatro fases. A \textbf{sanitização léxica} normaliza caracteres,
+tokeniza, corrige a ortografia pela distância de Levenshtein contra o vocabulário
+do próprio corpus e lematiza. A \textbf{extração de atributos} aplica expressões
+regulares e etiquetagem morfossintática para isolar o substantivo canônico e
+atributos técnicos. A \textbf{normalização da unidade de fornecimento} interpreta
+o multiplicador embutido no rótulo da unidade e converte o preço para a unidade
+canônica. Por fim, a \textbf{vetorização} produz duas representações: TF-IDF
+sobre n-gramas de caractere de 3 a 5, com 10.000 dimensões, e BERTimbau com
+\textit{mean pooling}, com 768 dimensões.
 
-O fluxo divide-se em quatro fases. A \textbf{sanitização léxica} realiza
-normalização de caracteres, tokenização, correção ortográfica por distância de
-Levenshtein contra vocabulário do próprio corpus e lematização. A \textbf{extração
-de atributos} aplica expressões regulares e etiquetagem morfossintática para
-isolar o substantivo canônico e atributos secundários (formato, cor, material,
-gramatura, dimensões, acondicionamento, capacidade).
-
-A \textbf{normalização da unidade de fornecimento} padroniza as unidades por
-dicionários de conversão e, criticamente, interpreta o multiplicador embutido no
-rótulo da API. Por fim, a \textbf{vetorização textual} comparará duas matrizes: o
-TF-IDF sobre n-gramas de caractere de 3 a 5, que resolve variações ortográficas;
-e o BERTimbau \cite{souza2020}, que gera \textit{embeddings} densos de 768
-dimensões com \textit{pooling} médio, na linha das redes siamesas para
-similaridade de sentenças \cite{reimers2019}.
-
-\subsection{Modelagem preditiva, alerta e avaliação}
+\subsection{Modelagem, alerta e avaliação}
 
 O alvo é $y_i = \log(1 + p_i)$, com $p_i$ o preço unitário normalizado e
-deflacionado. O modelo define o resíduo em escala logarítmica e a razão entre
-preço observado e predito:
+deflacionado. A transformação logarítmica atenua a forte assimetria da
+distribuição de preços. Adotamos um desenho fatorial 2$\times$2 --- representação
+(TF-IDF ou BERTimbau) $\times$ algoritmo (\textit{Random Forest} ou XGBoost) ---,
+complementado por variantes do XGBoost treinadas com perda absoluta ($L_1$). Os
+regressores recebem, além do texto, cinco atributos tabulares: logaritmo da
+quantidade, classe CATMAT, família (PDM), órgão comprador e mês.
 
+Três \textit{baselines} servem de referência: a mediana histórica por classe
+CATMAT, que representa a prática corrente; a regressão Ridge sobre TF-IDF, que
+isola o ganho de usar o texto com um modelo linear; e a mediana por família com
+a regra $Q_3 + 1{,}5\cdot IQR$ \cite{silva2023}. A partição é estritamente
+temporal, para evitar vazamento de informação: treino de 05/2025 a 01/2026
+(63.370 itens), validação em 02--03/2026 (10.080) e teste em 04/2026 (5.570).
+Vetorizadores e estatísticas das \textit{baselines} são ajustados somente no
+treino, e a seleção de modelo usa somente a validação.
+
+O resíduo em escala logarítmica e a razão entre preço observado e predito são
 \begin{equation}
 \label{eq:residuo}
 e_i = \log(1 + p_i) - \log(1 + \hat{p}_i),
 \qquad
-R_i = \frac{p_i}{\hat{p}_i} \approx \exp(e_i)
+R_i = \frac{p_i}{\hat{p}_i} \approx \exp(e_i).
 \end{equation}
+Um item é sinalizado quando $R_i$ excede limiares calibrados nos percentis 90, 95
+e 99 da validação, que definem as severidades moderada, alta e crítica. Cada
+alerta recebe uma decomposição SHAP. Como mitigação contra itens já
+superfaturados no treino, avaliamos a winsorização do alvo nos percentis 1 e 99.
+Os experimentos usam Python com \textit{scikit-learn}, \textit{xgboost} e
+\textit{shap}.
 
-Um item será sinalizado como indício de sobrepreço quando $R_i > \tau$, com
-$\tau$ calibrado por percentis no conjunto de validação, e cada alerta será
-acompanhado de decomposição SHAP \cite{lundberg2017}.
-
-A partição dos dados é estritamente temporal, para evitar vazamento de
-informação: treino de 05/2025 a 01/2026, validação em 02--03/2026 e teste em
-04/2026. Os regressores previstos são o \textit{Random Forest} \cite{breiman2001} e o
-XGBoost \cite{chen2016}. Vetorizadores e estatísticas de \textit{baseline} serão
-ajustados somente no treino, e a qualidade da estimativa será medida por MAE e
-RMSE em escala logarítmica, tendo como referência três \textit{baselines}: a
-mediana histórica por classe CATMAT, a regressão Ridge sobre TF-IDF e a regra
-$P_{75} + 1{,}5 \times IQR$ por família \cite{silva2023}. Os experimentos
-utilizarão Python com \textit{scikit-learn}, \textit{xgboost} e \textit{shap}.
-Este relatório parcial cobre até a análise exploratória dos dados (Seção
-\ref{sec:resultados}); a modelagem preditiva e a geração de alertas constituem a
-etapa subsequente do cronograma.
-
-\section{Resultados Preliminares}
+% =============================================================================
+\section{Resultados Parciais}
 \label{sec:resultados}
 
-\subsection{Volume, cobertura e retenção}
+\subsection{Volume, cobertura e efeito da padronização}
 
-Foram coletados 104.387 itens em 48 partições mensais, dos quais 81,7\% possuem
-resultado homologado e 13,3\% têm orçamento sigiloso. A classe 7510 concentra
-70,8\% dos registros. A Tabela \ref{tab:retencao} apresenta a retenção ao longo
-do \textit{pipeline}.
+Dos 104.387 itens coletados, 81,7\% têm resultado homologado e 13,3\% têm
+orçamento sigiloso. A Tabela \ref{tab:retencao} apresenta a retenção ao longo do
+\textit{pipeline}. A perda de 18,2\% na primeira etapa corresponde a itens sem
+resultado homologado; a perda adicional de 6,1\% corresponde a homologações
+posteriores a abril de 2026, excluídas por formarem uma subamostra enviesada.
 
 \begin{table}[H]
 \centering
@@ -449,227 +473,367 @@ Dentro da janela temporal de modelagem & 79.020 & 75,7\% \\
 \end{tabular}
 \end{table}
 
-A perda de 18,2\% na primeira etapa corresponde a itens sem resultado
-homologado; a perda adicional de 6,1\% (6.383 itens) são homologações ocorridas
-após abril de 2026, subamostra enviesada por censura à direita e por isso
-excluída.
-
-\subsection{Efeito da padronização}
-
-A sanitização léxica reduz o vocabulário de 11.530 para 4.176 termos, uma
-contração de 63,8\%, enquanto o número de \textit{tokens} por item cai apenas
-4,1\% (de 20,3 para 19,5). A assimetria entre as duas reduções é o comportamento
-desejado: a etapa colapsa variantes grafadas de um mesmo termo sem descartar
-conteúdo informativo.
-
-A extração de atributos cobre 100,0\% dos itens quanto ao substantivo canônico e
-94,4\% quanto a ao menos um atributo técnico. A Figura \ref{fig:unidade} resume o
-efeito da normalização da unidade de fornecimento, a etapa de maior impacto sobre
-a comparabilidade: em 29,5\% dos itens o multiplicador da embalagem estava
-embutido no rótulo estruturado da API. Nesses 25.196 itens, o fator de conversão
-mediano é de 50$\times$, e o preço mediano cai de R\$ 10,00 (observado) para
-R\$ 0,24 (normalizado) --- é a diferença entre comparar o preço de uma caixa e o de
-uma unidade.
+A sanitização reduz o vocabulário de 11.530 para 4.176 termos (63,8\%), enquanto
+o número de \textit{tokens} por item cai apenas 4,1\%: a etapa colapsa variantes
+grafadas de um mesmo termo sem descartar conteúdo. A extração identifica o
+substantivo canônico em 100,0\% dos itens e ao menos um atributo técnico em 94,4\%.
+A Figura \ref{fig:unidade} mostra o efeito da normalização da unidade: em 29,5\%
+dos itens o multiplicador estava embutido no rótulo, com fator mediano de
+50$\times$, e o preço mediano desses itens cai de R\$ 10,00 para R\$ 0,24 --- a
+diferença entre comparar o preço de uma caixa e o de uma unidade.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\textwidth]{fig_normalizacao_unidade}
+\includegraphics[width=0.78\textwidth]{fig_normalizacao_unidade}
 \caption{Origem da resolução da unidade de fornecimento (85.412 itens). Os
-29,5\% cujo rótulo embute o multiplicador (por exemplo, \texttt{"Caixa 12,00 UN"})
-teriam preço incomparável sem a conversão.}
+29,5\% cujo rótulo embute o multiplicador exigiram conversão.}
 \label{fig:unidade}
 \end{figure}
 
-\subsection{Distribuição de preços e dispersão intrafamília}
+\subsection{Distribuição e dispersão dos preços}
 
-O preço unitário normalizado tem mediana de R\$ 2,2793, percentil 99 de
-R\$ 324,97 e máximo de R\$ 699.024.505,18. A média, R\$ 9.199,01, é quatro mil
-vezes a mediana --- distribuição dominada por valores extremos (Figura
-\ref{fig:precos}), o que justifica modelar $\log(1+p)$.
+O preço unitário normalizado tem mediana de R\$ 2,28, percentil 99 de R\$ 324,97 e
+máximo de R\$ 699 milhões. A média, R\$ 9.199,01, é cerca de quatro mil vezes a
+mediana, e a forte assimetria (Figura \ref{fig:precos}) justifica modelar
+$\log(1+p)$.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\textwidth]{fig_distribuicao_precos}
-\caption{Distribuição do preço unitário normalizado, em escala logarítmica
-$\log(1+p)$. A forte assimetria à direita e a longa cauda superior motivam a
-transformação logarítmica do alvo.}
+\includegraphics[width=0.74\textwidth]{fig_distribuicao_precos}
+\caption{Distribuição do preço unitário normalizado em escala $\log(1+p)$.}
 \label{fig:precos}
 \end{figure}
 
 Entre as 211 famílias com ao menos vinte itens, a razão entre o percentil 95 e a
-mediana \emph{interna} à família tem valor mediano de 7,3$\times$ e média de
-38,8$\times$ (Figura \ref{fig:dispersao}). Ou seja: mesmo após padronizar a
-descrição, converter a unidade e deflacionar o valor, persiste dispersão
-substancial dentro do grupo. Parte dela é legítima --- quantidade, órgão, região,
-data --- e é precisamente essa parcela que a estimativa condicional isola, o que
-constitui a motivação central da fase de modelagem.
+mediana \emph{interna} à família tem valor mediano de 7,3$\times$ (Figura
+\ref{fig:dispersao}). Mesmo após padronizar a descrição, converter a unidade e
+deflacionar o valor, persiste dispersão substancial dentro do grupo. Parte dela é
+legítima --- quantidade, órgão, período --- e é essa parcela que a estimativa
+condicional pretende isolar.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\textwidth]{fig_dispersao_familia}
-\caption{Dispersão de preço \emph{dentro} de cada família (razão P95/P50), para
-as 211 famílias com pelo menos vinte itens. A cauda é truncada em 60$\times$ para
-leitura; a mediana de 7,3$\times$ mostra que a padronização, sozinha, não torna
-os preços homogêneos.}
+\includegraphics[width=0.70\textwidth]{fig_dispersao_familia}
+\caption{Razão P95/P50 dentro de cada família (211 famílias com $n \geq 20$),
+truncada em 60$\times$ para leitura.}
 \label{fig:dispersao}
 \end{figure}
 
-\subsection{Triagem dos registros implausíveis}
+\subsection{Confiabilidade da base e preço estimado}
 
-Aplicando o limiar de R\$ 10.000 por unidade canônica, valor já muito acima do
-esperado para material de escritório, 183 itens (0,175\%) são classificados como
-implausíveis. Destes, \textbf{71 (38,8\%) apresentam valor estimado idêntico ao
-valor homologado}, e a aritmética interna do registro fecha.
+Com o limiar de R\$ 10.000 por unidade canônica, 183 itens (0,175\%) são
+implausíveis para material de escritório. Em 71 deles (38,8\%) o valor estimado é
+idêntico ao homologado e a aritmética do registro fecha. Havendo concordância
+entre campos preenchidos em momentos distintos do processo, a hipótese de erro de
+digitação é frágil, e passam a ser plausíveis outras explicações, como um lote
+precificado globalmente e registrado como unidade. Por isso não descartamos esses
+itens automaticamente: cada um recebe um diagnóstico do que é verificável nos
+próprios dados e o endereço do edital no PNCP, para verificação humana.
 
-Esse número é o principal argumento contra o descarte automático desses itens
-como erro de cadastro. Havendo concordância entre campos preenchidos em momentos
-distintos do processo, a explicação mais provável passa a ser a de lote
-precificado globalmente ou unidade de semântica própria. Adotamos, por isso, um
-protocolo de triagem em que cada item suspeito recebe um diagnóstico automático
-do que é verificável nos próprios dados --- coerência entre estimado e homologado,
-fechamento da aritmética, presença de unidade atípica --- acompanhado do endereço
-do edital no PNCP, para verificação humana e atribuição de um dos veredictos:
-\textit{erro de lançamento}, \textit{lote global}, \textit{unidade atípica},
-\textit{preço legítimo} ou \textit{indeterminado}. A verificação documental está
-em andamento.
-
-A Figura \ref{fig:teto} apoia a decisão de não usar o preço estimado como
-atributo preditivo. A razão entre preço homologado e estimado encosta em 1,0 e
-satura a partir do percentil 90, evidenciando o comportamento de teto vinculante:
-o estimado é o próprio valor que se deseja prever, e incorporá-lo tornaria o
-modelo circular.
+A Figura \ref{fig:teto} mostra outro achado relevante. A razão entre preço
+homologado e estimado tem mediana 0,665 e satura em 1,0 a partir do percentil 90:
+o estimado opera como teto vinculante. Por essa razão ele foi excluído dos
+atributos preditivos, já que incorporá-lo tornaria o modelo circular.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.66\textwidth]{fig_estimado_teto}
-\caption{Razão entre preço homologado e estimado, por percentil (85.042 itens
-com ambos os valores). A saturação em 1,0 a partir do P90 indica que o estimado
-opera como teto; o desconto mediano do certame é de 33,5\%.}
+\includegraphics[width=0.62\textwidth]{fig_estimado_teto}
+\caption{Razão entre preço homologado e estimado, por percentil (85.042 itens).
+O desconto mediano do certame é de 33,5\%.}
 \label{fig:teto}
 \end{figure}
 
+\subsection{Desempenho dos modelos}
+
+A Tabela \ref{tab:modelos} e a Figura \ref{fig:modelos} apresentam o erro dos
+nove modelos. Três leituras se destacam.
+
+\begin{table}[H]
+\centering
+\caption{Erro de estimação em escala logarítmica, ordenado pelo MAE de validação}
+\label{tab:modelos}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Modelo} & \textbf{MAE val} & \textbf{RMSE val} & \textbf{MAE teste} &
+\textbf{RMSE teste} & \textbf{$\Delta$MAE} \\
+\midrule
+Mediana por família ($Q_3{+}1{,}5\cdot IQR$) & \textbf{0,5633} & 0,9689 & 0,5876 & 1,1312 & 42,2\% \\
+XGBoost + TF-IDF ($L_1$) & 0,5760 & 0,9752 & 0,6026 & 1,1354 & 40,9\% \\
+XGBoost + BERTimbau ($L_1$) & 0,5956 & 0,9802 & 0,6240 & 1,1374 & 38,9\% \\
+XGBoost + TF-IDF ($L_2$) & 0,6247 & \textbf{0,9272} & 0,6264 & \textbf{0,9845} & 35,9\% \\
+Ridge + TF-IDF & 0,6293 & 0,9330 & 0,6415 & 1,0549 & 35,4\% \\
+XGBoost + BERTimbau ($L_2$) & 0,6352 & 0,9382 & 0,6305 & 0,9956 & 34,8\% \\
+\textit{Random Forest} + BERTimbau & 0,6657 & 0,9798 & 0,6627 & 1,0926 & 31,7\% \\
+\textit{Random Forest} + TF-IDF & 0,6856 & 0,9785 & 0,6926 & 1,1037 & 29,6\% \\
+Mediana por classe CATMAT & 0,9746 & 1,3214 & 1,0562 & 1,5073 & --- \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize $\Delta$MAE: redução do MAE de validação frente à mediana por classe
+CATMAT.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_modelos}
+\caption{Erro de validação por modelo. À esquerda, MAE; à direita, RMSE, na mesma
+ordem de linhas. As \textit{baselines} estão em laranja.}
+\label{fig:modelos}
+\end{figure}
+
+\textbf{Contra a prática corrente, o ganho é grande.} A mediana por classe CATMAT
+tem MAE de 0,9746; o melhor modelo atinge 0,5760, redução de 40,9\%, e todos os
+concorrentes superam essa referência.
+
+\textbf{A granularidade do agrupamento pesa mais que o modelo.} As medianas por
+classe CATMAT e por família diferem apenas na chave de agrupamento --- quatro
+valores contra 261 --- e o MAE cai de 0,9746 para 0,5633. Identificar corretamente
+a família responde por mais ganho do que qualquer modelo avaliado.
+
+\textbf{A mediana por família não foi superada em erro absoluto.} Ela obtém MAE de
+0,5633 contra 0,5760 do melhor modelo, mas é superada em RMSE pelo XGBoost com
+perda $L_2$ (0,9272 contra 0,9689). Conforme a Seção \ref{sec:fundamentos}, a
+mediana é ótima em erro absoluto, enquanto os regressores na configuração padrão
+otimizam o erro quadrático. A Figura \ref{fig:l1l2} confirma o mecanismo: ao
+trocar a perda de $L_2$ para $L_1$, o MAE do XGBoost com TF-IDF cai 7,8\% e o RMSE
+sobe 5,2\%, reduzindo a distância até a mediana por família de 10,9\% para 2,3\%,
+sem revertê-la.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{fig_l1_l2}
+\caption{Efeito da função de perda no XGBoost. Cada reta liga as variantes $L_2$ e
+$L_1$ de uma representação; a estrela indica a mediana por família.}
+\label{fig:l1l2}
+\end{figure}
+
+\subsection{Representação textual}
+
+A representação léxica esparsa superou a densa nas duas comparações com XGBoost
+(0,5760 contra 0,5956 em $L_1$; 0,6247 contra 0,6352 em $L_2$); apenas no
+\textit{Random Forest} a ordem se inverte. O resultado contraria a expectativa
+inicial e é coerente com a natureza do ruído: variação de formatação sobre um
+\textit{template} padronizado, que n-gramas de caractere tratam diretamente. Ele
+converge com a constatação de que representações sofisticadas oferecem pouca
+vantagem nesse domínio \cite{brum2024}. Registra-se que o BERTimbau foi usado com
+\textit{mean pooling}, sem ajuste para similaridade de sentenças, o que pode ter
+desfavorecido a representação densa.
+
+\subsection{Alertas e explicabilidade}
+
+Com o XGBoost com TF-IDF e perda $L_1$, os limiares calibrados na validação são
+$R_i > 3{,}58$ (moderado), $8{,}31$ (alto) e $40{,}13$ (crítico). No teste, foram
+gerados 630 alertas em 5.570 itens (11,3\%): 283 moderados, 265 altos e 82
+críticos. A Figura \ref{fig:alertas} mostra que os alertas críticos concentram os
+valores implausíveis: todos os 17 alertas com valor observado acima de R\$ 10 mil
+são críticos, e nenhum dos 30 alertas de maior $R_i$ tem valor abaixo de R\$ 500.
+Sem a verificação documental discutida acima, o topo do \textit{ranking} é ocupado
+por registros de interpretação ambígua.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{fig_alertas_faixa}
+\caption{Alertas do conjunto de teste por faixa de valor observado e severidade.}
+\label{fig:alertas}
+\end{figure}
+
+Para avaliar a explicabilidade, analisamos o alerta de maior $R_i$ entre os de
+valor plausível: um papel reciclado A4 de 75 g/m$^2$, com quantidade de 50,
+valor observado de R\$ 370,68 e predito de R\$ 1,76 ($R_i = 134{,}8$). A Figura
+\ref{fig:shap} mostra sua decomposição. A classe CATMAT é a maior contribuição
+positiva e a quantidade reduz a predição, coerente com o ganho de escala. A maior
+parte das contribuições, porém, vem de n-gramas de caractere, frequentemente
+\emph{ausentes} do item. A decomposição é correta e soma exatamente ao desvio da
+predição, mas não tem leitura administrativa: não se motiva um ato afirmando que o
+preço esperado seria menor se a descrição contivesse a sequência ``mapa''.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_shap_exemplo}
+\caption{Decomposição SHAP do alerta representativo. Em laranja, atributos
+interpretáveis; em cinza, n-gramas de caractere.}
+\label{fig:shap}
+\end{figure}
+
+Por fim, a winsorização do alvo de treino (2,00\% dos itens truncados) teve efeito
+pequeno e dependente da perda: reduziu o MAE de validação dos modelos treinados em
+erro quadrático (de $-0{,}0056$ a $-0{,}0079$) e não beneficiou os baseados em erro
+absoluto ou em mediana, já robustos a valores extremos.
+
+% =============================================================================
 \section{Discussão e Conclusão}
 \label{sec:discussao}
 
-A análise exploratória sustenta, nesta etapa, três conclusões que orientam a fase
-de modelagem.
+Os resultados parciais confirmam ganho substancial sobre a prática corrente de
+balizamento por mediana de código CATMAT, com redução de 40,9\% no erro absoluto.
+Três achados qualificam esse ganho. Primeiro, a maior parte dele decorre da
+granularidade do agrupamento, e não da sofisticação do modelo: padronização e
+identificação correta da família têm retorno superior ao da capacidade preditiva
+neste domínio. Segundo, a comparação entre estimadores condicionais e regras de
+grupo depende da função de perda, e o objetivo de reduzir o erro frente às
+\textit{baselines} é atingido em RMSE, mas não em MAE. Terceiro, há tensão entre a
+representação que maximiza a acurácia --- n-gramas de caractere --- e a que sustenta
+a motivação de um ato administrativo; propomos dissociar as camadas, mantendo os
+n-gramas como entrada do estimador e construindo a justificativa sobre os
+atributos interpretáveis.
 
-A primeira é que a padronização das descrições e, sobretudo, a normalização da
-unidade de fornecimento são condição necessária para qualquer comparação de
-preços neste domínio. Sem a interpretação do multiplicador embutido no rótulo da
-unidade, 29,5\% dos itens teriam preços incomparáveis entre si, e a sanitização
-reduziu o vocabulário em 63,8\%. O ruído dominante mostrou-se de formatação sobre
-um \textit{template} semi-padronizado, e não de sinonímia livre --- caracterização
-que orientará a escolha da representação textual na etapa seguinte.
+A principal limitação é a impossibilidade de aferir a confiabilidade da base
+apenas com os dados abertos: a concordância entre estimado e homologado em 38,8\%
+dos registros implausíveis indica que o tratamento adequado é a verificação
+documental, e não a exclusão automática. Registram-se ainda a ausência do número
+de participantes na fonte, que impede usar a competitividade como atributo, e a
+inexistência de rótulos de sobrepreço confirmado, que restringe a avaliação da
+detecção. Os próximos passos são a verificação documental dos registros
+implausíveis via PNCP, a rotulagem independente de 500 pares para avaliar a
+padronização por F1 e $\kappa$ de Cohen, um filtro de plausibilidade anterior aos
+alertas e o teste de um modelo ajustado para similaridade de sentenças.
 
-A segunda é que a dispersão de preço persiste mesmo dentro da mesma família e
-unidade canônica: o percentil 95 de uma família típica é 7,3 vezes a sua mediana.
-Isso indica que uma comparação por grupo não condicionada trata como anomalia
-diferenças que podem ser legítimas --- de quantidade, órgão, região ou data --- e
-justifica a estimativa condicional que constitui o objetivo central do trabalho.
-
-A terceira, e principal limitação identificada, é a impossibilidade de aferir a
-confiabilidade da base apenas com os dados abertos de itens. A concordância entre
-valor estimado e homologado em 38,8\% dos registros implausíveis indica que o
-tratamento adequado não é a exclusão automática, mas a verificação documental
-caso a caso. Registra-se ainda a ausência do número de participantes na fonte
-utilizada, que impedirá o uso da competitividade como atributo, e a inexistência
-de rótulos de sobrepreço confirmado, que restringirá a avaliação da detecção a
-medidas de concordância com sinais estatísticos, e não de acurácia.
-
-Os próximos passos, correspondentes à etapa de modelagem do cronograma, são: o
-treinamento e a avaliação dos regressores frente às \textit{baselines}
-estatísticas; o enriquecimento programático dos registros implausíveis a partir
-do identificador PNCP, com a conclusão de sua verificação documental; a rotulagem
-manual independente da amostra de 500 pares, para avaliação da padronização por
-F1 pareado e $\kappa$ de Cohen; e a incorporação de um filtro de plausibilidade
-anterior à geração de alertas.
-
+% =============================================================================
 \begin{thebibliography}{99}
 \small
 
-\bibitem{silva2023}
-SILVA, M. O. et al. (2023) ``Análise de sobrepreço em itens de licitações
-públicas''. In: \textit{Workshop de Computação Aplicada em Governo Eletrônico}
-(WCGE), 11., João Pessoa. Porto Alegre: SBC, p. 118--129.
-DOI: 10.5753/wcge.2023.230608.
+\bibitem[Araújo et al. 2024]{araujo2024}
+ARAÚJO, H. R. F.; LEITE, P. F.; HONÓRIO, J. J. C. M.; SOUZA, I. M. L.;
+ALBUQUERQUE, D. W.; SANTOS, D. F. S. (2024) ``Detection of anomalous proposals
+in governmental bidding processes: a machine learning-based approach''. In:
+\textit{Workshop de Computação Aplicada em Governo Eletrônico} (WCGE), 12.
+Porto Alegre: SBC, p. 121--132. DOI: 10.5753/wcge.2024.2888.
 
-\bibitem{oliveira2022}
-OLIVEIRA, G. P. et al. (2022) ``Detecting inconsistencies in public bids: an
-automated and data-based approach''. In: \textit{Brazilian Symposium on
-Multimedia and the Web} (WebMedia), 28., Curitiba. New York: ACM,
-p. 182--190. DOI: 10.1145/3539637.3558230.
+\bibitem[Brasil 2021]{brasil2021}
+BRASIL (2021) Lei nº 14.133, de 1º de abril de 2021. Lei de Licitações e
+Contratos Administrativos. \textit{Diário Oficial da União}, Brasília, DF.
 
-\bibitem{icpset2024}
-SILVA et al. (2024) ``ICPSet: um conjunto de dados estruturados de itens de
-compras públicas''. In: \textit{Dataset Showcase Workshop} (DSW), SBC.
-Disponível em:
-\url{https://sol.sbc.org.br/index.php/dsw/article/download/30619/30422/}.
-
-\bibitem{santana2021}
-SANTANA, M. A. de (2021) ``Utilizando técnicas de aprendizagem de máquina e
-PLN para o problema de \textit{product matching}''. Universidade Federal de
-Campina Grande (UFCG). Disponível em:
-\url{https://dspace.sti.ufcg.edu.br/bitstream/riufcg/37850/1/}.
-
-\bibitem{reimers2019}
-REIMERS, N.; GUREVYCH, I. (2019) ``Sentence-BERT: sentence embeddings using
-siamese BERT-networks''. In: \textit{Proceedings of EMNLP-IJCNLP}, Hong Kong.
-ACL, p. 3982--3992. DOI: 10.18653/v1/D19-1410.
-
-\bibitem{souza2020}
-SOUZA, F.; NOGUEIRA, R.; LOTUFO, R. (2020) ``BERTimbau: pretrained BERT models
-for Brazilian Portuguese''. In: \textit{Brazilian Conference on Intelligent
-Systems} (BRACIS). Cham: Springer, p. 403--417.
-DOI: 10.1007/978-3-030-61377-8\_28.
-
-\bibitem{breiman2001}
+\bibitem[Breiman 2001]{breiman2001}
 BREIMAN, L. (2001) ``Random forests''. \textit{Machine Learning}, v. 45, n. 1,
 p. 5--32. DOI: 10.1023/A:1010933404324.
 
-\bibitem{chen2016}
-CHEN, T.; GUESTRIN, C. (2016) ``XGBoost: a scalable tree boosting system''.
-In: \textit{Proceedings of the 22nd ACM SIGKDD International Conference on
-Knowledge Discovery and Data Mining}, San Francisco. New York: ACM,
-p. 785--794. DOI: 10.1145/2939672.2939785.
+\bibitem[Brum et al. 2024]{brum2024}
+BRUM, P. P. V.; SILVA, M. O.; OLIVEIRA, G. P.; COSTA, L. G. L.; LACERDA, A.;
+PAPPA, G. (2024) ``Unsupervised grouping of public procurement similar items:
+which text representation should I use?''. In: \textit{Proceedings of
+LREC-COLING 2024}, Torino. ELRA e ICCL, p. 17176--17185.
 
-\bibitem{lundberg2017}
-LUNDBERG, S. M.; LEE, S.-I. (2017) ``A unified approach to interpreting model
-predictions''. In: \textit{Advances in Neural Information Processing Systems}
-(NeurIPS), 31., Long Beach, p. 4765--4774.
-
-\bibitem{cgu2021}
+\bibitem[CGU 2021]{cgu2021}
 CGU --- Base de Conhecimento (2021) ``Redes heterogêneas para classificação de
 produtos em notas fiscais eletrônicas de compras públicas''. Disponível em:
 \url{https://basedeconhecimento.cgu.gov.br/}.
 
-\bibitem{cgualice}
+\bibitem[Chen e Guestrin 2016]{chen2016}
+CHEN, T.; GUESTRIN, C. (2016) ``XGBoost: a scalable tree boosting system''. In:
+\textit{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge
+Discovery and Data Mining}. New York: ACM, p. 785--794.
+DOI: 10.1145/2939672.2939785.
+
+\bibitem[CGU s.d.]{cgualice}
 CONTROLADORIA-GERAL DA UNIÃO (CGU). ``Analisador de Licitações, Contratos e
 Editais (ALICE)''. Disponível em:
 \url{https://www.gov.br/cgu/pt-br/assuntos/auditoria-e-fiscalizacao/alice}.
 
-\bibitem{tcu2022}
-``Alice, Mônica, Adele, Sofia, Carina e Ágata: o uso da inteligência
-artificial pelo Tribunal de Contas da União''. \textit{Revista Controle
-Externo}. Disponível em:
-\url{https://revcontext.tce.go.gov.br/index.php/context/article/download/59/57/344}.
+\bibitem[Costa et al. 2024]{costa2024}
+COSTA, L. G. L.; DUTRA, M. T.; OLIVEIRA, G. P.; SILVA, M. O.; CRUZ SOARES, D.;
+SILVA FARIA, L. C.; MEIRA JR., W.; PAPPA, G. L. (2024) ``Quanto Custa: banco de
+preços de compras públicas do Estado de Minas Gerais''. In: \textit{Anais
+Estendidos do Simpósio Brasileiro de Banco de Dados} (SBBD), 39. Porto Alegre:
+SBC, p. 239--245. DOI: 10.5753/sbbd\_estendido.2024.243804.
 
-\bibitem{idp2022}
+\bibitem[Devlin et al. 2019]{devlin2019}
+DEVLIN, J.; CHANG, M.-W.; LEE, K.; TOUTANOVA, K. (2019) ``BERT: pre-training of
+deep bidirectional transformers for language understanding''. In:
+\textit{Proceedings of NAACL-HLT}, Minneapolis. ACL, p. 4171--4186.
+DOI: 10.18653/v1/N19-1423.
+
+\bibitem[Friedman 2001]{friedman2001}
+FRIEDMAN, J. H. (2001) ``Greedy function approximation: a gradient boosting
+machine''. \textit{The Annals of Statistics}, v. 29, n. 5, p. 1189--1232.
+DOI: 10.1214/aos/1013203451.
+
+\bibitem[Levenshtein 1966]{levenshtein1966}
+LEVENSHTEIN, V. I. (1966) ``Binary codes capable of correcting deletions,
+insertions, and reversals''. \textit{Soviet Physics Doklady}, v. 10, n. 8,
+p. 707--710.
+
+\bibitem[Lundberg e Lee 2017]{lundberg2017}
+LUNDBERG, S. M.; LEE, S.-I. (2017) ``A unified approach to interpreting model
+predictions''. In: \textit{Advances in Neural Information Processing Systems}
+(NeurIPS), v. 30, p. 4765--4774.
+
+\bibitem[Oliveira et al. 2022]{oliveira2022}
+OLIVEIRA, G. P. et al. (2022) ``Detecting inconsistencies in public bids: an
+automated and data-based approach''. In: \textit{Brazilian Symposium on
+Multimedia and the Web} (WebMedia), 28. New York: ACM, p. 182--190.
+DOI: 10.1145/3539637.3558230.
+
+\bibitem[Oliveira et al. 2023]{oliveira2023}
+OLIVEIRA, G. P. et al. (2023) ``Assessing data quality inconsistencies in
+Brazilian governmental data''. \textit{Journal of Information and Data
+Management}, v. 14, n. 1. DOI: 10.5753/jidm.2023.3220.
+
+\bibitem[Oliveira et al. 2024]{oliveira2024icpset}
+OLIVEIRA, G. P.; SILVA, M. O.; COSTA, L. G. L.; DUTRA, M. T.; PAPPA, G. L.
+(2024) ``ICPSet: um conjunto de dados estruturados de itens de compras
+públicas''. In: \textit{Dataset Showcase Workshop} (DSW), 6. Porto Alegre: SBC,
+p. 103--113. DOI: 10.5753/dsw.2024.243826.
+
+\bibitem[RBGP 2022]{idp2022}
 ``Inteligência artificial para identificação de indícios de fraude e corrupção
 em compras públicas no TCU''. \textit{Revista Brasileira de Gestão Pública},
 IDP. Disponível em:
 \url{https://www.portaldeperiodicos.idp.edu.br/rbgp/article/download/7391/3100/}.
 
-\bibitem{rac2021}
-``Padrão de dados abertos em compras e contratações públicas: uma construção
-colaborativa''. \textit{Revista de Administração Contemporânea} (RAC), 2021.
-Disponível em:
-\url{https://www.scielo.br/j/rac/a/TJsCP4BnjMwd7tMyy7Xhzhq/?lang=pt}.
+\bibitem[Reimers e Gurevych 2019]{reimers2019}
+REIMERS, N.; GUREVYCH, I. (2019) ``Sentence-BERT: sentence embeddings using
+siamese BERT-networks''. In: \textit{Proceedings of EMNLP-IJCNLP}, Hong Kong.
+ACL. DOI: 10.18653/v1/D19-1410.
 
-\bibitem{revistaft2023}
+\bibitem[RCE 2022]{tcu2022}
+``Alice, Mônica, Adele, Sofia, Carina e Ágata: o uso da inteligência artificial
+pelo Tribunal de Contas da União''. \textit{Revista Controle Externo}.
+Disponível em:
+\url{https://revcontext.tce.go.gov.br/index.php/context/article/download/59/57/344}.
+
+\bibitem[Revista FT 2023]{revistaft2023}
 ``A aplicação da inteligência artificial na detecção de práticas colusivas e
 fraudes licitatórias no âmbito da Lei nº 14.133/2021''. \textit{Revista FT}.
 Disponível em: \url{https://www.revistaft.com/ft/article/view/1285}.
+
+\bibitem[Salton e Buckley 1988]{salton1988}
+SALTON, G.; BUCKLEY, C. (1988) ``Term-weighting approaches in automatic text
+retrieval''. \textit{Information Processing \& Management}, v. 24, n. 5,
+p. 513--523. DOI: 10.1016/0306-4573(88)90021-0.
+
+\bibitem[Santana 2021]{santana2021}
+SANTANA, M. A. de (2021) ``Utilizando técnicas de aprendizagem de máquina e PLN
+para o problema de \textit{product matching}''. Universidade Federal de Campina
+Grande (UFCG). Disponível em:
+\url{https://dspace.sti.ufcg.edu.br/bitstream/riufcg/37850/1/}.
+
+\bibitem[Shapley 1953]{shapley1953}
+SHAPLEY, L. S. (1953) ``A value for n-person games''. In: KUHN, H. W.; TUCKER,
+A. W. (Ed.) \textit{Contributions to the Theory of Games II}. Princeton:
+Princeton University Press, p. 307--317.
+
+\bibitem[Silva et al. 2023]{silva2023}
+SILVA, M. O. et al. (2023) ``Análise de sobrepreço em itens de licitações
+públicas''. In: \textit{Workshop de Computação Aplicada em Governo Eletrônico}
+(WCGE), 11. Porto Alegre: SBC, p. 118--129. DOI: 10.5753/wcge.2023.230608.
+
+\bibitem[Silva et al. 2024]{silva2024}
+SILVA, M. O. et al. (2024) ``Overpricing analysis in Brazilian public bidding
+items''. \textit{Journal on Interactive Systems}, v. 15, n. 1, p. 130--142.
+DOI: 10.5753/jis.2024.3831.
+
+\bibitem[Souza et al. 2020]{souza2020}
+SOUZA, F.; NOGUEIRA, R.; LOTUFO, R. (2020) ``BERTimbau: pretrained BERT models
+for Brazilian Portuguese''. In: \textit{Brazilian Conference on Intelligent
+Systems} (BRACIS). Cham: Springer, p. 403--417.
+DOI: 10.1007/978-3-030-61377-8\_28.
+
+\bibitem[Tukey 1977]{tukey1977}
+TUKEY, J. W. (1977) \textit{Exploratory Data Analysis}. Reading:
+Addison-Wesley.
 
 \end{thebibliography}
 
