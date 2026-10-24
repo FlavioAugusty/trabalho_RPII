@@ -534,56 +534,74 @@ diferença entre comparar o preço de uma caixa e o de uma unidade.
 \label{fig:unidade}
 \end{figure}
 
-\subsection{Distribuição e dispersão dos preços}
+\subsection{Distribuição e variação dos preços}
 
-O preço unitário normalizado tem mediana de R\$ 2,28, percentil 99 de R\$ 324,97 e
-máximo de R\$ 699 milhões. A média, R\$ 9.199,01, é cerca de quatro mil vezes a
-mediana, e a forte assimetria (Figura \ref{fig:precos}) justifica modelar
-$\log(1+p)$.
+Os preços são muito desiguais. Metade dos itens custa até R\$ 2,28 por unidade
+(essa é a mediana), e 99\% custam até R\$ 324,97. Ainda assim, há poucos itens com
+valores enormes, chegando a R\$ 699 milhões. Esses poucos valores extremos puxam a
+média para R\$ 9.199,01, cerca de quatro mil vezes a mediana. Por isso a média não
+representa bem o preço típico, e o modelo trabalha com o logaritmo do preço,
+$\log(1+p)$, que deixa os valores mais equilibrados (Figura \ref{fig:precos}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.74\textwidth]{fig_distribuicao_precos}
-\caption{Distribuição do preço unitário normalizado em escala $\log(1+p)$.}
+\caption{Distribuição do preço unitário em escala logarítmica, $\log(1+p)$. A
+linha verde marca a mediana e a vermelha, o percentil 99.}
 \label{fig:precos}
 \end{figure}
 
-Entre as 211 famílias com ao menos vinte itens, a razão entre o percentil 95 e a
-mediana \emph{interna} à família tem valor mediano de 7,3$\times$ (Figura
-\ref{fig:dispersao}). Mesmo após padronizar a descrição, converter a unidade e
-deflacionar o valor, persiste dispersão substancial dentro do grupo. Parte dela é
-legítima --- quantidade, órgão, período --- e é essa parcela que a estimativa
-condicional pretende isolar.
+O preço também varia muito \emph{dentro} de uma mesma família de produtos. Para
+medir isso, comparamos, em cada família, o preço dos itens mais caros (os 5\% do
+topo, ou percentil 95) com o preço típico (a mediana). Nas 211 famílias com pelo
+menos vinte itens, os mais caros custam, em geral, 7,3 vezes o preço típico
+(Figura \ref{fig:dispersao}). Isso acontece mesmo depois de padronizar as
+descrições, converter as unidades e corrigir a inflação. Parte dessa diferença é
+normal, porque o preço muda conforme a quantidade comprada, o órgão e a época da
+compra. É justamente essa parte que o nosso modelo tenta levar em conta, para não
+tratar como suspeito um preço que só é diferente por esses motivos.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.70\textwidth]{fig_dispersao_familia}
-\caption{Razão P95/P50 dentro de cada família (211 famílias com $n \geq 20$),
-truncada em 60$\times$ para leitura.}
+\caption{Quantas vezes os itens mais caros de cada família (percentil 95) custam
+em relação ao item típico (mediana), para 211 famílias com pelo menos vinte
+itens. Valores acima de 60 vezes foram agrupados na última barra.}
 \label{fig:dispersao}
 \end{figure}
 
 \subsection{Confiabilidade da base e preço estimado}
 
-Com o limiar de R\$ 10.000 por unidade canônica, 183 itens (0,175\%) são
-implausíveis para material de escritório. Em 71 deles (38,8\%) o valor estimado é
-idêntico ao homologado e a aritmética do registro fecha. Havendo concordância
-entre campos preenchidos em momentos distintos do processo, a hipótese de erro de
-digitação é frágil, e passam a ser plausíveis outras explicações, como um lote
-precificado globalmente e registrado como unidade. Por isso não descartamos esses
-itens automaticamente: cada um recebe um diagnóstico do que é verificável nos
-próprios dados e o endereço do edital no PNCP, para verificação humana.
+Consideramos implausível, para material de escritório, um item que custe mais de
+R\$ 10.000 por unidade. Há 183 itens nessa situação (0,175\% da base). O mais
+natural seria supor que são erros de digitação, mas em 71 deles (38,8\%) os dados
+contam outra história: o preço que o órgão estimou antes da licitação é idêntico
+ao preço que foi pago, e o valor total confere com o preço unitário multiplicado
+pela quantidade. Esses dois preços são registrados em momentos diferentes do
+processo, então um mesmo erro de digitação nos dois é pouco provável. Uma
+explicação mais provável é que o item seja, na verdade, um lote inteiro com preço
+único, registrado como se fosse uma unidade.
 
-A Figura \ref{fig:teto} mostra outro achado relevante. A razão entre preço
-homologado e estimado tem mediana 0,665 e satura em 1,0 a partir do percentil 90:
-o estimado opera como teto vinculante. Por essa razão ele foi excluído dos
-atributos preditivos, já que incorporá-lo tornaria o modelo circular.
+Por isso não apagamos esses itens. Cada um recebe uma análise do que pode ser
+conferido nos próprios dados e o link do edital no PNCP, para que uma pessoa
+verifique o caso.
+
+A Figura \ref{fig:teto} mostra outro achado. Dividimos o preço pago pelo preço
+estimado pelo órgão. Na maioria dos casos o resultado é menor que 1, ou seja,
+paga-se menos que o estimado: em uma compra típica, o preço pago corresponde a
+66,5\% do estimado, um desconto de 33,5\%. E esse valor praticamente nunca passa de
+1: a partir dos 10\% de itens com menor desconto, a razão fica exatamente em 1,0.
+Isso indica que o preço estimado funciona como um \emph{teto}, um valor máximo que a
+compra não ultrapassa. Por esse motivo, não usamos o preço estimado como
+informação de entrada do modelo: ele está diretamente ligado ao preço que
+queremos prever, e usá-lo seria quase como dar a resposta ao modelo.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.62\textwidth]{fig_estimado_teto}
-\caption{Razão entre preço homologado e estimado, por percentil (85.042 itens).
-O desconto mediano do certame é de 33,5\%.}
+\caption{Preço pago dividido pelo preço estimado, em diferentes pontos da
+distribuição (85.042 itens). A linha vermelha marca o valor 1, em que os dois
+preços são iguais.}
 \label{fig:teto}
 \end{figure}
 
