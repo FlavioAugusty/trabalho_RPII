@@ -146,9 +146,10 @@ MAE e RMSE em escala logarítmica. Os objetivos específicos são:
   preços que, sem ela, referem-se a embalagens distintas;
   \item Determinar qual representação textual, léxica esparsa (TF-IDF) ou
   semântica densa (BERTimbau), produz menor erro de estimação;
-  \item Medir a redução de erro dos regressores baseados em árvores frente às
-  \textit{baselines}, distinguindo o efeito da granularidade do agrupamento do
-  efeito do modelo e da função de perda;
+  \item Medir quanto os modelos de aprendizado de máquina reduzem o erro em
+  relação aos métodos estatísticos de referência, separando o ganho que vem do
+  próprio modelo do ganho que vem de agrupar melhor os itens e da forma como o
+  erro é medido;
   \item Demonstrar que uma regra de alerta calibrada sobre o resíduo da predição
   produz indícios ordenáveis por severidade;
   \item Determinar em que medida a explicabilidade por SHAP produz justificativas
@@ -169,193 +170,193 @@ resultados parciais; e a Seção \ref{sec:discussao} discute os achados e conclu
 
 \subsection{Sobrepreço e preço de referência}
 
-A Lei nº 14.133/2021 distingue sobrepreço, que se caracteriza já no orçamento ou
-na contratação por valor expressivamente superior aos referenciais de mercado, de
-superfaturamento, que pressupõe dano efetivo na execução \cite{brasil2021}. A
-detecção de sobrepreço depende, portanto, de um \emph{preço de referência} por
-item. Como os preços nominais de diferentes períodos não são diretamente
-comparáveis, eles são deflacionados por um índice de preços. A série do IPCA
-publicada pelo Banco Central informa a variação mensal $r_t$, a partir da qual se
-constrói o índice encadeado $I_t = I_{t-1}(1 + r_t/100)$; o preço $p_t$ é levado à
-data-base $b$ por $p_t^{(b)} = p_t \, I_b / I_t$.
+A Lei nº 14.133/2021 diferencia dois conceitos. O \emph{sobrepreço} acontece
+quando o preço orçado ou contratado é muito maior que o preço de mercado, mesmo
+que ainda não tenha havido prejuízo. O \emph{superfaturamento} exige um prejuízo
+real, que só aparece durante a execução do contrato \cite{brasil2021}. Para
+identificar sobrepreço, portanto, é preciso saber quanto um item deveria custar,
+isto é, ter um \emph{preço de referência}.
 
-\subsection{Pré-processamento textual}
+Como preços de meses diferentes não podem ser comparados diretamente por causa da
+inflação, todos foram corrigidos para uma mesma data. Usamos o IPCA, cuja variação
+mensal $r_t$ é publicada pelo Banco Central. Acumulando essas variações mês a mês,
+obtemos um índice $I_t = I_{t-1}(1 + r_t/100)$, e o preço $p_t$ do mês $t$ é
+corrigido para a data-base $b$ por $p_t^{(b)} = p_t \, I_b / I_t$.
 
-A padronização de descrições combina etapas clássicas de processamento de
-linguagem natural. A \emph{tokenização} segmenta o texto em unidades; a
-\emph{lematização} reduz formas flexionadas ao lema (``plásticas'' $\rightarrow$
-``plástico''); e a correção ortográfica aproxima termos raros do vocabulário
-frequente pela distância de edição, que conta o número mínimo de inserções,
-remoções e substituições entre duas cadeias \cite{levenshtein1966}. Atributos
-técnicos como gramatura, dimensões e cor podem então ser extraídos por regras
-sobre o texto normalizado.
+\subsection{Tratamento do texto}
 
-\subsection{Representação textual}
+Para padronizar as descrições, usamos técnicas comuns de processamento de
+linguagem natural. A \emph{tokenização} separa o texto em palavras. A
+\emph{lematização} reduz cada palavra à sua forma básica, por exemplo
+``plásticas'' $\rightarrow$ ``plástico''. A correção ortográfica troca palavras
+raras pela palavra frequente mais parecida, medindo a semelhança pelo número
+mínimo de letras que é preciso inserir, apagar ou trocar para transformar uma na
+outra \cite{levenshtein1966}. Depois disso, características técnicas como
+gramatura, tamanho e cor podem ser extraídas com regras simples.
 
-Para que um regressor consuma texto, cada descrição precisa virar um vetor. No
-modelo TF-IDF, o peso de um termo $t$ em um documento $d$ cresce com sua
-frequência no documento e decresce com o número de documentos que o contêm
-\cite{salton1988}:
+\subsection{Transformando texto em números}
+
+Um modelo de aprendizado de máquina só trabalha com números, então cada descrição
+precisa ser convertida em uma lista de números (um vetor). No TF-IDF, cada termo
+recebe um peso que aumenta quando ele aparece muito na descrição e diminui quando
+ele aparece em quase todas as descrições, já que termos muito comuns ajudam pouco
+a diferenciar os itens \cite{salton1988}:
 \begin{equation}
 w_{t,d} = \mathrm{tf}_{t,d} \cdot \log \frac{N}{\mathrm{df}_t},
 \end{equation}
-em que $N$ é o número de documentos e $\mathrm{df}_t$ o número de documentos com
-$t$. Usando n-gramas de \emph{caractere} como termos, a representação torna-se
-robusta a variações de grafia e pontuação, pois descrições que diferem apenas em
-espaços e sinais compartilham a maior parte de seus n-gramas. O vetor resultante
-é esparso e de alta dimensão.
+em que $\mathrm{tf}_{t,d}$ é quantas vezes o termo $t$ aparece na descrição $d$,
+$N$ é o total de descrições e $\mathrm{df}_t$ é em quantas delas o termo aparece.
+Usamos como termos pequenos pedaços de 3 a 5 \emph{letras} (n-gramas de
+caractere), e não palavras inteiras. Assim, duas descrições que diferem só em
+espaços ou pontuação continuam muito parecidas, porque compartilham quase todos
+esses pedaços.
 
-Modelos de linguagem baseados em \textit{Transformers}, como o BERT, produzem
-representações densas e contextuais, em que a mesma palavra recebe vetores
-distintos conforme o contexto \cite{devlin2019}. O BERTimbau é um BERT
-pré-treinado em português brasileiro \cite{souza2020}. Uma representação de
-sentença pode ser obtida pela média dos vetores de seus \textit{tokens}
-(\textit{mean pooling}); redes siamesas ajustadas especificamente para
-similaridade de sentenças, como o Sentence-BERT, tendem a produzir vetores mais
-adequados à comparação semântica \cite{reimers2019}.
+A outra opção que testamos são os modelos de linguagem como o BERT, que
+transformam o texto em vetores levando em conta o contexto: a mesma palavra pode
+receber vetores diferentes conforme a frase em que aparece \cite{devlin2019}.
+Usamos o BERTimbau, uma versão do BERT treinada em português do Brasil
+\cite{souza2020}. Para obter um único vetor por descrição, calculamos a média dos
+vetores de suas palavras. Existem versões ajustadas especificamente para comparar
+o significado de frases, como o Sentence-BERT, que costumam funcionar melhor nessa
+tarefa \cite{reimers2019}.
 
-\subsection{Regressão com árvores de decisão}
+\subsection{Modelos baseados em árvores de decisão}
 
-Árvores de regressão particionam recursivamente o espaço de atributos e predizem
-um valor constante em cada folha. Isoladas, têm alta variância. O \textit{Random
-Forest} reduz essa variância treinando $B$ árvores sobre amostras \textit{bootstrap}
-e sorteando um subconjunto de atributos a cada divisão, com predição
-$\hat{f}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x)$ \cite{breiman2001}. O
-\textit{gradient boosting}, por outro lado, constrói as árvores sequencialmente,
-cada uma ajustada ao gradiente da perda em relação às predições anteriores:
-$F_m(x) = F_{m-1}(x) + \eta\, h_m(x)$, com taxa de aprendizado $\eta$
-\cite{friedman2001}. O XGBoost implementa esse esquema com regularização explícita
-da complexidade das árvores e algoritmos eficientes para dados esparsos
-\cite{chen2016}.
+Uma árvore de decisão estima o preço fazendo uma sequência de perguntas sobre o
+item, como ``a quantidade é maior que 100?'', até chegar a uma resposta. Uma árvore
+sozinha costuma ser instável. O \textit{Random Forest} resolve isso treinando
+centenas de árvores, cada uma com uma amostra diferente dos dados, e usando a
+média das respostas: $\hat{f}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x)$, em que $B$ é
+o número de árvores \cite{breiman2001}. O \textit{gradient boosting} segue outra
+estratégia: constrói as árvores uma depois da outra, e cada nova árvore tenta
+corrigir os erros das anteriores, $F_m(x) = F_{m-1}(x) + \eta\, h_m(x)$, em que
+$\eta$ controla o tamanho de cada correção \cite{friedman2001}. O XGBoost é uma
+implementação eficiente dessa ideia, com mecanismos para evitar que o modelo
+decore os dados de treino \cite{chen2016}.
 
-\subsection{Funções de perda e métricas}
+\subsection{Como medir o erro}
 
-A qualidade de uma estimativa $\hat{y}_i$ é medida pelo erro absoluto médio e pela
-raiz do erro quadrático médio:
+Usamos duas medidas de erro. O MAE é a média da diferença entre o valor real e o
+estimado. O RMSE eleva essas diferenças ao quadrado antes de fazer a média, o que
+pune mais os erros grandes:
 \begin{equation}
 \mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|,
 \qquad
 \mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}.
 \end{equation}
-As duas métricas recompensam estimadores diferentes. Entre todos os preditores
-constantes, a \emph{média} minimiza o erro quadrático e a \emph{mediana} minimiza
-o erro absoluto. Um modelo treinado com perda quadrática ($L_2$) otimiza, assim, o
-RMSE, enquanto um treinado com perda absoluta ($L_1$) otimiza o MAE. Essa
-propriedade é central para interpretar os resultados da Seção
-\ref{sec:resultados}.
+As duas medidas favorecem estimativas diferentes. Se tivéssemos que chutar um
+único valor para todos os itens de um grupo, o melhor chute para o RMSE seria a
+\emph{média}, e para o MAE seria a \emph{mediana}. Da mesma forma, um modelo
+treinado para reduzir o erro ao quadrado (perda $L_2$) tende a ir bem no RMSE, e
+um treinado para reduzir o erro absoluto (perda $L_1$) tende a ir bem no MAE. Essa
+diferença é importante para entender os resultados da Seção \ref{sec:resultados}.
 
-\subsection{Detecção de valores discrepantes e explicabilidade}
+\subsection{Valores fora do padrão e explicação dos alertas}
 
-Uma regra robusta e amplamente usada para identificar valores discrepantes
-considera suspeito todo valor acima de $Q_3 + 1{,}5 \cdot IQR$, em que $Q_3$ é o
-terceiro quartil e $IQR = Q_3 - Q_1$ o intervalo interquartil \cite{tukey1977}.
-Aplicada dentro de cada família de itens, ela é a base de abordagens de detecção
-de sobrepreço da literatura \cite{silva2023}.
+Uma regra simples e muito usada para encontrar valores fora do padrão divide os
+dados em quatro partes iguais. O $Q_1$ separa o quarto mais barato, o $Q_3$ separa
+o quarto mais caro, e a distância entre eles é o $IQR$. É considerado suspeito
+todo valor acima de $Q_3 + 1{,}5 \cdot IQR$ \cite{tukey1977}. Aplicada a cada
+família de itens, essa regra é a base de métodos de detecção de sobrepreço já
+publicados \cite{silva2023}.
 
-Para explicar predições individuais, os valores de Shapley, da teoria dos jogos
-cooperativos, distribuem o resultado entre os participantes segundo sua
-contribuição marginal média sobre todas as coalizões possíveis \cite{shapley1953}.
-O SHAP aplica essa ideia a modelos de aprendizado, atribuindo a cada atributo $j$
-uma contribuição $\phi_j$ tal que a predição se decompõe aditivamente em
-$\hat{f}(x) = \phi_0 + \sum_j \phi_j$, em que $\phi_0$ é a predição média
-\cite{lundberg2017}. Para modelos de árvores, esses valores podem ser calculados
-de forma exata e eficiente.
+Para explicar por que o modelo estimou um certo preço, usamos o SHAP. Ele se
+baseia em uma ideia da teoria dos jogos, os valores de Shapley, que dividem o
+resultado de um jogo entre os jogadores de acordo com a contribuição de cada um
+\cite{shapley1953}. No nosso caso, os ``jogadores'' são as características do
+item, e o SHAP mostra quanto cada uma aumentou ou diminuiu o preço estimado: a
+estimativa é a média geral $\phi_0$ somada às contribuições $\phi_j$ de cada
+característica, $\hat{f}(x) = \phi_0 + \sum_j \phi_j$ \cite{lundberg2017}. Em
+modelos de árvores, esse cálculo é exato e rápido.
 
 % =============================================================================
 \section{Trabalhos Correlatos}
 \label{sec:correlatos}
 
-Organizamos a literatura em quatro frentes e, ao final, sintetizamos o
-posicionamento desta proposta na Tabela \ref{tab:correlatos}.
+Dividimos os trabalhos relacionados em quatro grupos e, ao final, resumimos a
+comparação com a nossa proposta na Tabela \ref{tab:correlatos}.
 
-\subsection{Detecção de sobrepreço por agrupamento}
+\subsection{Detecção de sobrepreço por grupos de itens}
 
-O sobrepreço em itens de licitações públicas foi analisado por meio do
-agrupamento de itens equivalentes e da comparação dos preços dentro de cada
-família, sinalizando como suspeito o valor acima de $Q_3 + 1{,}5 \cdot IQR$ do
-grupo \cite{silva2023}. A versão estendida desse estudo comparou três estratégias
-de agrupamento das descrições e avaliou a detecção contra um conjunto de dados de
-referência com casos anotados, sobre dados do SICOM, de Minas Gerais
-\cite{silva2024}. Nosso trabalho se diferencia ao substituir a comparação
-intragrupo não condicionada por uma estimativa condicional multivariada, que
-considera quantidade, órgão e período, e ao exigir explicabilidade por alerta.
+Uma das abordagens já publicadas agrupa itens equivalentes e compara os preços
+dentro de cada grupo, marcando como suspeito o preço acima de
+$Q_3 + 1{,}5 \cdot IQR$ \cite{silva2023}. Uma versão ampliada desse estudo testou
+três formas de agrupar as descrições e avaliou o resultado com casos já
+confirmados, usando dados do SICOM, de Minas Gerais \cite{silva2024}. A nossa
+diferença é que, em vez de comparar com o grupo inteiro, estimamos o preço
+esperado de cada compra levando em conta a quantidade, o órgão e a data, e
+explicamos cada alerta.
 
-Implementamos essa regra como \textit{baseline}, e o resultado qualifica a
-diferenciação: ela não foi superada em erro absoluto por nenhum modelo de
-aprendizado, embora tenha sido superada em erro quadrático. A Seção
-\ref{sec:resultados} mostra que isso decorre de uma propriedade estatística --- a
-mediana minimiza o erro absoluto --- e não de superioridade intrínseca da
-comparação não condicional. Comparações entre estimadores condicionais e regras
-de grupo devem, por isso, declarar a função de perda adotada.
+Também testamos essa regra como referência, e o resultado é importante: nenhum
+dos nossos modelos teve erro absoluto (MAE) menor que o dela, embora vários
+tenham tido erro quadrático (RMSE) menor. A Seção \ref{sec:resultados} mostra que
+isso acontece porque a mediana é justamente o valor que minimiza o erro absoluto,
+e não porque comparar com o grupo seja melhor. Por isso, quem compara esses
+métodos precisa informar qual medida de erro está usando.
 
-Em uma linha complementar, propostas anômalas em processos licitatórios da
-Paraíba foram detectadas com três algoritmos não supervisionados --- \textit{Isolation
-Forest}, \textit{Local Outlier Factor} e \textit{One-Class SVM} ---, avaliados em um
-conjunto controlado com anomalias conhecidas, com melhor desempenho do
-\textit{One-Class SVM} \cite{araujo2024}. Diferentemente dessa abordagem, que trata
-a anomalia como desvio em um espaço de atributos, estimamos explicitamente o preço
-esperado, o que permite expressar o alerta como uma razão entre preço observado e
-predito, diretamente interpretável.
+Outro trabalho buscou propostas fora do padrão em licitações da Paraíba com três
+algoritmos que não precisam de exemplos rotulados (\textit{Isolation Forest},
+\textit{Local Outlier Factor} e \textit{One-Class SVM}) e testou-os em dados com
+anomalias conhecidas; o \textit{One-Class SVM} teve o melhor resultado
+\cite{araujo2024}. Esses métodos apenas indicam que um item é diferente dos
+demais. Nós estimamos o preço esperado, o que permite dizer quantas vezes o preço
+pago está acima do esperado, uma informação fácil de entender.
 
-\subsection{Padronização e representação de itens}
+\subsection{Padronização e representação dos itens}
 
-Mais de 30 milhões de itens do SICOM foram padronizados e estruturados por meio de
-tokenização, correção ortográfica, lematização e extração de atributos como cor,
-material, quantidade e unidade de medida, no conjunto de dados ICPSet
-\cite{oliveira2024icpset}. O trabalho detém-se na disponibilização do dado
-estruturado; nossa pesquisa utiliza essa estruturação como ponto de partida para
-um módulo preditivo de preços.
+O conjunto de dados ICPSet padronizou mais de 30 milhões de itens do SICOM,
+corrigindo a ortografia, reduzindo as palavras à forma básica e extraindo
+características como cor, material, quantidade e unidade de medida
+\cite{oliveira2024icpset}. Esse trabalho entrega os dados organizados; nós usamos
+essa organização como ponto de partida para estimar preços.
 
-Oito representações de sentença foram comparadas para agrupar, sem supervisão,
-itens similares de compras públicas, a partir de mais de 2 milhões de itens, com o
-fim de definir preços de referência \cite{brum2024}. Os autores concluíram que
-métodos supervisionados sofisticados oferecem pouca vantagem sobre
-representações não supervisionadas e que o conhecimento específico do domínio é
-determinante. Nosso estudo leva essa comparação da tarefa de agrupamento para a de
-\emph{regressão de preços}, e os resultados apontam na mesma direção: a
-representação léxica superou a semântica densa.
+Outro estudo comparou oito formas de transformar descrições em vetores para
+agrupar itens parecidos de compras públicas, usando mais de 2 milhões de itens,
+com o objetivo de definir preços de referência \cite{brum2024}. A conclusão foi
+que métodos mais sofisticados trazem pouca vantagem e que conhecer bem o domínio
+faz mais diferença. Nós fizemos uma comparação parecida, mas para \emph{estimar
+preços}, e chegamos a uma conclusão na mesma direção: o TF-IDF foi melhor que o
+BERTimbau.
 
-Técnicas de \textit{product matching} foram aplicadas a textos com ruído para
-agrupar itens idênticos descritos por fornecedores distintos, com abordagem
-predominantemente léxica \cite{santana2021}, e o TF-IDF foi empregado na
-classificação hierárquica de itens de notas fiscais \cite{cgu2021}. Nosso trabalho
-avança do pareamento e da classificação para o problema contínuo de regressão.
+Técnicas para identificar o mesmo produto em descrições diferentes de
+fornecedores já foram aplicadas a textos com erros, com base principalmente nas
+palavras usadas \cite{santana2021}, e o TF-IDF já foi usado para classificar itens
+de notas fiscais \cite{cgu2021}. Nosso trabalho vai além de identificar ou
+classificar itens e passa a estimar o seu preço.
 
-Uma dimensão pouco explorada nesses trabalhos revelou-se determinante: a
-\textbf{normalização da unidade de fornecimento}. Verificamos que 29,5\% dos itens
-embutem o multiplicador da embalagem no próprio rótulo da unidade
-(\texttt{"Caixa 12,00 UN"}), com fator mediano de 50. Sem interpretá-lo,
-compara-se o preço de uma caixa de doze canetas com o de uma caneta.
+Um ponto pouco tratado nesses trabalhos mostrou-se decisivo: a \textbf{unidade de
+fornecimento}. Em 29,5\% dos itens, a quantidade da embalagem vem escrita no
+próprio campo da unidade (\texttt{"Caixa 12,00 UN"}), com fator mediano de 50. Sem
+ler esse número, compara-se o preço de uma caixa com doze canetas com o preço de
+uma caneta.
 
 \subsection{Bancos de preços e qualidade dos dados}
 
-A ferramenta Quanto Custa, desenvolvida em parceria entre o Ministério Público de
-Minas Gerais e a UFMG, integra licitações, contratos e notas fiscais e usa fontes
-externas para estabelecer preços de referência, com desambiguação de itens e
-análise de variação de preço \cite{costa2024}. É a iniciativa mais próxima do
-nosso objetivo; diferenciamo-nos por estimar o preço de forma condicional às
-características da compra e por acompanhar cada alerta de uma justificativa
-quantitativa.
+A ferramenta Quanto Custa, criada pelo Ministério Público de Minas Gerais em
+parceria com a UFMG, reúne licitações, contratos e notas fiscais e usa outras
+fontes para definir preços de referência, identificando itens equivalentes e
+acompanhando a variação dos preços \cite{costa2024}. É o trabalho mais próximo do
+nosso. A diferença é que estimamos o preço considerando as características de cada
+compra e explicamos cada alerta com números.
 
-Inconsistências em licitações também foram identificadas de forma automatizada,
-como desvios sobre registros estruturados \cite{oliveira2022}, e a qualidade de
-dados governamentais de Minas Gerais foi avaliada com ferramentas abertas,
-revelando problemas que impactam diretamente as aplicações construídas sobre esses
-dados \cite{oliveira2023}. Nossa experiência converge com esse diagnóstico e o
-estende a um caso específico: em 38,8\% dos registros de preço implausível, o valor
-estimado é idêntico ao homologado, o que torna frágil a hipótese de erro de
-lançamento e exige verificação documental no edital. Até onde verificamos, os
-trabalhos revisados não propõem protocolo para essa decisão.
+Outros trabalhos detectaram de forma automática inconsistências em dados de
+licitações \cite{oliveira2022} e avaliaram a qualidade de dados do governo de
+Minas Gerais, encontrando problemas que afetam as aplicações construídas sobre
+eles \cite{oliveira2023}. Nossa experiência confirma esse problema em um caso
+concreto: em 38,8\% dos itens com preço absurdo, o valor estimado pelo órgão é
+igual ao valor pago, o que torna pouco provável que seja só um erro de digitação e
+exige consultar o edital. Até onde verificamos, os trabalhos revisados não indicam
+como decidir esses casos.
 
 \subsection{Inteligência artificial nos órgãos de controle}
 
-O ALICE e os sistemas do TCU aplicam mineração de texto e aprendizado de máquina
-a editais, atas e disputas, operando sobre o documento já publicado
-\cite{cgualice,tcu2022,idp2022}. Nossa proposta se distingue por deslocar a
-análise para a fase de planejamento. Um achado empírico sustenta essa escolha:
-apenas 0,18\% dos itens fecham acima do valor estimado, e o certame obtém desconto
-mediano de 33,5\% sobre ele. Se há sobrepreço, ele tende a estar embutido na
-estimativa elaborada no planejamento, e não na disputa.
+O ALICE, da CGU, e os sistemas do TCU usam análise de texto e aprendizado de
+máquina para examinar editais, atas e disputas, ou seja, documentos já publicados
+\cite{cgualice,tcu2022,idp2022}. A nossa proposta atua antes, na fase de
+planejamento da compra. Os dados apoiam essa escolha: só 0,18\% dos itens são
+comprados acima do valor estimado pelo órgão, e a disputa costuma reduzir o preço
+em 33,5\% (mediana). Ou seja, se existe sobrepreço, ele provavelmente já está no
+valor estimado durante o planejamento, e não na disputa.
 
 \begin{table}[H]
 \centering
