@@ -427,36 +427,66 @@ sobre n-gramas de caractere de 3 a 5, com 10.000 dimensões, e BERTimbau com
 
 \subsection{Modelagem, alerta e avaliação}
 
-O alvo é $y_i = \log(1 + p_i)$, com $p_i$ o preço unitário normalizado e
-deflacionado. A transformação logarítmica atenua a forte assimetria da
-distribuição de preços. Adotamos um desenho fatorial 2$\times$2 --- representação
-(TF-IDF ou BERTimbau) $\times$ algoritmo (\textit{Random Forest} ou XGBoost) ---,
-complementado por variantes do XGBoost treinadas com perda absoluta ($L_1$). Os
-regressores recebem, além do texto, cinco atributos tabulares: logaritmo da
-quantidade, classe CATMAT, família (PDM), órgão comprador e mês.
+\textbf{O que o modelo prevê.} O alvo é $y_i = \log(1 + p_i)$, em que $p_i$ é o
+preço unitário já convertido para a unidade padrão e corrigido pela inflação.
+Usamos o logaritmo porque os preços são muito desiguais: a maioria dos itens custa
+poucos reais, mas alguns custam milhares. Sem o logaritmo, os itens caros
+dominariam o treino e o modelo erraria muito nos baratos. Com ele, errar por um
+fator de 2 pesa o mesmo para um item de R\$ 1 e para um de R\$ 1.000. O ``1 +''
+evita o logaritmo de zero.
 
-Três \textit{baselines} servem de referência: a mediana histórica por classe
-CATMAT, que representa a prática corrente; a regressão Ridge sobre TF-IDF, que
-isola o ganho de usar o texto com um modelo linear; e a mediana por família com
-a regra $Q_3 + 1{,}5\cdot IQR$ \cite{silva2023}. A partição é estritamente
-temporal, para evitar vazamento de informação: treino de 05/2025 a 01/2026
-(63.370 itens), validação em 02--03/2026 (10.080) e teste em 04/2026 (5.570).
-Vetorizadores e estatísticas das \textit{baselines} são ajustados somente no
-treino, e a seleção de modelo usa somente a validação.
+\textbf{Quais modelos testamos.} Combinamos as duas formas de transformar texto em
+números (TF-IDF e BERTimbau) com dois algoritmos (\textit{Random Forest} e
+XGBoost), o que dá quatro modelos. Testar todas as combinações permite saber se a
+diferença de desempenho vem da representação do texto ou do algoritmo. Escolhemos
+modelos de árvores porque lidam bem com muitas variáveis e com variáveis de tipos
+diferentes, e porque permitem calcular explicações exatas com o SHAP. Também
+treinamos o XGBoost com perda $L_1$, que minimiza o erro absoluto, para verificar
+se a forma de medir o erro muda o resultado (Seção \ref{sec:fundamentos}). Além
+do texto, os modelos recebem cinco informações da compra: a quantidade (em
+logaritmo, porque comprar mais costuma baratear a unidade), a classe CATMAT, a
+família do produto, o órgão comprador e o mês. São justamente fatores que podem
+mudar o preço de forma legítima.
 
-O resíduo em escala logarítmica e a razão entre preço observado e predito são
+\textbf{Com o que comparamos.} Uma \textit{baseline} é um método simples usado
+como ponto de comparação: um modelo só tem valor se erra menos que ela. Usamos
+três. A primeira é a \emph{mediana por classe CATMAT}: o preço de referência é a
+mediana dos itens da mesma classe, o que representa a prática atual. A segunda é a
+\emph{regressão Ridge sobre TF-IDF}, um modelo linear simples que usa o texto;
+ela mostra quanto do ganho vem apenas de usar a descrição, sem um algoritmo mais
+sofisticado. A terceira é a \emph{mediana por família}, com a regra
+$Q_3 + 1{,}5\cdot IQR$ para os alertas, que corresponde ao método já publicado
+\cite{silva2023}.
+
+\textbf{Como dividimos os dados.} Separamos os dados por data, e não
+aleatoriamente: treino de 05/2025 a 01/2026 (63.370 itens), validação em
+02--03/2026 (10.080) e teste em 04/2026 (5.570). Assim o modelo é avaliado em
+compras posteriores às que viu no treino, como aconteceria na prática. Se a divisão
+fosse aleatória, o modelo poderia ver preços de uma licitação no treino e acertar
+facilmente outros itens da mesma licitação na avaliação, o que daria um resultado
+otimista demais. Pelo mesmo motivo, o TF-IDF e as estatísticas das
+\textit{baselines} são calculados só com o treino. A validação serve para escolher
+o melhor modelo e ajustar os limiares; o teste é usado uma única vez, no final.
+
+\textbf{Como geramos os alertas.} Comparamos o preço pago com o preço estimado pela
+razão
 \begin{equation}
 \label{eq:residuo}
-e_i = \log(1 + p_i) - \log(1 + \hat{p}_i),
+R_i = \frac{p_i}{\hat{p}_i} \approx \exp(e_i),
 \qquad
-R_i = \frac{p_i}{\hat{p}_i} \approx \exp(e_i).
+e_i = \log(1 + p_i) - \log(1 + \hat{p}_i).
 \end{equation}
-Um item é sinalizado quando $R_i$ excede limiares calibrados nos percentis 90, 95
-e 99 da validação, que definem as severidades moderada, alta e crítica. Cada
-alerta recebe uma decomposição SHAP. Como mitigação contra itens já
-superfaturados no treino, avaliamos a winsorização do alvo nos percentis 1 e 99.
-Os experimentos usam Python com \textit{scikit-learn}, \textit{xgboost} e
-\textit{shap}.
+Um $R_i = 5$ significa que o item foi comprado por cerca de cinco vezes o preço
+esperado, uma leitura direta para quem audita. Como não existe uma lista de
+sobrepreços confirmados para definir um limite, usamos a própria distribuição da
+validação: os valores de $R_i$ acima dos percentis 90, 95 e 99 viram alertas de
+severidade moderada, alta e crítica. Cada alerta recebe uma explicação SHAP, que
+mostra quais características elevaram ou reduziram o preço esperado.
+
+Por fim, se itens superfaturados entrarem no treino, o modelo pode aprender que
+aqueles preços são normais. Para reduzir esse risco, testamos a winsorização, que
+limita os valores mais extremos do treino aos percentis 1 e 99. Os experimentos
+usam Python com \textit{scikit-learn}, \textit{xgboost} e \textit{shap}.
 
 % =============================================================================
 \section{Resultados Parciais}
