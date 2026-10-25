@@ -729,29 +729,45 @@ absoluto ou em mediana, já robustos a valores extremos.
 \section{Discussão e Conclusão}
 \label{sec:discussao}
 
-Os resultados parciais confirmam ganho substancial sobre a prática corrente de
-balizamento por mediana de código CATMAT, com redução de 40,9\% no erro absoluto.
-Três achados qualificam esse ganho. Primeiro, a maior parte dele decorre da
-granularidade do agrupamento, e não da sofisticação do modelo: padronização e
-identificação correta da família têm retorno superior ao da capacidade preditiva
-neste domínio. Segundo, a comparação entre estimadores condicionais e regras de
-grupo depende da função de perda, e o objetivo de reduzir o erro frente às
-\textit{baselines} é atingido em RMSE, mas não em MAE. Terceiro, há tensão entre a
-representação que maximiza a acurácia --- n-gramas de caractere --- e a que sustenta
-a motivação de um ato administrativo; propomos dissociar as camadas, mantendo os
-n-gramas como entrada do estimador e construindo a justificativa sobre os
-atributos interpretáveis.
+O objetivo deste trabalho é mostrar que combinar o tratamento do texto com
+modelos de aprendizado de máquina estima o preço de referência com menos erro do
+que os métodos usados hoje. Os resultados parciais permitem quatro conclusões.
 
-A principal limitação é a impossibilidade de aferir a confiabilidade da base
-apenas com os dados abertos: a concordância entre estimado e homologado em 38,8\%
-dos registros implausíveis indica que o tratamento adequado é a verificação
-documental, e não a exclusão automática. Registram-se ainda a ausência do número
-de participantes na fonte, que impede usar a competitividade como atributo, e a
-inexistência de rótulos de sobrepreço confirmado, que restringe a avaliação da
-detecção. Os próximos passos são a verificação documental dos registros
-implausíveis via PNCP, a rotulagem independente de 500 pares para avaliar a
-padronização por F1 e $\kappa$ de Cohen, um filtro de plausibilidade anterior aos
-alertas e o teste de um modelo ajustado para similaridade de sentenças.
+\textbf{1. O método erra muito menos que a prática atual.} Comparado à forma
+usada hoje, que toma a mediana de preço do código CATMAT, o melhor modelo reduziu
+o erro em 40,9\%. Ou seja, os preços de referência que ele produz ficam bem mais
+próximos dos preços reais.
+
+\textbf{2. Agrupar bem os itens importa mais do que usar um modelo complexo.}
+Grande parte do ganho veio de comparar cada item com produtos realmente
+equivalentes. Só de trocar o código CATMAT, que tem 4 grupos, pela família do
+produto, que tem 261, o erro caiu quase tanto quanto com o melhor modelo. Na
+prática, isso significa que padronizar as descrições e identificar a família
+certa é o passo mais importante.
+
+\textbf{3. O modelo superou o método simples em uma medida de erro, mas não na
+outra.} A mediana por família teve erro médio (MAE) um pouco menor que o modelo,
+enquanto o modelo teve menos erros grandes (RMSE menor). Isso acontece porque
+cada medida favorece um tipo de estimativa, como explicado na Seção
+\ref{sec:fundamentos}. Assim, o objetivo foi atingido em parte: o modelo é melhor
+para evitar estimativas muito erradas, mas não para o erro médio.
+
+\textbf{4. As explicações dos alertas ainda são difíceis de entender.} O SHAP
+mostra o que levou a cada alerta, mas boa parte das explicações cita pedaços de
+texto, como a sequência ``mapa'', que não fazem sentido para um auditor. Na
+próxima etapa, as explicações vão usar apenas informações compreensíveis, como a
+quantidade, o órgão, a família e as características do produto.
+
+\textbf{Limitações.} A principal é que não é possível saber, só com os dados
+abertos, se um preço absurdo é erro ou não: em 38,8\% desses casos, o preço
+estimado e o pago são iguais, o que exige consultar o edital. Além disso, a base
+não informa quantas empresas disputaram cada compra, e não existe uma lista de
+sobrepreços confirmados para conferir os alertas.
+
+\textbf{Próximos passos.} Verificar no PNCP os registros com preço absurdo;
+avaliar a qualidade da padronização com 500 pares de itens rotulados pelos
+autores; descartar preços impossíveis antes de gerar os alertas; e testar um
+modelo de linguagem treinado para comparar frases.
 
 % =============================================================================
 \section*{Declaração de uso de inteligência artificial}
