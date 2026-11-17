@@ -1,0 +1,428 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{../reports/figuras/}{figuras/}{./}}
+
+% ---- Paleta alinhada as figuras do relatorio ------------------------------
+\definecolor{azul}{HTML}{2C6FBB}
+\definecolor{laranja}{HTML}{E67E22}
+\definecolor{verde}{HTML}{27AE60}
+\definecolor{vermelho}{HTML}{C0392B}
+\definecolor{cinza}{HTML}{5D6D7E}
+
+\setbeamercolor{frametitle}{fg=white,bg=azul}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{alerted text}{fg=vermelho}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.2ex,leftskip=1.2em]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{cinza}\insertframenumber/\inserttotalframenumber}\hspace{1.2em}\vspace{0.8em}}
+
+\newcommand{\destaque}[1]{{\color{laranja}\bfseries #1}}
+\newcommand{\numero}[2]{%
+  \begin{minipage}[t]{0.3\textwidth}\centering
+    {\fontsize{26}{28}\selectfont\color{azul}\bfseries #1}\\[0.3em]
+    {\small #2}
+  \end{minipage}}
+
+\title{Estimação de Preços de Referência e\\Detecção de Sobrepreço em Compras Públicas}
+\subtitle{PLN + modelos de regressão por aprendizado de máquina}
+\author{Gustavo Santos El Dib \and Rafael Tolentino Limberte \and\\
+Flavio Augusto Faustino de Carvalho}
+\institute{Universidade de São Paulo (USP)}
+\date{Relatório final}
+
+\begin{document}
+
+% =========================================================================== 1
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% =========================================================================== 2
+\begin{frame}{O problema: o mesmo produto, descrito de formas diferentes}
+  \begin{itemize}
+    \item A Lei 14.133/2021 exige pesquisa de preços fundamentada
+    \item Detectar \destaque{sobrepreço} exige um \destaque{preço de referência} por item
+    \item Mas as descrições não são padronizadas
+  \end{itemize}
+  \vspace{1.2em}
+  \begin{block}{Exemplo real da base}
+    \small
+    \texttt{PINCEL ATÔMICO, MATERIAL PLÁSTICO RECICLADO, TIPO PONTA FELTRO}
+    \hfill \textbf{R\$ 2,57}\\[0.3em]
+    \texttt{PINCEL ATÔMICO, MATERIAL: PLÁSTICO RECICLADO , TIPO PONTA: FELTRO}
+    \hfill \textbf{R\$ 5,00}
+  \end{block}
+  \vspace{0.6em}
+  \centering
+  Diferença textual: dois-pontos e espaços. \quad
+  Diferença de preço: \alert{\textbf{95\%}}
+\end{frame}
+
+% =========================================================================== 3
+\begin{frame}{Lacunas que motivam o trabalho}
+  \begin{enumerate}
+    \setlength{\itemsep}{1em}
+    \item \textbf{Comparação não condicional}\\
+      {\small Abordagens comparam preços dentro do grupo, ignorando quantidade,
+      órgão e período}
+    \item \textbf{Opacidade dos alertas}\\
+      {\small Um alerta sem justificativa auditável não sustenta um ato
+      administrativo motivado}
+    \item \textbf{Confiabilidade da base}\\
+      {\small Valores de aparência absurda podem ser lotes ou unidades
+      atípicas que só o edital esclarece}
+  \end{enumerate}
+\end{frame}
+
+% =========================================================================== 4
+\begin{frame}{Objetivo}
+  \begin{block}{Objetivo geral}
+    \textbf{Demonstrar} que a integração de PLN e modelos de regressão
+    \textbf{reduz o erro} de estimação do preço unitário de referência,
+    frente às \textit{baselines} estatísticas, medido por MAE e RMSE
+  \end{block}
+  \vspace{0.6em}
+  Objetivos específicos:
+  \begin{itemize}
+    \small
+    \item Demonstrar o efeito da normalização da unidade de fornecimento
+    \item Determinar a melhor representação textual: TF-IDF ou BERTimbau
+    \item Medir o ganho dos regressores frente às \textit{baselines}
+    \item Avaliar alertas calibrados e a explicabilidade por SHAP
+    \item Quantificar os limites de confiabilidade da base
+  \end{itemize}
+\end{frame}
+
+% =========================================================================== F1
+\begin{frame}{Fundamentos: transformando texto em números}
+  \begin{columns}[t]
+    \column{0.48\textwidth}
+      \textbf{\color{azul}TF-IDF com n-gramas de caractere}
+      \begin{itemize}
+        \small
+        \item Pedaços de 3 a 5 letras: \texttt{"pinc"}, \texttt{"incel"}
+        \item Termos muito comuns valem menos
+        \item Descrições que só diferem em pontuação ficam quase iguais
+      \end{itemize}
+    \column{0.48\textwidth}
+      \textbf{\color{verde}BERTimbau}
+      \begin{itemize}
+        \small
+        \item Modelo de linguagem treinado em português
+        \item Vetor depende do contexto da frase
+        \item Captura significado, não só a grafia
+      \end{itemize}
+  \end{columns}
+  \vspace{1.2em}
+  \begin{block}{Modelos de árvores}
+    \small
+    \textbf{Random Forest:} média de centenas de árvores independentes.\quad
+    \textbf{XGBoost:} cada árvore corrige os erros da anterior.
+  \end{block}
+\end{frame}
+
+% =========================================================================== F2
+\begin{frame}{Fundamentos: como medir o erro}
+  \centering
+  \begin{columns}[c]
+    \column{0.48\textwidth}
+      \begin{block}{MAE --- erro médio}
+        \centering
+        $\frac{1}{n}\sum |y_i-\hat{y}_i|$\\[0.4em]
+        \small melhor chute único: \textbf{mediana}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{RMSE --- pune erros grandes}
+        \centering
+        $\sqrt{\frac{1}{n}\sum (y_i-\hat{y}_i)^2}$\\[0.4em]
+        \small melhor chute único: \textbf{média}
+      \end{block}
+  \end{columns}
+  \vspace{1.2em}
+  \begin{itemize}
+    \item Modelo treinado com perda $L_1$ tende a ir bem no \textbf{MAE}
+    \item Modelo treinado com perda $L_2$ tende a ir bem no \textbf{RMSE}
+    \item \destaque{A escolha da métrica pode mudar quem vence}
+  \end{itemize}
+\end{frame}
+
+% =========================================================================== 5
+\begin{frame}{Trabalhos correlatos e nossa diferenciação}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}p{0.29\textwidth}p{0.31\textwidth}p{0.32\textwidth}@{}}
+    \toprule
+    \textbf{Trabalho} & \textbf{Abordagem} & \textbf{Nossa contribuição} \\
+    \midrule
+    Silva et al. (2023, 2024) & Agrupamento + regra IQR & Estimativa condicional \\
+    Araújo et al. (2024) & Detecção não supervisionada & Alerta como razão de preços \\
+    ICPSet (Oliveira et al., 2024) & Padronização de 30 mi de itens & Entrada da regressão \\
+    Brum et al. (2024) & 8 representações textuais & Comparação na regressão \\
+    Quanto Custa (Costa et al., 2024) & Banco de preços & Preço condicional + SHAP \\
+    ALICE / TCU & IA sobre editais publicados & Atuação no planejamento \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1em}
+
+  {\color{laranja}\bfseries Diferencial:} texto livre + estimativa condicional +
+  normalização de unidade + explicabilidade + fase de planejamento
+\end{frame}
+
+% =========================================================================== 6
+\begin{frame}{Dados}
+  \centering
+  \numero{104.387}{itens de contratação\\(Compras.gov.br)}\hfill
+  \numero{12 meses}{de publicação,\\até abril/2026}\hfill
+  \numero{261}{famílias de produto\\(CATMAT grupo 75)}
+  \vspace{2em}
+
+  \begin{itemize}
+    \item Escopo: material de escritório, 4 classes CATMAT
+    \item Alvo: preço unitário homologado, deflacionado pelo IPCA
+    \item Partição \textbf{temporal}: treino 63.370 · validação 10.080 · teste 5.570
+  \end{itemize}
+\end{frame}
+
+% =========================================================================== 7
+\begin{frame}{Metodologia: \textit{pipeline}}
+  \centering
+  \vspace{0.5em}
+  \begin{tabular}{@{}c@{\hspace{0.4em}}c@{\hspace{0.4em}}c@{\hspace{0.4em}}c@{\hspace{0.4em}}c@{}}
+    \colorbox{azul!15}{\parbox{2.2cm}{\centering\small\textbf{Sanitização}\\léxica}} & $\rightarrow$ &
+    \colorbox{azul!15}{\parbox{2.2cm}{\centering\small\textbf{Extração}\\de atributos}} & $\rightarrow$ &
+    \colorbox{laranja!25}{\parbox{2.4cm}{\centering\small\textbf{Normalização}\\da unidade}} \\[1.2em]
+    & & & & $\downarrow$ \\[0.4em]
+    \colorbox{verde!20}{\parbox{2.2cm}{\centering\small\textbf{Alertas}\\+ SHAP}} & $\leftarrow$ &
+    \colorbox{azul!15}{\parbox{2.2cm}{\centering\small\textbf{Regressão}\\RF · XGBoost}} & $\leftarrow$ &
+    \colorbox{azul!15}{\parbox{2.4cm}{\centering\small\textbf{Vetorização}\\TF-IDF · BERT}} \\
+  \end{tabular}
+  \vspace{1.6em}
+
+  \begin{itemize}
+    \small
+    \item Alvo modelado: $\log(1+p)$
+    \item \textit{Baselines}: mediana por CATMAT, Ridge + TF-IDF, mediana por família
+    \item Alerta quando $R_i = p_{\text{observado}} / p_{\text{predito}}$ excede limiares calibrados
+  \end{itemize}
+\end{frame}
+
+% =========================================================================== 8
+\begin{frame}{Resultados: a unidade de fornecimento esconde o preço}
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+      \includegraphics[width=\linewidth]{fig_normalizacao_unidade}
+    \column{0.38\textwidth}
+      \begin{itemize}
+        \item \destaque{29,5\%} dos itens embutem o multiplicador no rótulo\\
+          {\small \texttt{"Caixa 12,00 UN"}}
+        \item Fator mediano: \textbf{50$\times$}
+        \item Preço mediano:\\
+          R\$ 10,00 $\rightarrow$ \textbf{R\$ 0,24}
+      \end{itemize}
+      \vspace{0.5em}
+      {\small Sem converter, compara-se o preço de uma caixa com o de uma unidade}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== 9
+\begin{frame}{Resultados: distribuição dos preços}
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+      \includegraphics[width=\linewidth]{fig_distribuicao_precos}
+    \column{0.38\textwidth}
+      \begin{itemize}
+        \item Mediana: \textbf{R\$ 2,28}
+        \item P99: R\$ 324,97
+        \item Média: R\$ 9.199 \\
+          {\small $\approx$ 4.000$\times$ a mediana}
+      \end{itemize}
+      \vspace{0.5em}
+      {\small Forte assimetria $\Rightarrow$ modelamos $\log(1+p)$}
+      \vspace{0.5em}
+
+      {\small Vocabulário reduzido em \textbf{63,8\%} pela sanitização}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== 10
+\begin{frame}{Resultados: o preço varia mesmo dentro da família}
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+      \includegraphics[width=\linewidth]{fig_dispersao_familia}
+    \column{0.38\textwidth}
+      \begin{itemize}
+        \item 211 famílias com $n \geq 20$
+        \item P95 / mediana:\\
+          \destaque{7,3$\times$} na família típica
+      \end{itemize}
+      \vspace{0.5em}
+      {\small Mesmo padronizado e deflacionado, o preço não fica homogêneo}
+      \vspace{0.5em}
+
+      {\small $\Rightarrow$ justifica a \textbf{estimativa condicional}}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== 11
+\begin{frame}{Resultados: o preço estimado funciona como teto}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig_estimado_teto}
+    \column{0.4\textwidth}
+      \begin{itemize}
+        \item Só \textbf{0,18\%} fecham acima do estimado
+        \item Desconto mediano: \textbf{33,5\%}
+      \end{itemize}
+      \vspace{0.5em}
+      {\small O sobrepreço, se existe, está na \textbf{estimativa do planejamento}}
+      \vspace{0.6em}
+
+      {\small \alert{Confiabilidade:} em 38,8\% dos 183 itens implausíveis, estimado = homologado}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== 12
+\begin{frame}{Resultados: desempenho dos modelos}
+  \centering
+  \includegraphics[width=0.84\textwidth]{fig_modelos}
+  \vspace{0.2em}
+
+  {\small Melhor modelo: XGBoost + TF-IDF ($L_1$) --- \textbf{40,9\%} menos erro que a mediana por CATMAT}
+\end{frame}
+
+% =========================================================================== 13
+\begin{frame}{Resultados: a métrica muda o vencedor}
+  \begin{columns}[c]
+    \column{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig_l1_l2}
+    \column{0.42\textwidth}
+      \begin{itemize}
+        \small
+        \item Mediana por família vence em \textbf{MAE}\\(0,5633 vs. 0,5760)
+        \item XGBoost vence em \textbf{RMSE}\\(0,9272 vs. 0,9689)
+        \item A mediana é ótima em erro absoluto
+        \item Perda $L_1$: distância cai de 10,9\% para \textbf{2,3\%}
+      \end{itemize}
+      \vspace{0.4em}
+      {\small TF-IDF superou BERTimbau nas duas perdas}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== 14
+\begin{frame}{Resultados: alertas gerados}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig_alertas_faixa}
+    \column{0.4\textwidth}
+      \begin{itemize}
+        \item \textbf{630 alertas} em 5.570 itens de teste (11,3\%)
+        \item Limiares de $R_i$: \\
+          3,58 · 8,31 · 40,13
+        \item Todos os 17 acima de R\$ 10 mil são \alert{críticos}
+      \end{itemize}
+      \vspace{0.4em}
+      {\small O topo do \textit{ranking} exige verificação no edital}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== 15
+\begin{frame}{Resultados: explicabilidade com SHAP}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig_shap_exemplo}
+    \column{0.4\textwidth}
+      {\small Papel A4 reciclado: R\$ 370,68 observado vs. R\$ 1,76 predito ($R_i = 134{,}8$)}
+      \begin{itemize}
+        \small
+        \item \textcolor{laranja}{\textbf{Laranja}}: atributos interpretáveis
+        \item \textcolor{cinza}{\textbf{Cinza}}: n-gramas de caractere
+      \end{itemize}
+      \vspace{0.3em}
+      {\small A explicação é correta, mas \alert{difícil de ler para um auditor}}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== D1
+\begin{frame}{Discussão: os objetivos foram atingidos?}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}p{0.42\textwidth}p{0.13\textwidth}p{0.37\textwidth}@{}}
+    \toprule
+    \textbf{Objetivo} & \textbf{Situação} & \textbf{Evidência} \\
+    \midrule
+    Normalizar a unidade & \textcolor{verde}{\textbf{Atingido}} & 29,5\% dos itens convertidos \\
+    Melhor representação textual & \textcolor{verde}{\textbf{Atingido}} & TF-IDF superou BERTimbau \\
+    Reduzir o erro frente às \textit{baselines} & \textcolor{laranja}{\textbf{Parcial}} & Melhor RMSE, não melhor MAE \\
+    Alertas por severidade & \textcolor{verde}{\textbf{Atingido}} & 630 alertas em 3 níveis \\
+    Explicações compreensíveis & \textcolor{laranja}{\textbf{Parcial}} & Dominadas por n-gramas \\
+    Limites da base & \textcolor{verde}{\textbf{Atingido}} & 38,8\% não são erro de digitação \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% =========================================================================== D2
+\begin{frame}{Discussão: o que aprendemos}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.9em}
+    \item \textbf{Agrupar bem importa mais que o modelo}\\
+      {\small Trocar 4 grupos CATMAT por 261 famílias já dá quase todo o ganho}
+    \item \textbf{A métrica precisa ser declarada}\\
+      {\small A mediana vence em MAE por construção; o modelo evita erros grandes}
+    \item \textbf{Explicação correta $\neq$ explicação útil}\\
+      {\small Justificativas devem usar só atributos compreensíveis}
+    \item \textbf{Os dados abertos não bastam}\\
+      {\small Preços absurdos exigem consulta ao edital no PNCP}
+  \end{enumerate}
+  \vspace{0.6em}
+  {\small\color{cinza}Limitações: sem número de concorrentes, sem lista de sobrepreços
+  confirmados, escopo restrito a material de escritório}
+\end{frame}
+
+% =========================================================================== C
+\begin{frame}{Conclusão}
+  \begin{block}{}
+    \centering
+    O método estima o preço de referência com \destaque{40,9\% menos erro}
+    que a prática atual
+  \end{block}
+  \vspace{0.8em}
+  \begin{columns}[t]
+    \column{0.5\textwidth}
+      \textbf{Principais lições}
+      \begin{itemize}
+        \small
+        \item Padronizar texto e unidade é a etapa de maior impacto
+        \item Objetivo geral atingido em parte
+        \item Base exige verificação documental
+      \end{itemize}
+    \column{0.5\textwidth}
+      \textbf{Trabalhos futuros}
+      \begin{itemize}
+        \small
+        \item Verificar registros implausíveis no PNCP
+        \item Avaliar a padronização com pares rotulados
+        \item Filtro de plausibilidade e explicações legíveis
+        \item Estender a outros grupos do CATMAT
+      \end{itemize}
+  \end{columns}
+  \vspace{1em}
+  \centering
+  {\Large\color{azul}\bfseries Obrigado! \quad Perguntas?}
+\end{frame}
+
+\end{document}
