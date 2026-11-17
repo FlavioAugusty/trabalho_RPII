@@ -24,7 +24,6 @@ $PY scripts/run_normalization.py \
 echo "########## 4/4 ENGENHARIA DE ATRIBUTOS  $(date +%T)"
 $PY scripts/run_feature_engineering.py \
     --input data/interim/items_normalized.jsonl.gz \
-    --output data/processed/features.jsonl.gz \
-    --skip-db
+    --output data/processed/features.jsonl.gz
 
 echo "########## CONCLUIDO  $(date +%T)"

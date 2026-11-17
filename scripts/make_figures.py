@@ -171,6 +171,8 @@ def fig_l1_l2(exp):
               ('BERTimbau', 'xgb_bert', 'xgb_bert_mae')]
     fig, ax = plt.subplots(figsize=(5.0, 3.2))
     for rep, l2, l1 in grupos:
+        if f'{l2}::val' not in res or f'{l1}::val' not in res:
+            continue  # representacao nao treinada (ex.: run_all.sh --rapido)
         pts = [(res[f'{l2}::val']['mae_log'], res[f'{l2}::val']['rmse_log'], 'L2'),
                (res[f'{l1}::val']['mae_log'], res[f'{l1}::val']['rmse_log'], 'L1')]
         xs = [p[0] for p in pts]; ys = [p[1] for p in pts]

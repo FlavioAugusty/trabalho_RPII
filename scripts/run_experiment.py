@@ -260,7 +260,7 @@ def main():
     features_path = Path(args.features)
     if not features_path.exists():
         print(f"❌ Arquivo de features nao encontrado: {features_path}")
-        print("   Rode antes: python scripts/run_feature_engineering.py --skip-db")
+        print("   Rode antes: python scripts/run_feature_engineering.py")
         sys.exit(1)
 
     vectors_dir = Path(args.vectors_dir)
