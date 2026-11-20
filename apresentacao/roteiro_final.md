@@ -1,6 +1,6 @@
 # Roteiro da apresentação final (12 min + 3 min de perguntas)
 
-Arquivo: `slides_final.pdf` (20 slides). Cada integrante fala cerca de 4 minutos.
+Arquivo: `slides_final.pdf` (22 slides). Cada integrante fala cerca de 4 minutos.
 Ajustem a divisão como preferirem.
 
 | Slides | Bloco | Quem | Tempo | Acumulado |
@@ -9,8 +9,8 @@ Ajustem a divisão como preferirem.
 | 5–6 | Fundamentos teóricos | Gustavo | 1:45 | 4:00 |
 | 7–9 | Correlatos, dados, metodologia | Rafael | 1:45 | 5:45 |
 | 10–13 | Resultados: análise dos dados | Rafael | 2:15 | 8:00 |
-| 14–17 | Resultados: modelos, alertas, SHAP | Flavio | 2:15 | 10:15 |
-| 18–20 | Discussão e conclusão | Flavio | 1:45 | 12:00 |
+| 14–17b | Resultados: modelos, alertas, SHAP, atributos explicáveis | Flavio | 2:30 | 10:30 |
+| 18–20 | Discussão e conclusão | Flavio | 1:25 | 11:55 |
 
 ---
 
@@ -48,23 +48,29 @@ Ajustem a divisão como preferirem.
 
 **14 — Modelos (0:40).** Laranja são os métodos de referência, azul os modelos. O melhor modelo reduz o erro em 40,9% frente à prática atual (mediana por CATMAT).
 
-**15 — A métrica muda o vencedor (0:40).** No MAE, a mediana por família vence; no RMSE, o XGBoost vence. É o que vimos nos fundamentos. Treinando o XGBoost com perda L1, a diferença cai de 10,9% para 2,3%. E o TF-IDF foi melhor que o BERT.
+**15 — A métrica muda o vencedor (0:30).** No MAE, a mediana por família vence; no RMSE, o XGBoost vence. É o que vimos nos fundamentos. Treinando o XGBoost com perda L1, a diferença cai de 10,9% para 2,3%. E o TF-IDF foi melhor que o BERT.
 
-**16 — Alertas (0:30).** 630 alertas no teste, em três níveis. Os mais graves concentram os preços absurdos, que precisam ser conferidos no edital.
+**16 — Alertas (0:20).** 630 alertas no teste, em três níveis. Os mais graves concentram os preços absurdos, que precisam ser conferidos no edital.
 
-**17 — SHAP (0:25).** Exemplo do papel A4: pago R$ 370, esperado R$ 1,76. A explicação é correta, mas cita pedaços de texto que um auditor não entende.
+**17 — SHAP (0:20).** Exemplo do papel A4: pago R$ 370, esperado R$ 1,76. A explicação é correta, mas cita pedaços de texto que um auditor não entende.
 
-**18 — Objetivos (0:35).** Ler a tabela: quatro objetivos atingidos e dois atingidos em parte — o erro (melhor só no RMSE) e as explicações.
+**17a — Atributos explicáveis (0:35).** Para resolver isso, demos ao modelo atributos com nome: quantos itens vêm na embalagem, o preço típico do mesmo item de catálogo, a especificação do CATMAT (material, cor, medidas), a UF e se a compra era exclusiva para ME/EPP. O erro caiu 29%, e agora o modelo vence a mediana por família nas duas métricas. A parte da explicação que vem de pedaços de texto caiu de 77% para 19%.
 
-**19 — O que aprendemos (0:35).** Agrupar bem importa mais que o modelo; a métrica precisa ser informada; explicação correta não é o mesmo que útil; e os dados abertos não bastam. Citar as limitações.
+**17b — SHAP com atributos (0:25).** Mesmo tipo de alerta, agora legível: o livreto foi pago a R$ 444 contra R$ 1,60 esperados, e o principal motivo é a embalagem de 1.000 unidades no cadastro. O auditor sabe exatamente o que conferir no edital.
 
-**20 — Conclusão (0:35).** 40,9% menos erro que a prática atual, objetivo atingido em parte, e os trabalhos futuros. Agradecer e abrir para perguntas.
+**18 — Objetivos (0:25).** Ler a tabela: com os atributos explicáveis, todos os objetivos foram atingidos.
+
+**19 — O que aprendemos (0:30).** O modelo precisa receber a informação certa (embalagem, preço típico); a métrica precisa ser informada; atributos com nome dão explicação legível e mais precisão; e os dados abertos não bastam. Citar as limitações.
+
+**20 — Conclusão (0:30).** 58% menos erro que a prática atual, vencendo também a comparação por família; objetivo atingido. Trabalhos futuros. Agradecer e abrir para perguntas.
 
 ---
 
 ## Perguntas prováveis (3 min)
 
-- **Por que o modelo não venceu a mediana por família?** A mediana é o valor que minimiza o erro absoluto, então ela tem vantagem natural no MAE. No RMSE, que pune erros grandes, o modelo venceu.
+- **Por que o modelo original não venceu a mediana por família?** A mediana é o valor que minimiza o erro absoluto, então ela tem vantagem natural no MAE. Com os atributos explicáveis, principalmente o tamanho da embalagem, o modelo passou a vencer nas duas métricas.
+- **O preço típico do item não vaza a resposta?** Não: ele é calculado só com o treino e, dentro do treino, fora da dobra (agrupado por licitação), então nenhum item usa o próprio preço. O preço estimado e o fornecedor ficaram de fora justamente para não vazar.
+- **Por que os números da 2ª rodada são de outra base?** Baixamos os dados de novo para rodar o experimento; vieram 1,2% mais itens. Por isso todos os modelos da comparação foram retreinados nessa mesma base.
 - **Por que o BERT perdeu?** As descrições seguem um modelo padrão do CATMAT, e as diferenças são de pontuação e grafia, que os pedaços de letras do TF-IDF tratam melhor. Além disso, usamos o BERTimbau sem ajuste para comparar frases.
 - **Os preços absurdos não estragam o modelo?** Testamos a winsorização, que limita os valores extremos do treino; o efeito foi pequeno. O passo certo é verificar esses casos no edital.
 - **Como saber se um alerta é sobrepreço de verdade?** Não existe lista oficial de casos confirmados; por isso os alertas são indícios para um auditor investigar, e não conclusões.

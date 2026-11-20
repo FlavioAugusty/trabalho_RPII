@@ -310,6 +310,49 @@ def fig_shap_exemplo(csv_path, nome_fig='fig_shap_exemplo', linha=0):
     salvar(fig, nome_fig)
 
 
+def fig_modelos_atributos(exp_path, imp_antes, imp_depois):
+    """Antes x depois dos atributos explicaveis: MAE de validacao e parcela
+    da explicacao SHAP que vem do texto (n-gramas)."""
+    exp = json.loads(Path(exp_path).read_text(encoding='utf-8'))['resultados']
+    linhas = [
+        ('Mediana por classe CATMAT', 'baseline_catmat', LARANJA),
+        ('XGBoost + TF-IDF (L1)\nmodelo original', 'xgb_tfidf_mae', CINZA),
+        ('Mediana por família', 'baseline_iqr', LARANJA),
+        ('XGBoost só atributos (L1)', 'xgb_attr_mae', AZUL),
+        ('XGBoost + TF-IDF\n+ atributos (L1)', 'xgb_tfidf_attr_mae', AZUL),
+    ]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 2.9),
+                                   gridspec_kw={'width_ratios': [1.6, 1]})
+    y = np.arange(len(linhas))
+    maes = [exp[f'{k}::val']['mae_log'] for _, k, _ in linhas]
+    ax1.barh(y, maes, color=[c for *_, c in linhas])
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([n for n, *_ in linhas], fontsize=7.5)
+    for i, v in enumerate(maes):
+        ax1.text(v + 0.01, i, f'{v:.3f}'.replace('.', ','), va='center', fontsize=7.5)
+    ax1.set_xlabel('MAE de validação (log do preço)')
+    ax1.set_xlim(0, max(maes) * 1.18)
+    ax1.grid(axis='y', visible=False)
+
+    def parcela_texto(path):
+        d = json.loads(Path(path).read_text(encoding='utf-8'))['media_abs_shap']
+        return 100 * d.get('texto (n-gramas)', 0.0) / sum(d.values())
+
+    rot = ['modelo\noriginal', 'com\natributos', 'só\natributos']
+    vals = [parcela_texto(imp_antes), parcela_texto(imp_depois[0]),
+            parcela_texto(imp_depois[1])]
+    ax2.bar(range(3), vals, color=[CINZA, AZUL, AZUL])
+    ax2.set_xticks(range(3))
+    ax2.set_xticklabels(rot, fontsize=7.5)
+    for i, v in enumerate(vals):
+        ax2.text(i, v + 1.5, f'{v:.0f}%', ha='center', fontsize=8)
+    ax2.set_ylabel('parcela do |SHAP| vinda do texto')
+    ax2.set_ylim(0, 100)
+    ax2.grid(axis='x', visible=False)
+    fig.tight_layout()
+    salvar(fig, 'fig_modelos_atributos')
+
+
 def fig_alertas_faixa(csv_path):
     """Alertas por severidade e faixa de valor observado.
 

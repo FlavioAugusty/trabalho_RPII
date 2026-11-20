@@ -62,13 +62,16 @@ referência de itens de compras públicas, insumo para a detecção de sobrepre�
 problema motivador é a ausência de um preço comparável por item, decorrente da
 falta de padronização das descrições. Sobre 104.387 itens de material de
 escritório, o \textit{pipeline} reduz o vocabulário em 63,8\% e revela que 29,5\%
-dos registros embutem o multiplicador da embalagem no rótulo da unidade. Nos
-resultados, o XGBoost sobre TF-IDF reduz o erro absoluto em 40,9\% frente à
-mediana por código CATMAT, mas não supera a mediana por família nessa métrica,
-apenas em erro quadrático --- efeito que atribuímos à função de perda. A
-representação léxica superou a semântica, as explicações SHAP mostraram-se
-corretas porém pouco interpretáveis, e constatamos que a confiabilidade da base
-não pode ser aferida apenas com os dados abertos.
+dos registros embutem o multiplicador da embalagem no rótulo da unidade. Com
+apenas o texto e cinco atributos da compra, o XGBoost sobre TF-IDF reduz o erro
+absoluto em 40,9\% frente à mediana por código CATMAT, mas não supera a mediana
+por família. Ao acrescentar atributos explicáveis --- itens por embalagem, preço
+típico do item de catálogo, especificação técnica do CATMAT e contexto da compra
+---, o erro absoluto cai mais 29\% e o modelo passa a superar a mediana por
+família em MAE (0,407 contra 0,564) e em RMSE, enquanto a parcela da explicação
+SHAP atribuída a fragmentos de texto cai de 77\% para 19\%. A representação
+léxica superou a semântica, e constatamos que a confiabilidade da base não pode
+ser aferida apenas com os dados abertos.
 \end{resumo}
 
 \begin{abstract}
@@ -78,12 +81,16 @@ public procurement items, an input for overpricing detection. The motivating
 problem is the absence of a comparable per-item price, caused by unstandardized
 descriptions. Over 104,387 office-supply items, the pipeline reduces vocabulary
 by 63.8\% and reveals that 29.5\% of records embed the package multiplier in the
-unit label. In the results, XGBoost over TF-IDF reduces absolute error by
-40.9\% against the median by CATMAT code, but does not outperform the median by
-product family on that metric, only on squared error --- an effect we attribute
-to the loss function. The lexical representation outperformed the semantic one,
-SHAP explanations proved correct but hard to interpret, and we found that data
-reliability cannot be assessed from open data alone.
+unit label. With only text and five purchase attributes, XGBoost over TF-IDF
+reduces absolute error by 40.9\% against the median by CATMAT code, but does not
+outperform the median by product family. Adding explainable attributes ---
+items per package, typical price of the catalog item, CATMAT technical
+specification and purchase context --- cuts absolute error by a further 29\%,
+and the model then outperforms the family median on both MAE (0.407 vs. 0.564)
+and RMSE, while the share of the SHAP explanation attributed to text fragments
+drops from 77\% to 19\%. The lexical representation outperformed the semantic
+one, and we found that data reliability cannot be assessed from open data
+alone.
 \end{abstract}
 
 % =============================================================================
@@ -485,6 +492,24 @@ validação: os valores de $R_i$ acima dos percentis 90, 95 e 99 viram alertas d
 severidade moderada, alta e crítica. Cada alerta recebe uma explicação SHAP, que
 mostra quais características elevaram ou reduziram o preço esperado.
 
+\textbf{Atributos explicáveis.} Numa segunda rodada, acrescentamos aos modelos
+atributos que um auditor entende, todos conhecidos antes do resultado da compra.
+(i) \emph{Itens por embalagem} e unidade canônica: o alvo já era dividido pelo
+multiplicador da embalagem, mas o modelo não recebia esse fator. (ii)
+\emph{Preço típico} do mesmo item de catálogo (código CATMAT do item) e da
+família: a mediana do preço no treino, encolhida para a da família quando o item
+tem poucas compras. Por ser calculado a partir do alvo, no treino ele é obtido
+fora da dobra (cinco dobras agrupadas por licitação), para que nenhum item use o
+próprio preço. (iii) \emph{Especificação técnica}: o catálogo CATMAT descreve
+cada item no formato ``CHAVE: VALOR'' (material, cor, largura, gramatura...);
+lemos esses pares e transformamos as 30 chaves mais frequentes em colunas,
+numéricas quando o valor é uma medida. (iv) \emph{Contexto da compra}: UF da
+unidade compradora, participação exclusiva de ME/EPP, critério de julgamento,
+categoria do item, compra em lote e margem de preferência. O preço estimado e o
+fornecedor vencedor ficaram de fora porque vazariam a resposta. Para a
+explicação, somamos as contribuições de todos os n-gramas numa única parcela
+``texto'', o que é exato porque os valores SHAP são aditivos.
+
 Por fim, se itens superfaturados entrarem no treino, o modelo pode aprender que
 aqueles preços são normais. Para reduzir esse risco, testamos a winsorização, que
 limita os valores mais extremos do treino aos percentis 1 e 99. Os experimentos
@@ -664,7 +689,8 @@ mediana é ótima em erro absoluto, enquanto os regressores na configuração pa
 otimizam o erro quadrático. A Figura \ref{fig:l1l2} confirma o mecanismo: ao
 trocar a perda de $L_2$ para $L_1$, o MAE do XGBoost com TF-IDF cai 7,8\% e o RMSE
 sobe 5,2\%, reduzindo a distância até a mediana por família de 10,9\% para 2,3\%,
-sem revertê-la.
+sem revertê-la. A Seção \ref{sec:atributos} mostra que essa situação se
+inverte quando o modelo recebe atributos explicáveis.
 
 \begin{figure}[H]
 \centering
@@ -728,31 +754,113 @@ erro quadrático (de $-0{,}0056$ a $-0{,}0079$) e não beneficiou os baseados em
 absoluto ou em mediana, já robustos a valores extremos.
 
 % =============================================================================
+\subsection{Atributos explicáveis}
+\label{sec:atributos}
+
+Para a segunda rodada, baixamos novamente a base em novembro de 2026, com a
+mesma janela de doze meses; a coleta trouxe 105.635 itens, 1,2\% a mais que a
+primeira, por homologações registradas depois. Para que a comparação seja
+direta, as \textit{baselines} e o modelo original foram treinados de novo
+nessa mesma base. A Tabela \ref{tab:atributos} e a Figura
+\ref{fig:modelosattr} mostram o resultado.
+
+\begin{table}[H]
+\centering
+\caption{Erro de estimação com atributos explicáveis (segunda rodada, mesma
+base para todos os modelos), ordenado pelo MAE de validação}
+\label{tab:atributos}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Modelo} & \textbf{MAE val} & \textbf{RMSE val} & \textbf{MAE teste} &
+\textbf{RMSE teste} \\
+\midrule
+XGBoost + TF-IDF + atributos ($L_1$) & \textbf{0,4068} & 0,7186 & \textbf{0,4402} & 0,8614 \\
+XGBoost só atributos, sem texto ($L_1$) & 0,4155 & 0,7275 & 0,4580 & 0,8978 \\
+XGBoost + TF-IDF + atributos ($L_2$) & 0,4285 & \textbf{0,6939} & 0,4527 & \textbf{0,7939} \\
+Mediana por família ($Q_3{+}1{,}5\cdot IQR$) & 0,5637 & 0,9692 & 0,5887 & 1,1335 \\
+XGBoost + TF-IDF ($L_1$), modelo original & 0,5765 & 0,9466 & 0,5879 & 1,0633 \\
+Mediana por classe CATMAT & 0,9737 & 1,3204 & 1,0575 & 1,5090 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_modelos_atributos}
+\caption{À esquerda, MAE de validação antes e depois dos atributos explicáveis.
+À direita, parcela da média do $|\text{SHAP}|$ (2.000 itens do teste) que vem
+dos n-gramas de caractere.}
+\label{fig:modelosattr}
+\end{figure}
+
+\textbf{Com atributos explicáveis, o modelo supera todas as referências.} O
+melhor modelo reduz o MAE de validação de 0,5765 para 0,4068 (29,4\%) e supera a
+mediana por família em erro absoluto (27,8\% a menos) e em erro quadrático
+(25,9\% a menos), na validação e no teste. Frente à mediana por classe CATMAT, a
+redução passa a 58,2\%. Mesmo sem nenhum n-grama, o modelo que usa só atributos
+fica a 0,009 do melhor.
+
+\textbf{O maior ganho vem de informar o tamanho da embalagem.} Retirando um grupo
+de atributos de cada vez do modelo sem texto, o MAE de validação sobe de 0,4155
+para 0,5480 sem a embalagem e a unidade, para 0,4694 sem o preço típico, para
+0,4232 sem a especificação técnica e para 0,4238 sem o contexto da compra. O
+preço-alvo já era dividido pelo multiplicador da embalagem, mas, sem receber esse
+fator, o modelo original precisava adivinhá-lo pelo texto.
+
+\textbf{A explicação passa a ter leitura administrativa.} No modelo original,
+76,9\% da média do $|\text{SHAP}|$ vinha dos n-gramas; com os atributos, a
+parcela cai para 19,3\%, e os maiores contribuintes passam a ser o preço típico
+do item (30,7\%), os itens por embalagem (24,3\%) e a quantidade comprada
+(11,9\%). A Figura \ref{fig:shapattr} mostra o alerta de maior $R_i$ entre os de
+valor plausível nessa rodada: um impresso padronizado (livreto) com preço
+observado de R\$ 444,13 e predito de R\$ 1,60 por unidade ($R_i = 171{,}3$). A
+explicação mostra que o que derruba o preço esperado é a embalagem de 1.000
+unidades declarada no cadastro, ou seja, o alerta decorre provavelmente da forma
+como a unidade foi registrada. Esse é o tipo de justificativa que um auditor
+consegue verificar no edital.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{fig_shap_atributos_tfidf}
+\caption{Decomposição SHAP do alerta representativo no modelo com atributos
+explicáveis. Em cinza, a soma de todos os n-gramas de caractere.}
+\label{fig:shapattr}
+\end{figure}
+
+Com esse modelo, os limiares calibrados na validação são $R_i > 2{,}09$, $3{,}95$
+e $16{,}55$; no teste, foram gerados 687 alertas (334 moderados, 276 altos e 77
+críticos), e os 17 alertas com valor observado acima de R\$ 10 mil continuam
+todos críticos.
+
+% =============================================================================
 \subsection{Discussão dos resultados}
 \label{sec:discussao}
 
-\textbf{Agrupar bem os itens importa mais do que usar um modelo complexo.} A maior
-parte do ganho veio de comparar cada item com produtos realmente equivalentes. Só
-de trocar o código CATMAT, que tem 4 grupos, pela família do produto, que tem 261,
-o erro caiu quase tanto quanto com o melhor modelo. Na prática, padronizar as
-descrições e identificar a família certa é o passo mais importante, e o modelo
-acrescenta um ganho menor sobre essa base.
+\textbf{O modelo ganha quando recebe a informação certa, e não por ser mais
+complexo.} Na primeira rodada, trocar o código CATMAT (4 grupos) pela família do
+produto (261) reduziu o erro quase tanto quanto o melhor modelo. Na segunda, o
+mesmo algoritmo, com os mesmos hiperparâmetros, passou a superar a família ao
+receber o tamanho da embalagem e o preço típico do item de catálogo. Padronizar a
+descrição e a unidade continua sendo o passo mais importante, e o modelo rende
+mais quando essa padronização chega até ele como atributo explícito.
 
-\textbf{O vencedor depende da medida de erro.} A mediana por família teve erro
-médio (MAE) um pouco menor que o melhor modelo, enquanto o modelo teve menos erros
-grandes (RMSE menor). Isso não indica que comparar com o grupo seja melhor: a
-mediana é justamente o valor que minimiza o erro absoluto (Seção
-\ref{sec:fundamentos}). Para um preço de referência, errar muito em poucos itens é
-especialmente custoso, o que favorece o modelo; mas quem compara esses métodos
-precisa informar qual medida está usando.
+\textbf{A medida de erro precisa ser declarada.} Na primeira rodada, a mediana
+por família teve erro médio (MAE) um pouco menor que o melhor modelo, enquanto o
+modelo teve menos erros grandes (RMSE menor), porque a mediana é justamente o
+valor que minimiza o erro absoluto (Seção \ref{sec:fundamentos}). Com os
+atributos explicáveis o modelo vence nas duas medidas, mas a variante treinada
+em $L_1$ continua melhor em MAE e a treinada em $L_2$, em RMSE; quem compara
+esses métodos precisa informar qual medida está usando.
 
 \textbf{Explicação correta não é o mesmo que explicação útil.} O SHAP mostra
-exatamente o que levou a cada estimativa, mas boa parte das contribuições vem de
-pedaços de texto sem significado para um auditor. Há, portanto, um conflito entre
-a representação que dá mais acurácia e a que permite justificar uma decisão
-administrativa. Uma saída é manter os n-gramas como entrada do modelo e montar a
-justificativa apenas com informações compreensíveis, como quantidade, órgão,
-família e características do produto.
+exatamente o que levou a cada estimativa, mas, no modelo original, a maior parte
+das contribuições vinha de pedaços de texto sem significado para um auditor.
+Trocar esses pedaços por atributos com nome --- preço típico do item, embalagem,
+quantidade, material, UF --- resolveu o conflito sem custo de acurácia: o modelo
+mais explicável é também o mais preciso, e o modelo sem nenhum texto fica muito
+perto dele.
 
 \textbf{A base precisa de verificação antes do uso.} Os alertas de maior
 severidade concentram registros de preço implausível que, em 38,8\% dos casos,
@@ -777,12 +885,14 @@ Normalização da unidade torna os preços comparáveis & Atingido &
 29,5\% dos itens convertidos; fator mediano de 50$\times$ \\
 Melhor representação textual & Atingido & TF-IDF superou BERTimbau com o
 XGBoost nas duas perdas \\
-Redução de erro frente às \textit{baselines} & Parcial & $-$40,9\% de MAE frente
-à mediana CATMAT; melhor RMSE, mas não melhor MAE, que a mediana por família \\
-Alertas ordenáveis por severidade & Atingido & 630 alertas em três níveis,
-calibrados na validação \\
-Explicações interpretáveis por auditor & Parcial & Decomposição exata, mas
-dominada por n-gramas sem significado \\
+Redução de erro frente às \textit{baselines} & Atingido & Com atributos
+explicáveis, $-$27,8\% de MAE e $-$25,9\% de RMSE frente à mediana por família;
+$-$58,2\% de MAE frente à mediana CATMAT \\
+Alertas ordenáveis por severidade & Atingido & 630 (1ª rodada) e 687
+(2ª rodada) alertas em três níveis, calibrados na validação \\
+Explicações interpretáveis por auditor & Atingido & Parcela dos n-gramas no
+SHAP cai de 76,9\% para 19,3\% com atributos explicáveis (0\% no modelo sem
+texto) \\
 Limites de confiabilidade da base & Atingido & 38,8\% dos registros
 implausíveis não atribuíveis a erro de lançamento \\
 \bottomrule
@@ -802,15 +912,19 @@ ainda precisa ser testada.
 
 Este trabalho mostrou que combinar o tratamento do texto com modelos de
 aprendizado de máquina estima o preço de referência de compras públicas com muito
-menos erro do que a prática atual: o melhor modelo reduziu o erro em 40,9\% frente
-à mediana por código CATMAT. O objetivo geral foi atingido em parte, pois o modelo
-supera a comparação por família em erros grandes, mas não no erro médio. As
-principais lições são que padronizar as descrições e a unidade de fornecimento é a
-etapa de maior impacto, e que os dados abertos não bastam para separar erros de
-cadastro de compras atípicas. Como trabalhos futuros, propomos verificar no PNCP os
-registros implausíveis, avaliar a padronização com pares rotulados, descartar
-preços impossíveis antes dos alertas, construir explicações só com atributos
-compreensíveis e estender o estudo a outros grupos de materiais.
+menos erro do que a prática atual. Com atributos explicáveis --- itens por
+embalagem, preço típico do item de catálogo, especificação técnica e contexto da
+compra ---, o melhor modelo reduziu o erro absoluto em 58,2\% frente à mediana
+por código CATMAT e superou a comparação por família tanto no erro médio quanto
+nos erros grandes, atingindo o objetivo geral. Os mesmos atributos tornaram as
+explicações legíveis: a parcela atribuída a fragmentos de texto caiu de 77\%
+para 19\%. As principais lições são que padronizar as descrições e a unidade de
+fornecimento é a etapa de maior impacto, que essa padronização precisa chegar ao
+modelo como atributo explícito, e que os dados abertos não bastam para separar
+erros de cadastro de compras atípicas. Como trabalhos futuros, propomos
+verificar no PNCP os registros implausíveis, avaliar a padronização com pares
+rotulados, descartar preços impossíveis antes dos alertas e estender o estudo a
+outros grupos de materiais.
 
 % =============================================================================
 \section*{Declaração de uso de inteligência artificial}

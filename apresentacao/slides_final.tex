@@ -356,6 +356,46 @@ Flavio Augusto Faustino de Carvalho}
   \end{columns}
 \end{frame}
 
+% =========================================================================== 15a
+\begin{frame}{Resultados: atributos explicáveis}
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig_modelos_atributos}
+  \vspace{0.3em}
+
+  \begin{columns}[t]
+    \column{0.5\textwidth}
+      \begin{itemize}
+        \small
+        \item Novos atributos: \destaque{itens por embalagem}, \destaque{preço típico
+          do item}, especificação CATMAT, UF, ME/EPP
+        \item MAE: 0,576 $\rightarrow$ \textbf{0,407} ($-$29\%)
+      \end{itemize}
+    \column{0.5\textwidth}
+      \begin{itemize}
+        \small
+        \item Agora \textbf{vence a mediana por família} em MAE \textbf{e} RMSE
+        \item Texto no SHAP: 77\% $\rightarrow$ \textbf{19\%}
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% =========================================================================== 15b
+\begin{frame}{Resultados: SHAP com atributos explicáveis}
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+      \includegraphics[width=\linewidth]{fig_shap_atributos_tfidf}
+    \column{0.38\textwidth}
+      {\small Livreto: R\$ 444,13 observado vs. R\$ 1,60 predito ($R_i = 171{,}3$)}
+      \begin{itemize}
+        \small
+        \item \textcolor{cinza}{\textbf{Cinza}}: todos os n-gramas somados
+        \item Maior fator: \textbf{embalagem de 1.000 unidades} no cadastro
+      \end{itemize}
+      \vspace{0.3em}
+      {\small O auditor sabe \textbf{o que conferir no edital}}
+  \end{columns}
+\end{frame}
+
 % =========================================================================== D1
 \begin{frame}{Discussão: os objetivos foram atingidos?}
   \centering
@@ -367,9 +407,9 @@ Flavio Augusto Faustino de Carvalho}
     \midrule
     Normalizar a unidade & \textcolor{verde}{\textbf{Atingido}} & 29,5\% dos itens convertidos \\
     Melhor representação textual & \textcolor{verde}{\textbf{Atingido}} & TF-IDF superou BERTimbau \\
-    Reduzir o erro frente às \textit{baselines} & \textcolor{laranja}{\textbf{Parcial}} & Melhor RMSE, não melhor MAE \\
+    Reduzir o erro frente às \textit{baselines} & \textcolor{verde}{\textbf{Atingido}} & Com atributos: vence a família em MAE e RMSE \\
     Alertas por severidade & \textcolor{verde}{\textbf{Atingido}} & 630 alertas em 3 níveis \\
-    Explicações compreensíveis & \textcolor{laranja}{\textbf{Parcial}} & Dominadas por n-gramas \\
+    Explicações compreensíveis & \textcolor{verde}{\textbf{Atingido}} & Texto no SHAP: 77\% $\rightarrow$ 19\% \\
     Limites da base & \textcolor{verde}{\textbf{Atingido}} & 38,8\% não são erro de digitação \\
     \bottomrule
   \end{tabular}
@@ -379,12 +419,12 @@ Flavio Augusto Faustino de Carvalho}
 \begin{frame}{Discussão: o que aprendemos}
   \begin{enumerate}
     \setlength{\itemsep}{0.9em}
-    \item \textbf{Agrupar bem importa mais que o modelo}\\
-      {\small Trocar 4 grupos CATMAT por 261 famílias já dá quase todo o ganho}
+    \item \textbf{O modelo precisa receber a informação certa}\\
+      {\small Embalagem e preço típico do item como atributos: $-$29\% de erro}
     \item \textbf{A métrica precisa ser declarada}\\
       {\small A mediana vence em MAE por construção; o modelo evita erros grandes}
     \item \textbf{Explicação correta $\neq$ explicação útil}\\
-      {\small Justificativas devem usar só atributos compreensíveis}
+      {\small Atributos com nome deram explicação legível \emph{e} mais acurácia}
     \item \textbf{Os dados abertos não bastam}\\
       {\small Preços absurdos exigem consulta ao edital no PNCP}
   \end{enumerate}
@@ -397,8 +437,8 @@ Flavio Augusto Faustino de Carvalho}
 \begin{frame}{Conclusão}
   \begin{block}{}
     \centering
-    O método estima o preço de referência com \destaque{40,9\% menos erro}
-    que a prática atual
+    O método estima o preço de referência com \destaque{58\% menos erro}
+    que a prática atual e supera a comparação por família
   \end{block}
   \vspace{0.8em}
   \begin{columns}[t]
@@ -407,7 +447,7 @@ Flavio Augusto Faustino de Carvalho}
       \begin{itemize}
         \small
         \item Padronizar texto e unidade é a etapa de maior impacto
-        \item Objetivo geral atingido em parte
+        \item Objetivo geral atingido, com explicações legíveis
         \item Base exige verificação documental
       \end{itemize}
     \column{0.5\textwidth}
@@ -416,7 +456,7 @@ Flavio Augusto Faustino de Carvalho}
         \small
         \item Verificar registros implausíveis no PNCP
         \item Avaliar a padronização com pares rotulados
-        \item Filtro de plausibilidade e explicações legíveis
+        \item Filtro de plausibilidade antes dos alertas
         \item Estender a outros grupos do CATMAT
       \end{itemize}
   \end{columns}

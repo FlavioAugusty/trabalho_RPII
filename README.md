@@ -65,12 +65,20 @@ são recriados pelo `run_all.sh`.
 
 ## Principais resultados
 
+Segunda rodada, com atributos explicáveis (itens por embalagem, preço típico do
+item de catálogo, especificação CATMAT e contexto da compra). Todos os modelos
+foram treinados na mesma base, baixada em 11/2026. Para reproduzir:
+`bash scripts/run_atributos.sh`. Os detalhes estão em `reports/atributos_resultados.md`.
+
 | Modelo | MAE (validação) | RMSE (validação) |
 |---|---|---|
-| Mediana por família (regra IQR) | **0,563** | 0,969 |
-| XGBoost + TF-IDF, perda L1 | 0,576 | 0,975 |
-| XGBoost + TF-IDF, perda L2 | 0,625 | **0,927** |
-| Mediana por classe CATMAT (prática atual) | 0,975 | 1,321 |
+| XGBoost + TF-IDF + atributos, perda L1 | **0,407** | 0,719 |
+| XGBoost só atributos (sem texto), perda L1 | 0,416 | 0,728 |
+| XGBoost + TF-IDF + atributos, perda L2 | 0,429 | **0,694** |
+| Mediana por família (regra IQR) | 0,564 | 0,969 |
+| XGBoost + TF-IDF, perda L1 (modelo original) | 0,576 | 0,947 |
+| Mediana por classe CATMAT (prática atual) | 0,974 | 1,320 |
 
-O melhor modelo reduz o erro em 40,9% frente à prática atual. Detalhes em
-`relatorio/relatorio_final.pdf`.
+O melhor modelo reduz o erro em 58,2% frente à prática atual e supera a mediana
+por família em MAE e RMSE. A parcela da explicação SHAP que vem de pedaços de
+texto cai de 77% para 19%. Os detalhes estão em `relatorio/relatorio_final.pdf`.
