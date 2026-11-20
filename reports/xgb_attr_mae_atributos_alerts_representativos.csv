@@ -1,0 +1,481 @@
+item_id,descricao,pdm,substantivo,unidade,quantidade,valor_observado,valor_predito,razao_preco,severidade,shap_base_value,shap_prediction_delta,shap_top_positivos,shap_top_negativos,explicacao_texto
+a227fdce-2091-44f9-a837-be7ed80eba77,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ , TIPO: LIVRETO , GRAMATURA: 150 G/M2, COMPRIMENTO: 210 MM, LARGURA: 210 MM, COR: 4/4 , QUANTIDADE PÁGINAS: 80 , CARACTERÍSTICAS ADICIONAIS 1: CAPA E ACABAMENTO CONFORME MODEL",IMPRESSO PADRONIZADO,papel,UNIDADE,2.0,444.13120000000015,0.9498018819637377,228.29560485996018,critical,1.3116933107376099,-0.6439648866653442,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.6516573429107666, ""feature_value"": 1.0986122886681098, ""valor_legivel"": ""2""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.1214190199971199, ""feature_value"": 150.0, ""valor_legivel"": ""150""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.100620336830616, ""feature_value"": 243.0, ""valor_legivel"": ""243""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.07601072639226913, ""feature_value"": 0.47846815611587046, ""valor_legivel"": ""R$ 0.61""}, {""feature"": ""attr_largura"", ""shap_value"": 0.03208916261792183, ""feature_value"": 210.0, ""valor_legivel"": ""210""}]","[{""feature"": ""fator_embalagem"", ""shap_value"": -1.5959194898605347, ""feature_value"": 6.90875477931522, ""valor_legivel"": ""1,000""}, {""feature"": ""preco_tipico_item"", ""shap_value"": -0.04835929721593857, ""feature_value"": 1.1561070580569341, ""valor_legivel"": ""R$ 2.18""}, {""feature"": ""uf"", ""shap_value"": -0.02607583999633789, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""orgao"", ""shap_value"": -0.016007989645004272, ""feature_value"": 1045.0, ""valor_legivel"": ""1045""}, {""feature"": ""mes_ordinal"", ""shap_value"": -0.010988746769726276, ""feature_value"": 11.0, ""valor_legivel"": ""11""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.10): +0.6517
+  • attr_gramatura = 150: +0.1214
+  • Categoria CATMAT: +0.1006
+  • preco_tipico_familia = R$ 0.61: +0.0760
+  • attr_largura = 210: +0.0321
+
+Fatores que DIMINUÍRAM a previsão:
+  • fator_embalagem = 1,000: -1.5959
+  • preco_tipico_item = R$ 2.18: -0.0484
+  • uf = SP: -0.0261
+  • Órgão contratante: -0.0160
+  • Período da compra: -0.0110
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+ca95ca27-0016-42e2-b410-9682a38327c0,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ , TIPO: LIVRO , GRAMATURA: 90 G/M2, COMPRIMENTO: 20 CM, LARGURA: 20 CM, COR: COLORIDO , CARACTERÍSTICAS ADICIONAIS: DIVULGAÇÃO INSTITUCIONAL , QUANTIDADE PÁGINAS: 28 ",IMPRESSO PADRONIZADO,papel,UNIDADE,2.0,410.89339,1.1314558440578497,193.24509637311579,critical,1.3116933107376099,-0.5548875331878662,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.5639133453369141, ""feature_value"": 1.0986122886681098, ""valor_legivel"": ""2""}, {""feature"": ""preco_tipico_item"", ""shap_value"": 0.44745656847953796, ""feature_value"": 2.4907493054357883, ""valor_legivel"": ""R$ 11.07""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.09330350905656815, ""feature_value"": 243.0, ""valor_legivel"": ""243""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.05585139989852905, ""feature_value"": 90.0, ""valor_legivel"": ""90""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.05575239285826683, ""feature_value"": 0.47846815611587046, ""valor_legivel"": ""R$ 0.61""}]","[{""feature"": ""fator_embalagem"", ""shap_value"": -1.8274447917938232, ""feature_value"": 6.90875477931522, ""valor_legivel"": ""1,000""}, {""feature"": ""attr_comprimento"", ""shap_value"": -0.02343709021806717, ""feature_value"": 200.0, ""valor_legivel"": ""200""}, {""feature"": ""unidade"", ""shap_value"": -0.02165684476494789, ""feature_value"": 2.0, ""valor_legivel"": ""unidade""}, {""feature"": ""uf"", ""shap_value"": -0.02047780714929104, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""mes_ordinal"", ""shap_value"": -0.009973140433430672, ""feature_value"": 11.0, ""valor_legivel"": ""11""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.10): +0.5639
+  • preco_tipico_item = R$ 11.07: +0.4475
+  • Categoria CATMAT: +0.0933
+  • attr_gramatura = 90: +0.0559
+  • preco_tipico_familia = R$ 0.61: +0.0558
+
+Fatores que DIMINUÍRAM a previsão:
+  • fator_embalagem = 1,000: -1.8274
+  • attr_comprimento = 200: -0.0234
+  • unidade = unidade: -0.0217
+  • uf = SP: -0.0205
+  • Período da compra: -0.0100
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+ae18fa68-f47d-4ae0-b673-08c3ab73acd4,"MARCADOR PÁGINA, MATERIAL: PAPEL COUCHÊ , COR: COLORIDO , LARGURA: 5 CM, COMPRIMENTO: 20 CM",MARCADOR PÁGINA,marcador,UNIDADE,16.0,401.6099999999999,2.4037640317503097,118.28375770013842,critical,1.3116933107376099,-0.08681216835975647,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.3089698255062103, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""log_quantidade"", ""shap_value"": 0.24207264184951782, ""feature_value"": 2.833213344056216, ""valor_legivel"": ""16""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": 0.0483904667198658, ""feature_value"": 0.0, ""valor_legivel"": ""nao""}, {""feature"": ""attr_largura"", ""shap_value"": 0.04744797945022583, ""feature_value"": 50.0, ""valor_legivel"": ""50""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.020781494677066803, ""feature_value"": 52.0, ""valor_legivel"": ""52""}]","[{""feature"": ""preco_tipico_item"", ""shap_value"": -0.5305513739585876, ""feature_value"": 0.4306832316659582, ""valor_legivel"": ""R$ 0.54""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": -0.11990994960069656, ""feature_value"": 0.5130230274326025, ""valor_legivel"": ""R$ 0.67""}, {""feature"": ""uf"", ""shap_value"": -0.06452679634094238, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""orgao"", ""shap_value"": -0.022257791832089424, ""feature_value"": 1045.0, ""valor_legivel"": ""1045""}, {""feature"": ""compras_do_item"", ""shap_value"": -0.021695295348763466, ""feature_value"": 3.8918202981106265, ""valor_legivel"": ""48""}]","ALERTA: Possível sobrepreço detectado para 'marcador' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.3090
+  • Quantidade contratada (log=2.83): +0.2421
+  • exclusiva_me_epp = nao: +0.0484
+  • attr_largura = 50: +0.0474
+  • Categoria CATMAT: +0.0208
+
+Fatores que DIMINUÍRAM a previsão:
+  • preco_tipico_item = R$ 0.54: -0.5306
+  • preco_tipico_familia = R$ 0.67: -0.1199
+  • uf = SP: -0.0645
+  • Órgão contratante: -0.0223
+  • compras_do_item = 48: -0.0217
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+1324a0c3-53ee-4da5-a96f-2de8a2b38003,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ , TIPO: LIVRO , GRAMATURA: 90 G/M2, COMPRIMENTO: 20 CM, LARGURA: 20 CM, COR: COLORIDO , CARACTERÍSTICAS ADICIONAIS: DIVULGAÇÃO INSTITUCIONAL , QUANTIDADE PÁGINAS: 28 ",IMPRESSO PADRONIZADO,papel,UNIDADE,2.0,168.10623999999999,1.1314558440578497,79.33837356820716,critical,1.3116933107376099,-0.5548875331878662,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.5639133453369141, ""feature_value"": 1.0986122886681098, ""valor_legivel"": ""2""}, {""feature"": ""preco_tipico_item"", ""shap_value"": 0.44745656847953796, ""feature_value"": 2.4907493054357883, ""valor_legivel"": ""R$ 11.07""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.09330350905656815, ""feature_value"": 243.0, ""valor_legivel"": ""243""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.05585139989852905, ""feature_value"": 90.0, ""valor_legivel"": ""90""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.05575239285826683, ""feature_value"": 0.47846815611587046, ""valor_legivel"": ""R$ 0.61""}]","[{""feature"": ""fator_embalagem"", ""shap_value"": -1.8274447917938232, ""feature_value"": 6.90875477931522, ""valor_legivel"": ""1,000""}, {""feature"": ""attr_comprimento"", ""shap_value"": -0.02343709021806717, ""feature_value"": 200.0, ""valor_legivel"": ""200""}, {""feature"": ""unidade"", ""shap_value"": -0.02165684476494789, ""feature_value"": 2.0, ""valor_legivel"": ""unidade""}, {""feature"": ""uf"", ""shap_value"": -0.02047780714929104, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""mes_ordinal"", ""shap_value"": -0.009973140433430672, ""feature_value"": 11.0, ""valor_legivel"": ""11""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.10): +0.5639
+  • preco_tipico_item = R$ 11.07: +0.4475
+  • Categoria CATMAT: +0.0933
+  • attr_gramatura = 90: +0.0559
+  • preco_tipico_familia = R$ 0.61: +0.0558
+
+Fatores que DIMINUÍRAM a previsão:
+  • fator_embalagem = 1,000: -1.8274
+  • attr_comprimento = 200: -0.0234
+  • unidade = unidade: -0.0217
+  • uf = SP: -0.0205
+  • Período da compra: -0.0100
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+0c524179-f834-413f-959b-2e3d55bf6af4,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL CARTÃO , TIPO 1: DIAGRAMA , GRAMATURA: 90 G/M2, COMPRIMENTO: 71 CM, LARGURA: 22 MM, COR: AMARELA , APLICAÇÃO 1: ANEMOGRAFIA , TIPO EMBALAGEM: PACOTES EM PAPEL KRAFT C / 100 UN ",IMPRESSO PADRONIZADO,papel,UNIDADE,200.0,197.0,1.63063748685315,75.26692711919563,critical,1.3116933107376099,-0.34446728229522705,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.3038485050201416, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""compras_do_item"", ""shap_value"": 0.0488504059612751, ""feature_value"": 1.0986122886681098, ""valor_legivel"": ""2""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.037608806043863297, ""feature_value"": 243.0, ""valor_legivel"": ""243""}, {""feature"": ""catmat_classe"", ""shap_value"": 0.03196421638131142, ""feature_value"": 3.0, ""valor_legivel"": ""3""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.030101178213953972, ""feature_value"": 90.0, ""valor_legivel"": ""90""}]","[{""feature"": ""preco_tipico_item"", ""shap_value"": -0.5384467244148254, ""feature_value"": 0.5268528016933853, ""valor_legivel"": ""R$ 0.69""}, {""feature"": ""log_quantidade"", ""shap_value"": -0.2414567917585373, ""feature_value"": 5.303304908059076, ""valor_legivel"": ""200""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.02792932838201523, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""orgao"", ""shap_value"": -0.014048743061721325, ""feature_value"": 1199.0, ""valor_legivel"": ""1199""}, {""feature"": ""attr_cor"", ""shap_value"": -0.012972529046237469, ""feature_value"": 6.0, ""valor_legivel"": ""amarela""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.3038
+  • compras_do_item = 2: +0.0489
+  • Categoria CATMAT: +0.0376
+  • Categoria CATMAT: +0.0320
+  • attr_gramatura = 90: +0.0301
+
+Fatores que DIMINUÍRAM a previsão:
+  • preco_tipico_item = R$ 0.69: -0.5384
+  • Quantidade contratada (log=5.30): -0.2415
+  • exclusiva_me_epp = sim: -0.0279
+  • Órgão contratante: -0.0140
+  • attr_cor = amarela: -0.0130
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+24839959-7bb8-462f-a361-b8313521ea2f,"TINTA, COMPONENTE BÁSICO: ÁGUA, CORANTES ORGÂNICOS, GLICOL E CONSERVANTES , COR: PRETA , APLICAÇÃO: NUMERADOR / DATADOR ",TINTA,tinta,UNIDADE,85.0,477.99999999999983,6.440545600337322,64.37699944722925,critical,1.3116933107376099,0.6952507495880127,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.24667777121067047, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""preco_tipico_item"", ""shap_value"": 0.24631495773792267, ""feature_value"": 1.7930104019843145, ""valor_legivel"": ""R$ 5.01""}, {""feature"": ""attr_aplicacao"", ""shap_value"": 0.07081732153892517, ""feature_value"": 51.0, ""valor_legivel"": ""numerador / datador""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.06506305187940598, ""feature_value"": 1.8704049524393154, ""valor_legivel"": ""R$ 5.49""}, {""feature"": ""attr_cor"", ""shap_value"": 0.038901280611753464, ""feature_value"": 3.0, ""valor_legivel"": ""preta""}]","[{""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.03595684841275215, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""attr_largura"", ""shap_value"": -0.01511198841035366, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}, {""feature"": ""criterio_julgamento"", ""shap_value"": -0.004519334994256496, ""feature_value"": 2.0, ""valor_legivel"": ""menor preço""}, {""feature"": ""attr_gramatura"", ""shap_value"": -0.004363023675978184, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}, {""feature"": ""attr_tipo"", ""shap_value"": -0.004158325958997011, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}]","ALERTA: Possível sobrepreço detectado para 'tinta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.2467
+  • preco_tipico_item = R$ 5.01: +0.2463
+  • attr_aplicacao = numerador / datador: +0.0708
+  • preco_tipico_familia = R$ 5.49: +0.0651
+  • attr_cor = preta: +0.0389
+
+Fatores que DIMINUÍRAM a previsão:
+  • exclusiva_me_epp = sim: -0.0360
+  • attr_largura = ausente: -0.0151
+  • criterio_julgamento = menor preço: -0.0045
+  • attr_gramatura = ausente: -0.0044
+  • attr_tipo = ausente: -0.0042
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+d6908488-0855-42d1-8d8a-79f85fb755fa,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL COUCHÊ , TIPO: LIVRO , GRAMATURA: 90 G/M2, COMPRIMENTO: 20 CM, LARGURA: 20 CM, COR: COLORIDO , CARACTERÍSTICAS ADICIONAIS: DIVULGAÇÃO INSTITUCIONAL , QUANTIDADE PÁGINAS: 28 ",IMPRESSO PADRONIZADO,papel,UNIDADE,3.0,106.30081000000004,1.078782852939224,51.61713251977509,critical,1.3116933107376099,-0.579910397529602,"[{""feature"": ""preco_tipico_item"", ""shap_value"": 0.47050586342811584, ""feature_value"": 2.4907493054357883, ""valor_legivel"": ""R$ 11.07""}, {""feature"": ""log_quantidade"", ""shap_value"": 0.46734845638275146, ""feature_value"": 1.3862943611198906, ""valor_legivel"": ""3""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.08135822415351868, ""feature_value"": 243.0, ""valor_legivel"": ""243""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.05953367054462433, ""feature_value"": 0.47846815611587046, ""valor_legivel"": ""R$ 0.61""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.0551949106156826, ""feature_value"": 90.0, ""valor_legivel"": ""90""}]","[{""feature"": ""fator_embalagem"", ""shap_value"": -1.7689614295959473, ""feature_value"": 6.90875477931522, ""valor_legivel"": ""1,000""}, {""feature"": ""attr_comprimento"", ""shap_value"": -0.024196801707148552, ""feature_value"": 200.0, ""valor_legivel"": ""200""}, {""feature"": ""uf"", ""shap_value"": -0.02311725728213787, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""unidade"", ""shap_value"": -0.021713197231292725, ""feature_value"": 2.0, ""valor_legivel"": ""unidade""}, {""feature"": ""orgao"", ""shap_value"": -0.009803312830626965, ""feature_value"": 1045.0, ""valor_legivel"": ""1045""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • preco_tipico_item = R$ 11.07: +0.4705
+  • Quantidade contratada (log=1.39): +0.4673
+  • Categoria CATMAT: +0.0814
+  • preco_tipico_familia = R$ 0.61: +0.0595
+  • attr_gramatura = 90: +0.0552
+
+Fatores que DIMINUÍRAM a previsão:
+  • fator_embalagem = 1,000: -1.7690
+  • attr_comprimento = 200: -0.0242
+  • uf = SP: -0.0231
+  • unidade = unidade: -0.0217
+  • Órgão contratante: -0.0098
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+84d0b89c-2304-4316-889e-10aba2501771,"CAPA, MATERIAL: PLÁSTICO RÍGIDO , COMPRIMENTO: 120 MM, LARGURA: 120 MM, CARACTERÍSTICAS ADICIONAIS: QUADRADO , TRANSMITÂNCIA: TRANSPARENTE , APLICAÇÃO: PROTEÇÃO CD ",CAPA,capa,UNIDADE,200.0,484.99999999999994,9.369364557969147,46.868831477864795,critical,1.3116933107376099,1.0271636247634888,"[{""feature"": ""preco_tipico_item"", ""shap_value"": 0.8316385746002197, ""feature_value"": 2.4148337451167428, ""valor_legivel"": ""R$ 10.19""}, {""feature"": ""fator_embalagem"", ""shap_value"": 0.2340327948331833, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.07713267207145691, ""feature_value"": 2.4148337451167428, ""valor_legivel"": ""R$ 10.19""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": 0.06147674098610878, ""feature_value"": 0.0, ""valor_legivel"": ""nao""}, {""feature"": ""unidade"", ""shap_value"": 0.019112491980195045, ""feature_value"": 2.0, ""valor_legivel"": ""unidade""}]","[{""feature"": ""log_quantidade"", ""shap_value"": -0.10554523020982742, ""feature_value"": 5.303304908059076, ""valor_legivel"": ""200""}, {""feature"": ""attr_comprimento"", ""shap_value"": -0.06468820571899414, ""feature_value"": 120.0, ""valor_legivel"": ""120""}, {""feature"": ""uf"", ""shap_value"": -0.03956541046500206, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""orgao"", ""shap_value"": -0.02150171808898449, ""feature_value"": 1149.0, ""valor_legivel"": ""1149""}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.013973202556371689, ""feature_value"": 247.0, ""valor_legivel"": ""247""}]","ALERTA: Possível sobrepreço detectado para 'capa' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • preco_tipico_item = R$ 10.19: +0.8316
+  • fator_embalagem = 1: +0.2340
+  • preco_tipico_familia = R$ 10.19: +0.0771
+  • exclusiva_me_epp = nao: +0.0615
+  • unidade = unidade: +0.0191
+
+Fatores que DIMINUÍRAM a previsão:
+  • Quantidade contratada (log=5.30): -0.1055
+  • attr_comprimento = 120: -0.0647
+  • uf = SP: -0.0396
+  • Órgão contratante: -0.0215
+  • Categoria CATMAT: -0.0140
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+65da38fd-a248-4daf-8513-6b5c4ffb635b,"TINTA, COMPONENTE BÁSICO: ÁGUA, CORANTES ORGÂNICOS, GLICOL E CONSERVANTES , COR: PRETA , APLICAÇÃO: NUMERADOR / DATADOR ",TINTA,tinta,UNIDADE,141.0,321.00000000000006,6.155717734495101,44.99898010897715,critical,1.3116933107376099,0.6562181115150452,"[{""feature"": ""preco_tipico_item"", ""shap_value"": 0.2594839632511139, ""feature_value"": 1.7930104019843145, ""valor_legivel"": ""R$ 5.01""}, {""feature"": ""fator_embalagem"", ""shap_value"": 0.24038907885551453, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""attr_aplicacao"", ""shap_value"": 0.07127644866704941, ""feature_value"": 51.0, ""valor_legivel"": ""numerador / datador""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.06580241769552231, ""feature_value"": 1.8704049524393154, ""valor_legivel"": ""R$ 5.49""}, {""feature"": ""attr_cor"", ""shap_value"": 0.038261398673057556, ""feature_value"": 3.0, ""valor_legivel"": ""preta""}]","[{""feature"": ""log_quantidade"", ""shap_value"": -0.051861073821783066, ""feature_value"": 4.955827057601261, ""valor_legivel"": ""141""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.03773736208677292, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""attr_largura"", ""shap_value"": -0.017026275396347046, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}, {""feature"": ""criterio_julgamento"", ""shap_value"": -0.004494505003094673, ""feature_value"": 2.0, ""valor_legivel"": ""menor preço""}, {""feature"": ""attr_tipo"", ""shap_value"": -0.0041541955433785915, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}]","ALERTA: Possível sobrepreço detectado para 'tinta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • preco_tipico_item = R$ 5.01: +0.2595
+  • fator_embalagem = 1: +0.2404
+  • attr_aplicacao = numerador / datador: +0.0713
+  • preco_tipico_familia = R$ 5.49: +0.0658
+  • attr_cor = preta: +0.0383
+
+Fatores que DIMINUÍRAM a previsão:
+  • Quantidade contratada (log=4.96): -0.0519
+  • exclusiva_me_epp = sim: -0.0377
+  • attr_largura = ausente: -0.0170
+  • criterio_julgamento = menor preço: -0.0045
+  • attr_tipo = ausente: -0.0042
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+0b5898f9-b738-45c9-9891-5cb1a91ae699,"TINTA, COMPONENTE BÁSICO: ÁGUA, CORANTES ORGÂNICOS, GLICOL E CONSERVANTES , COR: PRETA , APLICAÇÃO: NUMERADOR / DATADOR ",TINTA,tinta,UNIDADE,139.0,321.00000000000006,6.2694809832560185,44.2947716269801,critical,1.3116933107376099,0.6719912886619568,"[{""feature"": ""preco_tipico_item"", ""shap_value"": 0.26014024019241333, ""feature_value"": 1.7930104019843145, ""valor_legivel"": ""R$ 5.01""}, {""feature"": ""fator_embalagem"", ""shap_value"": 0.24127280712127686, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""attr_aplicacao"", ""shap_value"": 0.07322464883327484, ""feature_value"": 51.0, ""valor_legivel"": ""numerador / datador""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.06574668735265732, ""feature_value"": 1.8704049524393154, ""valor_legivel"": ""R$ 5.49""}, {""feature"": ""attr_cor"", ""shap_value"": 0.0389726348221302, ""feature_value"": 3.0, ""valor_legivel"": ""preta""}]","[{""feature"": ""log_quantidade"", ""shap_value"": -0.040124207735061646, ""feature_value"": 4.941642422609304, ""valor_legivel"": ""139""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.03698600456118584, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""attr_largura"", ""shap_value"": -0.01699291542172432, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}, {""feature"": ""criterio_julgamento"", ""shap_value"": -0.00451394310221076, ""feature_value"": 2.0, ""valor_legivel"": ""menor preço""}, {""feature"": ""attr_tipo"", ""shap_value"": -0.004127116873860359, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}]","ALERTA: Possível sobrepreço detectado para 'tinta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • preco_tipico_item = R$ 5.01: +0.2601
+  • fator_embalagem = 1: +0.2413
+  • attr_aplicacao = numerador / datador: +0.0732
+  • preco_tipico_familia = R$ 5.49: +0.0657
+  • attr_cor = preta: +0.0390
+
+Fatores que DIMINUÍRAM a previsão:
+  • Quantidade contratada (log=4.94): -0.0401
+  • exclusiva_me_epp = sim: -0.0370
+  • attr_largura = ausente: -0.0170
+  • criterio_julgamento = menor preço: -0.0045
+  • attr_tipo = ausente: -0.0041
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+bec56df2-56d3-4a6f-9317-24df33ac890a,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL OFFSET , TIPO: APOSTILA , GRAMATURA: 75 G/M2, COMPRIMENTO: 280 MM, LARGURA: 210 MM, COR: 1/1 , CARACTERÍSTICAS ADICIONAIS: ACABAMENTO CONJUNTO COM FUROS DE ARQUIVO , APLICAÇÃO: CURSO",IMPRESSO PADRONIZADO,papel,UNIDADE,11.0,57.18443,0.4677315907229809,39.64241852377061,critical,1.3116933107376099,-0.9279747009277344,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.2704223096370697, ""feature_value"": 2.4849066497880004, ""valor_legivel"": ""11""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.06200016662478447, ""feature_value"": 75.0, ""valor_legivel"": ""75""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.05838436633348465, ""feature_value"": 0.47846815611587046, ""valor_legivel"": ""R$ 0.61""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.04471446946263313, ""feature_value"": 243.0, ""valor_legivel"": ""243""}, {""feature"": ""attr_largura"", ""shap_value"": 0.03360937535762787, ""feature_value"": 210.0, ""valor_legivel"": ""210""}]","[{""feature"": ""fator_embalagem"", ""shap_value"": -1.194916844367981, ""feature_value"": 6.90875477931522, ""valor_legivel"": ""1,000""}, {""feature"": ""preco_tipico_item"", ""shap_value"": -0.24691921472549438, ""feature_value"": 0.6472093317635267, ""valor_legivel"": ""R$ 0.91""}, {""feature"": ""uf"", ""shap_value"": -0.032356373965740204, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""orgao"", ""shap_value"": -0.01346656121313572, ""feature_value"": 1045.0, ""valor_legivel"": ""1045""}, {""feature"": ""attr_comprimento"", ""shap_value"": -0.009792358614504337, ""feature_value"": 280.0, ""valor_legivel"": ""280""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=2.48): +0.2704
+  • attr_gramatura = 75: +0.0620
+  • preco_tipico_familia = R$ 0.61: +0.0584
+  • Categoria CATMAT: +0.0447
+  • attr_largura = 210: +0.0336
+
+Fatores que DIMINUÍRAM a previsão:
+  • fator_embalagem = 1,000: -1.1949
+  • preco_tipico_item = R$ 0.91: -0.2469
+  • uf = SP: -0.0324
+  • Órgão contratante: -0.0135
+  • attr_comprimento = 280: -0.0098
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+2afb3d98-8de3-43b2-9995-20912ab59cd9,"PAPEL LEMBRETE, TIPO: SEM PAUTA , TIPO PAPEL: SULFITE , COMPRIMENTO: 95 MM, LARGURA: 81,5 MM, GRAMATURA: 75 G/M2, CARACTERÍSTICAS ADICIONAIS: CORTADO, MULTICOLOR ",PAPEL LEMBRETE,papel,UNIDADE,150.0,209.98000000000002,4.565611463840789,37.90778450323304,critical,1.3116933107376099,0.40491387248039246,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.35003262758255005, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""attr_tipo_papel"", ""shap_value"": 0.18687501549720764, ""feature_value"": 2.0, ""valor_legivel"": ""sulfite""}, {""feature"": ""orgao"", ""shap_value"": 0.13123975694179535, ""feature_value"": 134.0, ""valor_legivel"": ""134""}, {""feature"": ""attr_largura"", ""shap_value"": 0.08162549138069153, ""feature_value"": 81.5, ""valor_legivel"": ""81.5""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.06507667899131775, ""feature_value"": 75.0, ""valor_legivel"": ""75""}]","[{""feature"": ""preco_tipico_item"", ""shap_value"": -0.3863030672073364, ""feature_value"": 0.9589840895061282, ""valor_legivel"": ""R$ 1.61""}, {""feature"": ""log_quantidade"", ""shap_value"": -0.059071652591228485, ""feature_value"": 5.017279836814924, ""valor_legivel"": ""150""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.02984345145523548, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": -0.02514222264289856, ""feature_value"": 0.9366836268350824, ""valor_legivel"": ""R$ 1.55""}, {""feature"": ""attr_tipo"", ""shap_value"": -0.012572519481182098, ""feature_value"": 17.0, ""valor_legivel"": ""sem pauta""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.3500
+  • attr_tipo_papel = sulfite: +0.1869
+  • Órgão contratante: +0.1312
+  • attr_largura = 81.5: +0.0816
+  • attr_gramatura = 75: +0.0651
+
+Fatores que DIMINUÍRAM a previsão:
+  • preco_tipico_item = R$ 1.61: -0.3863
+  • Quantidade contratada (log=5.02): -0.0591
+  • exclusiva_me_epp = sim: -0.0298
+  • preco_tipico_familia = R$ 1.55: -0.0251
+  • attr_tipo = sem pauta: -0.0126
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+6ee79520-3696-4d9a-85b2-90facc997326,"TINTA, COMPONENTE BÁSICO: ÁGUA, CORANTES ORGÂNICOS, GLICOL E CONSERVANTES , COR: PRETA , APLICAÇÃO: NUMERADOR / DATADOR ",TINTA,tinta,UNIDADE,34.0,340.9999999999999,8.785546389883676,34.949504746465706,critical,1.3116933107376099,0.9692158699035645,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.25786834955215454, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""preco_tipico_item"", ""shap_value"": 0.24375411868095398, ""feature_value"": 1.7930104019843145, ""valor_legivel"": ""R$ 5.01""}, {""feature"": ""log_quantidade"", ""shap_value"": 0.17508889734745026, ""feature_value"": 3.5553480614894135, ""valor_legivel"": ""34""}, {""feature"": ""attr_aplicacao"", ""shap_value"": 0.09944974631071091, ""feature_value"": 51.0, ""valor_legivel"": ""numerador / datador""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.08232184499502182, ""feature_value"": 1.8704049524393154, ""valor_legivel"": ""R$ 5.49""}]","[{""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.0340871661901474, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""attr_largura"", ""shap_value"": -0.013049484230577946, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}, {""feature"": ""attr_gramatura"", ""shap_value"": -0.005771415773779154, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}, {""feature"": ""criterio_julgamento"", ""shap_value"": -0.004569817800074816, ""feature_value"": 2.0, ""valor_legivel"": ""menor preço""}, {""feature"": ""attr_tipo"", ""shap_value"": -0.0036886984016746283, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}]","ALERTA: Possível sobrepreço detectado para 'tinta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.2579
+  • preco_tipico_item = R$ 5.01: +0.2438
+  • Quantidade contratada (log=3.56): +0.1751
+  • attr_aplicacao = numerador / datador: +0.0994
+  • preco_tipico_familia = R$ 5.49: +0.0823
+
+Fatores que DIMINUÍRAM a previsão:
+  • exclusiva_me_epp = sim: -0.0341
+  • attr_largura = ausente: -0.0130
+  • attr_gramatura = ausente: -0.0058
+  • criterio_julgamento = menor preço: -0.0046
+  • attr_tipo = ausente: -0.0037
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+b03d178f-2719-4c76-a82a-7a7f00a44bbb,"MARCADOR PÁGINA, MATERIAL: PAPEL COUCHÊ , COR: COLORIDO , LARGURA: 5 CM, COMPRIMENTO: 20 CM",MARCADOR PÁGINA,marcador,UNIDADE,47.0,100.40000000000002,1.9203742580752126,34.72157711280186,critical,1.3116933107376099,-0.23998241126537323,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.2905976176261902, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""log_quantidade"", ""shap_value"": 0.10906987637281418, ""feature_value"": 3.871201010907891, ""valor_legivel"": ""47""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": 0.053258348256349564, ""feature_value"": 0.0, ""valor_legivel"": ""nao""}, {""feature"": ""attr_largura"", ""shap_value"": 0.051481470465660095, ""feature_value"": 50.0, ""valor_legivel"": ""50""}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.02221648208796978, ""feature_value"": 52.0, ""valor_legivel"": ""52""}]","[{""feature"": ""preco_tipico_item"", ""shap_value"": -0.5518734455108643, ""feature_value"": 0.4306832316659582, ""valor_legivel"": ""R$ 0.54""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": -0.11811373382806778, ""feature_value"": 0.5130230274326025, ""valor_legivel"": ""R$ 0.67""}, {""feature"": ""uf"", ""shap_value"": -0.06162280961871147, ""feature_value"": 2.0, ""valor_legivel"": ""SP""}, {""feature"": ""orgao"", ""shap_value"": -0.02405344508588314, ""feature_value"": 1045.0, ""valor_legivel"": ""1045""}, {""feature"": ""compras_do_item"", ""shap_value"": -0.015759682282805443, ""feature_value"": 3.8918202981106265, ""valor_legivel"": ""48""}]","ALERTA: Possível sobrepreço detectado para 'marcador' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.2906
+  • Quantidade contratada (log=3.87): +0.1091
+  • exclusiva_me_epp = nao: +0.0533
+  • attr_largura = 50: +0.0515
+  • Categoria CATMAT: +0.0222
+
+Fatores que DIMINUÍRAM a previsão:
+  • preco_tipico_item = R$ 0.54: -0.5519
+  • preco_tipico_familia = R$ 0.67: -0.1181
+  • uf = SP: -0.0616
+  • Órgão contratante: -0.0241
+  • compras_do_item = 48: -0.0158
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+66239031-4012-4bbc-9f9c-9fdf0a9646a6,"ETIQUETA ADESIVA, MATERIAL: PAPEL COUCHÊ , COR: BRANCA , LARGURA: 50 MM, APLICAÇÃO: IMPRESSORA ZEBRA MOD. S600 , TIPO: AUTO-ADESIVA , ALTURA: 70 MM, APRESENTAÇÃO: ROLO COM DUAS COLUNAS, LARGURA MÁXIMA 115 MM, DIÂM ",ETIQUETA ADESIVA,etiqueta,UNIDADE,500.0,222.97000000000003,5.5758424898431995,34.05951409966642,critical,1.3116933107376099,0.5717097520828247,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.41504955291748047, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.08514625579118729, ""feature_value"": 0.3876842994273079, ""valor_legivel"": ""R$ 0.47""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": 0.08175892382860184, ""feature_value"": 0.0, ""valor_legivel"": ""nao""}, {""feature"": ""attr_apresentacao"", ""shap_value"": 0.06604919582605362, ""feature_value"": 1.0, ""valor_legivel"": ""outro""}, {""feature"": ""attr_cor"", ""shap_value"": 0.06540725380182266, ""feature_value"": 2.0, ""valor_legivel"": ""branca""}]","[{""feature"": ""log_quantidade"", ""shap_value"": -0.26388072967529297, ""feature_value"": 6.2166061010848646, ""valor_legivel"": ""500""}, {""feature"": ""preco_tipico_item"", ""shap_value"": -0.12022306770086288, ""feature_value"": 1.3607774000387027, ""valor_legivel"": ""R$ 2.90""}, {""feature"": ""attr_material"", ""shap_value"": -0.006460434291511774, ""feature_value"": 14.0, ""valor_legivel"": ""papel couche""}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.006351163610816002, ""feature_value"": 153.0, ""valor_legivel"": ""153""}, {""feature"": ""criterio_julgamento"", ""shap_value"": -0.0052907876670360565, ""feature_value"": 2.0, ""valor_legivel"": ""menor preço""}]","ALERTA: Possível sobrepreço detectado para 'etiqueta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.4150
+  • preco_tipico_familia = R$ 0.47: +0.0851
+  • exclusiva_me_epp = nao: +0.0818
+  • attr_apresentacao = outro: +0.0660
+  • attr_cor = branca: +0.0654
+
+Fatores que DIMINUÍRAM a previsão:
+  • Quantidade contratada (log=6.22): -0.2639
+  • preco_tipico_item = R$ 2.90: -0.1202
+  • attr_material = papel couche: -0.0065
+  • Categoria CATMAT: -0.0064
+  • criterio_julgamento = menor preço: -0.0053
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+efa28ace-b8ba-49ea-99a3-ca2960503e1f,"TINTA, COMPONENTE BÁSICO: ÁGUA, CORANTES ORGÂNICOS, GLICOL E CONSERVANTES , COR: PRETA , APLICAÇÃO: NUMERADOR / DATADOR ",TINTA,tinta,UNIDADE,127.0,224.0,6.267296638957788,30.96061866992504,critical,1.3116933107376099,0.6716907024383545,"[{""feature"": ""preco_tipico_item"", ""shap_value"": 0.2607443034648895, ""feature_value"": 1.7930104019843145, ""valor_legivel"": ""R$ 5.01""}, {""feature"": ""fator_embalagem"", ""shap_value"": 0.24133172631263733, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""attr_aplicacao"", ""shap_value"": 0.07322464883327484, ""feature_value"": 51.0, ""valor_legivel"": ""numerador / datador""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.06574668735265732, ""feature_value"": 1.8704049524393154, ""valor_legivel"": ""R$ 5.49""}, {""feature"": ""attr_cor"", ""shap_value"": 0.0389726348221302, ""feature_value"": 3.0, ""valor_legivel"": ""preta""}]","[{""feature"": ""log_quantidade"", ""shap_value"": -0.0385812483727932, ""feature_value"": 4.852030263919617, ""valor_legivel"": ""127""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.03695477545261383, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""attr_largura"", ""shap_value"": -0.017054298892617226, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}, {""feature"": ""criterio_julgamento"", ""shap_value"": -0.00451394310221076, ""feature_value"": 2.0, ""valor_legivel"": ""menor preço""}, {""feature"": ""attr_tipo"", ""shap_value"": -0.004132797010242939, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}]","ALERTA: Possível sobrepreço detectado para 'tinta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • preco_tipico_item = R$ 5.01: +0.2607
+  • fator_embalagem = 1: +0.2413
+  • attr_aplicacao = numerador / datador: +0.0732
+  • preco_tipico_familia = R$ 5.49: +0.0657
+  • attr_cor = preta: +0.0390
+
+Fatores que DIMINUÍRAM a previsão:
+  • Quantidade contratada (log=4.85): -0.0386
+  • exclusiva_me_epp = sim: -0.0370
+  • attr_largura = ausente: -0.0171
+  • criterio_julgamento = menor preço: -0.0045
+  • attr_tipo = ausente: -0.0041
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+5e1f4a64-1136-4e07-92ed-cd0ce7b99bdb,"BLOCO RECEITUÁRIO, MATERIAL: CELULOSE VEGETAL , TIPO PAPEL: APERGAMINHADO , COR: BRANCA , GRAMATURA: 75 G/M2, DIMENSÕES: 148 X 210 MM, QUANTIDADE FOLHAS: 100 UN",BLOCO RECEITUÁRIO,bloco,UNIDADE,500.0,118.85,2.893493908471245,30.78212084504283,critical,1.3116933107376099,0.04761255532503128,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.3741687834262848, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.17253988981246948, ""feature_value"": 0.13803831377230924, ""valor_legivel"": ""R$ 0.15""}, {""feature"": ""attr_tipo_papel"", ""shap_value"": 0.12256255000829697, ""feature_value"": 4.0, ""valor_legivel"": ""apergaminhado""}, {""feature"": ""attr_cor"", ""shap_value"": 0.04994837939739227, ""feature_value"": 2.0, ""valor_legivel"": ""branca""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.041950423270463943, ""feature_value"": 75.0, ""valor_legivel"": ""75""}]","[{""feature"": ""preco_tipico_item"", ""shap_value"": -0.42671194672584534, ""feature_value"": 0.1410737810822408, ""valor_legivel"": ""R$ 0.15""}, {""feature"": ""log_quantidade"", ""shap_value"": -0.2935950756072998, ""feature_value"": 6.2166061010848646, ""valor_legivel"": ""500""}, {""feature"": ""orgao"", ""shap_value"": -0.050504185259342194, ""feature_value"": 1282.0, ""valor_legivel"": ""1282""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.031908102333545685, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""attr_largura"", ""shap_value"": -0.01870867982506752, ""feature_value"": NaN, ""valor_legivel"": ""ausente""}]","ALERTA: Possível sobrepreço detectado para 'bloco' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.3742
+  • preco_tipico_familia = R$ 0.15: +0.1725
+  • attr_tipo_papel = apergaminhado: +0.1226
+  • attr_cor = branca: +0.0499
+  • attr_gramatura = 75: +0.0420
+
+Fatores que DIMINUÍRAM a previsão:
+  • preco_tipico_item = R$ 0.15: -0.4267
+  • Quantidade contratada (log=6.22): -0.2936
+  • Órgão contratante: -0.0505
+  • exclusiva_me_epp = sim: -0.0319
+  • attr_largura = ausente: -0.0187
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+a3ab1744-58ab-43c7-ad6c-5c7fd5f4a5c1,"""PAPEL IMPRESSÃO GRÁFICA"", MATERIAL: PAPEL RECICLADO , GRAMATURA: 75 G/M2, COR: BRANCA , COMPRIMENTO: 297 MM, LARGURA: 210 MM","""PAPEL IMPRESSÃO GRÁFICA""",papel,UNIDADE,50.0,370.68000000000006,11.18795861235028,30.495672968840733,critical,1.3116933107376099,1.1887571811676025,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.5319004654884338, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.35019993782043457, ""feature_value"": 0.048587514661575244, ""valor_legivel"": ""R$ 0.05""}, {""feature"": ""log_quantidade"", ""shap_value"": 0.173120379447937, ""feature_value"": 3.9318256327243257, ""valor_legivel"": ""50""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.11494218558073044, ""feature_value"": 75.0, ""valor_legivel"": ""75""}, {""feature"": ""attr_largura"", ""shap_value"": 0.10185230523347855, ""feature_value"": 210.0, ""valor_legivel"": ""210""}]","[{""feature"": ""preco_tipico_item"", ""shap_value"": -0.20470818877220154, ""feature_value"": 0.048483065859902356, ""valor_legivel"": ""R$ 0.05""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.038535226136446, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""orgao"", ""shap_value"": -0.0123410914093256, ""feature_value"": 1276.0, ""valor_legivel"": ""1276""}, {""feature"": ""compras_do_item"", ""shap_value"": -0.007796275895088911, ""feature_value"": 3.4965075614664802, ""valor_legivel"": ""32""}, {""feature"": ""attr_material"", ""shap_value"": -0.005200501997023821, ""feature_value"": 36.0, ""valor_legivel"": ""papel reciclado""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.5319
+  • preco_tipico_familia = R$ 0.05: +0.3502
+  • Quantidade contratada (log=3.93): +0.1731
+  • attr_gramatura = 75: +0.1149
+  • attr_largura = 210: +0.1019
+
+Fatores que DIMINUÍRAM a previsão:
+  • preco_tipico_item = R$ 0.05: -0.2047
+  • exclusiva_me_epp = sim: -0.0385
+  • Órgão contratante: -0.0123
+  • compras_do_item = 32: -0.0078
+  • attr_material = papel reciclado: -0.0052
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+b71d394a-5065-46e0-8546-a1c3d29e5330,"PAPEL LEMBRETE, TIPO: SEM PAUTA , TIPO PAPEL: SUPER BOND , COMPRIMENTO: 86 MM, LARGURA: 86 MM, GRAMATURA: 90 G/M2, CARACTERÍSTICAS ADICIONAIS: CORTADO, MULTICOLOR , COR: VARIADA ",PAPEL LEMBRETE,papel,UNIDADE,100.0,222.99,6.5927332528419225,29.500575424029506,critical,1.3116933107376099,0.7154980301856995,"[{""feature"": ""preco_tipico_item"", ""shap_value"": 0.3559580147266388, ""feature_value"": 1.8667013063882738, ""valor_legivel"": ""R$ 5.47""}, {""feature"": ""fator_embalagem"", ""shap_value"": 0.2403223216533661, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""attr_largura"", ""shap_value"": 0.062278974801301956, ""feature_value"": 86.0, ""valor_legivel"": ""86""}, {""feature"": ""attr_tipo_papel"", ""shap_value"": 0.0581849180161953, ""feature_value"": 10.0, ""valor_legivel"": ""super bond""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.04469937086105347, ""feature_value"": 90.0, ""valor_legivel"": ""90""}]","[{""feature"": ""orgao"", ""shap_value"": -0.05356889218091965, ""feature_value"": 1244.0, ""valor_legivel"": ""1244""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.0235429834574461, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""attr_tipo"", ""shap_value"": -0.01365130115300417, ""feature_value"": 17.0, ""valor_legivel"": ""sem pauta""}, {""feature"": ""attr_comprimento"", ""shap_value"": -0.013304592110216618, ""feature_value"": 86.0, ""valor_legivel"": ""86""}, {""feature"": ""uf"", ""shap_value"": -0.012545611709356308, ""feature_value"": 3.0, ""valor_legivel"": ""PR""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • preco_tipico_item = R$ 5.47: +0.3560
+  • fator_embalagem = 1: +0.2403
+  • attr_largura = 86: +0.0623
+  • attr_tipo_papel = super bond: +0.0582
+  • attr_gramatura = 90: +0.0447
+
+Fatores que DIMINUÍRAM a previsão:
+  • Órgão contratante: -0.0536
+  • exclusiva_me_epp = sim: -0.0235
+  • attr_tipo = sem pauta: -0.0137
+  • attr_comprimento = 86: -0.0133
+  • uf = PR: -0.0125
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+dc67454c-d67c-4337-9c1f-a2fb27200a7f,"""PAPEL IMPRESSÃO GRÁFICA"", MATERIAL: PAPEL RECICLADO , GRAMATURA: 75 G/M2, COR: BRANCA , COMPRIMENTO: 297 MM, LARGURA: 210 MM","""PAPEL IMPRESSÃO GRÁFICA""",papel,UNIDADE,150.0,244.99999999999991,7.350710621669759,29.458570790567187,critical,1.3116933107376099,0.8106547594070435,"[{""feature"": ""fator_embalagem"", ""shap_value"": 0.47267764806747437, ""feature_value"": 0.6931471805599453, ""valor_legivel"": ""1""}, {""feature"": ""preco_tipico_familia"", ""shap_value"": 0.2703588902950287, ""feature_value"": 0.048587514661575244, ""valor_legivel"": ""R$ 0.05""}, {""feature"": ""attr_largura"", ""shap_value"": 0.10243701189756393, ""feature_value"": 210.0, ""valor_legivel"": ""210""}, {""feature"": ""attr_gramatura"", ""shap_value"": 0.09561001509428024, ""feature_value"": 75.0, ""valor_legivel"": ""75""}, {""feature"": ""attr_cor"", ""shap_value"": 0.07809444516897202, ""feature_value"": 2.0, ""valor_legivel"": ""branca""}]","[{""feature"": ""preco_tipico_item"", ""shap_value"": -0.19690226018428802, ""feature_value"": 0.048483065859902356, ""valor_legivel"": ""R$ 0.05""}, {""feature"": ""exclusiva_me_epp"", ""shap_value"": -0.0431661531329155, ""feature_value"": 1.0, ""valor_legivel"": ""sim""}, {""feature"": ""log_quantidade"", ""shap_value"": -0.03697700798511505, ""feature_value"": 5.017279836814924, ""valor_legivel"": ""150""}, {""feature"": ""orgao"", ""shap_value"": -0.017162932083010674, ""feature_value"": 1276.0, ""valor_legivel"": ""1276""}, {""feature"": ""compras_do_item"", ""shap_value"": -0.007597374729812145, ""feature_value"": 3.4965075614664802, ""valor_legivel"": ""32""}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • fator_embalagem = 1: +0.4727
+  • preco_tipico_familia = R$ 0.05: +0.2704
+  • attr_largura = 210: +0.1024
+  • attr_gramatura = 75: +0.0956
+  • attr_cor = branca: +0.0781
+
+Fatores que DIMINUÍRAM a previsão:
+  • preco_tipico_item = R$ 0.05: -0.1969
+  • exclusiva_me_epp = sim: -0.0432
+  • Quantidade contratada (log=5.02): -0.0370
+  • Órgão contratante: -0.0172
+  • compras_do_item = 32: -0.0076
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."

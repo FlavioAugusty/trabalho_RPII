@@ -1,0 +1,12 @@
+{
+  "modelo": "xgb_tfidf_mae",
+  "n_itens": 2000,
+  "media_abs_shap": {
+    "texto (n-gramas)": 1.4390926361083984,
+    "catmat_classe": 0.23706366121768951,
+    "log_quantidade": 0.117631696164608,
+    "catmat_pdm": 0.04744035750627518,
+    "orgao": 0.024597475305199623,
+    "mes_ordinal": 0.004751307889819145
+  }
+}

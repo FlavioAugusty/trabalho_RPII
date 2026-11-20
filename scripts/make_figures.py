@@ -267,10 +267,25 @@ def fig_shap_exemplo(csv_path, nome_fig='fig_shap_exemplo', linha=0):
         nome = c['feature']
         if nome.startswith('ngram['):
             return 'n-grama "' + nome[6:-1] + '"'
+        bonitos = {'log_quantidade': 'quantidade comprada',
+                   'fator_embalagem': 'itens por embalagem',
+                   'preco_tipico_item': 'preço típico do item',
+                   'preco_tipico_familia': 'preço típico da família',
+                   'compras_do_item': 'compras do item no histórico',
+                   'exclusiva_me_epp': 'exclusiva ME/EPP',
+                   'mes_ordinal': 'mês da compra', 'uf': 'UF',
+                   'n_atributos': 'nº de atributos na especificação'}
+        sem_valor = {'catmat_pdm': 'família (PDM)', 'catmat_classe': 'classe CATMAT',
+                     'orgao': 'órgão comprador'}
+        if nome in sem_valor:
+            return sem_valor[nome]
         legivel = c.get('valor_legivel')
+        rot = bonitos.get(nome, nome.replace('attr_', '').replace('_', ' '))
+        if nome == 'mes_ordinal':
+            return rot
         if isinstance(legivel, str) and legivel:
-            return f'{nome.replace("attr_", "")} = {legivel[:28]}'
-        return nome
+            return f'{rot} = {legivel[:28]}'
+        return rot
 
     nomes = [rotulo(c) for c in contrib]
     vals = [c['shap_value'] for c in contrib]

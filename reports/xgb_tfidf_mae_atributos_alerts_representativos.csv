@@ -1,0 +1,401 @@
+item_id,descricao,pdm,substantivo,unidade,quantidade,valor_observado,valor_predito,razao_preco,severidade,shap_base_value,shap_prediction_delta,shap_top_positivos,shap_top_negativos,explicacao_texto
+84d0b89c-2304-4316-889e-10aba2501771,"CAPA, MATERIAL: PLÁSTICO RÍGIDO , COMPRIMENTO: 120 MM, LARGURA: 120 MM, CARACTERÍSTICAS ADICIONAIS: QUADRADO , TRANSMITÂNCIA: TRANSPARENTE , APLICAÇÃO: PROTEÇÃO CD ",CAPA,capa,UNIDADE,200.0,484.99999999999994,2.5731089440289012,136.01600388148393,critical,1.3042659759521484,-0.030828898772597313,"[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.16089936901326496, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0007024842780083418, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.08558939397335052, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.03990088030695915, ""feature_value"": 247.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.03630048409104347, ""feature_value"": 5.303304908059076, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.03063974529504776, ""feature_value"": 1149.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'capa' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): +0.1609
+  • Período da compra: +0.0007
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.0856
+  • Categoria CATMAT: -0.0399
+  • Quantidade contratada (log=5.30): -0.0363
+  • Órgão contratante: -0.0306
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+a3ab1744-58ab-43c7-ad6c-5c7fd5f4a5c1,"""PAPEL IMPRESSÃO GRÁFICA"", MATERIAL: PAPEL RECICLADO , GRAMATURA: 75 G/M2, COR: BRANCA , COMPRIMENTO: 297 MM, LARGURA: 210 MM","""PAPEL IMPRESSÃO GRÁFICA""",papel,UNIDADE,50.0,370.68000000000006,1.8935514468002412,128.4511462241367,critical,1.3042659759521484,-0.24178016185760498,"[{""feature"": ""catmat_pdm"", ""shap_value"": 0.04377361387014389, ""feature_value"": 84.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": 0.03572473302483559, ""feature_value"": 3.9318256327243257, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.1484990119934082, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.12794927611440698, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""orgao"", ""shap_value"": -0.04373772069811821, ""feature_value"": 1276.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": -0.0010925158858299255, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Categoria CATMAT: +0.0438
+  • Quantidade contratada (log=3.93): +0.0357
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1485
+  • Característica textual (texto da descricao (n-gramas)...): -0.1279
+  • Órgão contratante: -0.0437
+  • Período da compra: -0.0011
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+c7769765-625f-4471-a19f-423e5ab6bbc7,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL CARTÃO , TIPO 1: DIAGRAMA , GRAMATURA: 90 G/M2, COMPRIMENTO: 71 CM, LARGURA: 22 MM, COR: AMARELA , APLICAÇÃO 1: ANEMOGRAFIA , TIPO EMBALAGEM: PACOTES EM PAPEL KRAFT C / 100 UN ",IMPRESSO PADRONIZADO,papel,UNIDADE,4.0,349.9999999999999,1.9802694523987765,117.77458568972176,critical,1.3042659759521484,-0.21225158870220184,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.26255959272384644, ""feature_value"": 1.6094379124341003, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0024404404684901237, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.2583688199520111, ""feature_value"": 3.0, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.15499235044235604, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.0426531545817852, ""feature_value"": 243.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.021237172186374664, ""feature_value"": 1199.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.61): +0.2626
+  • Período da compra: +0.0024
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.2584
+  • Característica textual (texto da descricao (n-gramas)...): -0.1550
+  • Categoria CATMAT: -0.0427
+  • Órgão contratante: -0.0212
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+ae18fa68-f47d-4ae0-b673-08c3ab73acd4,"MARCADOR PÁGINA, MATERIAL: PAPEL COUCHÊ , COR: COLORIDO , LARGURA: 5 CM, COMPRIMENTO: 20 CM",MARCADOR PÁGINA,marcador,UNIDADE,16.0,401.6099999999999,2.8546082867181353,104.44900494488051,critical,1.3042659759521484,0.04500466212630272,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.18640537559986115, ""feature_value"": 2.833213344056216, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.05716690793633461, ""feature_value"": 52.0, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.02855536173353812, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0025993995368480682, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.19850148260593414, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.03122084029018879, ""feature_value"": 1045.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'marcador' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=2.83): +0.1864
+  • Categoria CATMAT: +0.0572
+  • Característica textual (texto da descricao (n-gramas)...): +0.0286
+  • Período da compra: +0.0026
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1985
+  • Órgão contratante: -0.0312
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+0c524179-f834-413f-959b-2e3d55bf6af4,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL CARTÃO , TIPO 1: DIAGRAMA , GRAMATURA: 90 G/M2, COMPRIMENTO: 71 CM, LARGURA: 22 MM, COR: AMARELA , APLICAÇÃO 1: ANEMOGRAFIA , TIPO EMBALAGEM: PACOTES EM PAPEL KRAFT C / 100 UN ",IMPRESSO PADRONIZADO,papel,UNIDADE,200.0,197.0,1.0453398324434544,96.80542903399106,critical,1.3042659759521484,-0.5887023210525513,"[{""feature"": ""mes_ordinal"", ""shap_value"": 0.0020460067316889763, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.23693140198072626, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_classe"", ""shap_value"": -0.2111513316631317, ""feature_value"": 3.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.06583816558122635, ""feature_value"": 5.303304908059076, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.05253339931368828, ""feature_value"": 243.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.0242938045412302, ""feature_value"": 1199.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Período da compra: +0.0020
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): -0.2369
+  • Categoria CATMAT: -0.2112
+  • Quantidade contratada (log=5.30): -0.0658
+  • Categoria CATMAT: -0.0525
+  • Órgão contratante: -0.0243
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+9540073b-455c-4fd0-a5b8-42512446e90e,"BLOCO DE INGRESSO PARA ENTRADA, TIPO PAPEL: COUCHÊ BRANCO , GRAMATURA: 240 G/M2, TAMANHO: 11 X 6 CM, TIPO IMPRESSÃO: LASER , COR IMPRESSÃO: PRETA , CARACTERÍSTICAS ADICIONAIS: ARTE PERSONALIZADA/NUMERAÇÃO SEQÜENCIAL/CÓDI",BLOCO DE INGRESSO PARA ENTRADA,bloco,UNIDADE,16.0,446.42999999999995,3.6234317297945218,96.7744364249291,critical,1.3042659759521484,0.22687192261219025,"[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.3406816587078225, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""log_quantidade"", ""shap_value"": 0.1247129738330841, ""feature_value"": 2.833213344056216, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.01486193761229515, ""feature_value"": 118.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0018275235779583454, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.193193718791008, ""feature_value"": 3.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.06201855093240738, ""feature_value"": 1045.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'bloco' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): +0.3407
+  • Quantidade contratada (log=2.83): +0.1247
+  • Categoria CATMAT: +0.0149
+  • Período da compra: +0.0018
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1932
+  • Órgão contratante: -0.0620
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+bd152333-0beb-4a85-ad15-81ac98d9aa68,"""PAPEL IMPRESSÃO GRÁFICA"", MATERIAL: PAPEL RECICLADO , GRAMATURA: 75 G/M2, COR: BRANCA , COMPRIMENTO: 297 MM, LARGURA: 210 MM","""PAPEL IMPRESSÃO GRÁFICA""",papel,UNIDADE,450.0,231.99999999999991,1.4101682250338832,96.67374981541975,critical,1.3042659759521484,-0.4245688021183014,"[{""feature"": ""catmat_pdm"", ""shap_value"": 0.04221893846988678, ""feature_value"": 84.0, ""valor_legivel"": NaN}]","[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.14946420204688593, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_classe"", ""shap_value"": -0.1474536508321762, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.11794395744800568, ""feature_value"": 6.111467339502679, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.050135865807533264, ""feature_value"": 1276.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": -0.0017900052480399609, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Categoria CATMAT: +0.0422
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): -0.1495
+  • Categoria CATMAT: -0.1475
+  • Quantidade contratada (log=6.11): -0.1179
+  • Órgão contratante: -0.0501
+  • Período da compra: -0.0018
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+df581931-648b-4b3f-97e4-173832b02f58,"""PAPEL IMPRESSÃO GRÁFICA"", MATERIAL: PAPEL RECICLADO , GRAMATURA: 75 G/M2, COR: BRANCA , COMPRIMENTO: 297 MM, LARGURA: 210 MM","""PAPEL IMPRESSÃO GRÁFICA""",papel,UNIDADE,100.0,252.36999999999998,1.6573583621388903,95.34656808427755,critical,1.3042659759521484,-0.32693204283714294,"[{""feature"": ""catmat_pdm"", ""shap_value"": 0.04219621792435646, ""feature_value"": 84.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.1494106650352478, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.14015645025887125, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""orgao"", ""shap_value"": -0.044217366725206375, ""feature_value"": 1276.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.03425678610801697, ""feature_value"": 4.61512051684126, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": -0.0010870419209823012, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Categoria CATMAT: +0.0422
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1494
+  • Característica textual (texto da descricao (n-gramas)...): -0.1402
+  • Órgão contratante: -0.0442
+  • Quantidade contratada (log=4.62): -0.0343
+  • Período da compra: -0.0011
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+dc67454c-d67c-4337-9c1f-a2fb27200a7f,"""PAPEL IMPRESSÃO GRÁFICA"", MATERIAL: PAPEL RECICLADO , GRAMATURA: 75 G/M2, COR: BRANCA , COMPRIMENTO: 297 MM, LARGURA: 210 MM","""PAPEL IMPRESSÃO GRÁFICA""",papel,UNIDADE,150.0,244.99999999999991,1.6143463172066324,94.09617937031584,critical,1.3042659759521484,-0.3432506322860718,"[{""feature"": ""catmat_pdm"", ""shap_value"": 0.04219884052872658, ""feature_value"": 84.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.1494547426700592, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.13850749878631063, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""log_quantidade"", ""shap_value"": -0.05008689686655998, ""feature_value"": 5.017279836814924, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.04631967842578888, ""feature_value"": 1276.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": -0.0010808022925630212, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Categoria CATMAT: +0.0422
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1495
+  • Característica textual (texto da descricao (n-gramas)...): -0.1385
+  • Quantidade contratada (log=5.02): -0.0501
+  • Órgão contratante: -0.0463
+  • Período da compra: -0.0011
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+9568f74e-637f-47d4-9a57-9fdecd7c2477,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL OFFSET , TIPO: FICHA 4 - ODONTOLOGIA INDIVIDUAL , GRAMATURA: 56 G/M2, COMPRIMENTO: 210 MM, LARGURA: 297 MM, COR: 1/0 , QUANTIDADE PÁGINAS: 50 ",IMPRESSO PADRONIZADO,papel,UNIDADE,300.0,140.00000000000003,0.7179497191227402,82.07457903482808,critical,1.3042659759521484,-0.7631347179412842,"[{""feature"": ""orgao"", ""shap_value"": 0.0145304249599576, ""feature_value"": 23.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.006784177850931883, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.437977283901418, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_classe"", ""shap_value"": -0.20801272988319397, ""feature_value"": 3.0, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.0713590532541275, ""feature_value"": 243.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.06710002571344376, ""feature_value"": 5.707110264748875, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Órgão contratante: +0.0145
+  • Período da compra: +0.0068
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): -0.4380
+  • Categoria CATMAT: -0.2080
+  • Categoria CATMAT: -0.0714
+  • Quantidade contratada (log=5.71): -0.0671
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+eb5d0f7b-328f-433a-8db4-51663a295520,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL OFFSET , TIPO: FICHA 4 - ODONTOLOGIA INDIVIDUAL , GRAMATURA: 56 G/M2, COMPRIMENTO: 210 MM, LARGURA: 297 MM, COR: 1/0 , QUANTIDADE PÁGINAS: 50 ",IMPRESSO PADRONIZADO,papel,UNIDADE,300.0,140.00000000000003,0.7179497191227402,82.07457903482808,critical,1.3042659759521484,-0.7631347179412842,"[{""feature"": ""orgao"", ""shap_value"": 0.0145304249599576, ""feature_value"": 23.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.006784177850931883, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.437977283901418, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_classe"", ""shap_value"": -0.20801272988319397, ""feature_value"": 3.0, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.0713590532541275, ""feature_value"": 243.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.06710002571344376, ""feature_value"": 5.707110264748875, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Órgão contratante: +0.0145
+  • Período da compra: +0.0068
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): -0.4380
+  • Categoria CATMAT: -0.2080
+  • Categoria CATMAT: -0.0714
+  • Quantidade contratada (log=5.71): -0.0671
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+c11db379-ee37-4880-9b68-e818c0133fb4,"ENVELOPE, MATERIAL: KRAFT , MODELO: SACO COMUM , TAMANHO (C X L): 240 X 340 MM, COR: NATURAL , GRAMATURA: 80 G/M2",ENVELOPE,envelope,UNIDADE,2.0,152.49999999999994,0.9070347251329032,80.49145512507769,critical,1.3042659759521484,-0.6587169170379639,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.20372650027275085, ""feature_value"": 1.0986122886681098, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.01750340312719345, ""feature_value"": 140.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": 0.017097245901823044, ""feature_value"": -1.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0022501524072140455, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.7099125388936898, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_classe"", ""shap_value"": -0.1893814206123352, ""feature_value"": NaN, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'envelope' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.10): +0.2037
+  • Categoria CATMAT: +0.0175
+  • Órgão contratante: +0.0171
+  • Período da compra: +0.0023
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): -0.7099
+  • Categoria CATMAT: -0.1894
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+66239031-4012-4bbc-9f9c-9fdf0a9646a6,"ETIQUETA ADESIVA, MATERIAL: PAPEL COUCHÊ , COR: BRANCA , LARGURA: 50 MM, APLICAÇÃO: IMPRESSORA ZEBRA MOD. S600 , TIPO: AUTO-ADESIVA , ALTURA: 70 MM, APRESENTAÇÃO: ROLO COM DUAS COLUNAS, LARGURA MÁXIMA 115 MM, DIÂM ",ETIQUETA ADESIVA,etiqueta,UNIDADE,500.0,222.97000000000003,1.8239045181160378,79.31217169814975,critical,1.3042659759521484,-0.2661454677581787,"[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.09265166993894525, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""orgao"", ""shap_value"": 0.03539321571588516, ""feature_value"": 204.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.003401842201128602, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.1989731639623642, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.12140850722789764, ""feature_value"": 153.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.07721016556024551, ""feature_value"": 6.2166061010848646, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'etiqueta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): +0.0927
+  • Órgão contratante: +0.0354
+  • Período da compra: +0.0034
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1990
+  • Categoria CATMAT: -0.1214
+  • Quantidade contratada (log=6.22): -0.0772
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+3411875b-d6c3-45d6-82f0-a65bcedc0f30,"ETIQUETA ADESIVA, MATERIAL: PAPEL COUCHÊ , COR: BRANCA , LARGURA: 50 MM, APLICAÇÃO: IMPRESSORA ZEBRA MOD. S600 , TIPO: AUTO-ADESIVA , ALTURA: 70 MM, APRESENTAÇÃO: ROLO COM DUAS COLUNAS, LARGURA MÁXIMA 115 MM, DIÂM ",ETIQUETA ADESIVA,etiqueta,UNIDADE,200.0,229.67,1.9527940867926654,78.11922986155614,critical,1.3042659759521484,-0.22151391208171844,"[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.08682574603533055, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""orgao"", ""shap_value"": 0.03145986050367355, ""feature_value"": 204.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.003503870451822877, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.2053513526916504, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.12138309329748154, ""feature_value"": 153.0, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.016568517312407494, ""feature_value"": 5.303304908059076, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'etiqueta' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): +0.0868
+  • Órgão contratante: +0.0315
+  • Período da compra: +0.0035
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.2054
+  • Categoria CATMAT: -0.1214
+  • Quantidade contratada (log=5.30): -0.0166
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+b175fb29-4471-455e-88e1-86f4722159d4,"IMPRESSO PADRONIZADO, MATERIAL: PAPEL CARTÃO , TIPO 1: DIAGRAMA , GRAMATURA: 90 G/M2, COMPRIMENTO: 71 CM, LARGURA: 22 MM, COR: AMARELA , APLICAÇÃO 1: ANEMOGRAFIA , TIPO EMBALAGEM: PACOTES EM PAPEL KRAFT C / 100 UN ",IMPRESSO PADRONIZADO,papel,UNIDADE,4.0,219.48999999999995,1.9802694523987765,73.98324330121582,critical,1.3042659759521484,-0.21225158870220184,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.26255959272384644, ""feature_value"": 1.6094379124341003, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0024404404684901237, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.2583688199520111, ""feature_value"": 3.0, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.15499235044235604, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.0426531545817852, ""feature_value"": 243.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.021237172186374664, ""feature_value"": 1199.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.61): +0.2626
+  • Período da compra: +0.0024
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.2584
+  • Característica textual (texto da descricao (n-gramas)...): -0.1550
+  • Categoria CATMAT: -0.0427
+  • Órgão contratante: -0.0212
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+9cbbd353-e7d4-451d-9c1b-f83b4ba17f65,"CARTÃO VISITA, MATERIAL: PAPEL OPALINE , COMPRIMENTO: 90 MM, GRAMATURA: 240 G/M2, CARACTERÍSTICAS ADICIONAIS: 4/0 CORES , COR: BRANCA , LARGURA: 50 MM",CARTÃO VISITA,cartao,UNIDADE,24.0,232.70000000000002,2.245562024582726,72.00601875111175,critical,1.3042659759521484,-0.12697650492191315,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.11501890420913696, ""feature_value"": 3.2188758248682006, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.08819101466352208, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.001090465229935944, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.20721781253814697, ""feature_value"": 3.0, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.09236914664506912, ""feature_value"": 191.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.0316900871694088, ""feature_value"": 1045.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'cartao' (CATMAT 7540)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=3.22): +0.1150
+  • Característica textual (texto da descricao (n-gramas)...): +0.0882
+  • Período da compra: +0.0011
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.2072
+  • Categoria CATMAT: -0.0924
+  • Órgão contratante: -0.0317
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+2afb3d98-8de3-43b2-9995-20912ab59cd9,"PAPEL LEMBRETE, TIPO: SEM PAUTA , TIPO PAPEL: SULFITE , COMPRIMENTO: 95 MM, LARGURA: 81,5 MM, GRAMATURA: 75 G/M2, CARACTERÍSTICAS ADICIONAIS: CORTADO, MULTICOLOR ",PAPEL LEMBRETE,papel,UNIDADE,150.0,209.98000000000002,2.0487285537346773,69.20261882336182,critical,1.3042659759521484,-0.18954136967658997,"[{""feature"": ""catmat_pdm"", ""shap_value"": 0.04448317363858223, ""feature_value"": 93.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": 0.04294799268245697, ""feature_value"": 134.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.004007344134151936, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.1684427559375763, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.05737644025782629, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""log_quantidade"", ""shap_value"": -0.05516057461500168, ""feature_value"": 5.017279836814924, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Categoria CATMAT: +0.0445
+  • Órgão contratante: +0.0429
+  • Período da compra: +0.0040
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1684
+  • Característica textual (texto da descricao (n-gramas)...): -0.0574
+  • Quantidade contratada (log=5.02): -0.0552
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+b46d2332-5eb2-4ee2-885f-76d5a89cbfa1,"ESPIRAL ENCADERNAÇÃO, MATERIAL: PVC - CLORETO DE POLIVINILA , DIÂMETRO: 50 MM, COMPRIMENTO: 330 MM, COR: INCOLOR ",ESPIRAL ENCADERNAÇÃO,encadernacao,UNIDADE,30.0,118.91999999999997,0.754307904688885,68.35744151837872,critical,1.3042659759521484,-0.7421919107437134,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.07259362936019897, ""feature_value"": 3.4339872044851463, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0020038955844938755, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": -0.5343268477479484, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_classe"", ""shap_value"": -0.16548016667366028, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""catmat_pdm"", ""shap_value"": -0.08547483384609222, ""feature_value"": 182.0, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.0315074697136879, ""feature_value"": 1293.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'encadernacao' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=3.43): +0.0726
+  • Período da compra: +0.0020
+
+Fatores que DIMINUÍRAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): -0.5343
+  • Categoria CATMAT: -0.1655
+  • Categoria CATMAT: -0.0855
+  • Órgão contratante: -0.0315
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+b71d394a-5065-46e0-8546-a1c3d29e5330,"PAPEL LEMBRETE, TIPO: SEM PAUTA , TIPO PAPEL: SUPER BOND , COMPRIMENTO: 86 MM, LARGURA: 86 MM, GRAMATURA: 90 G/M2, CARACTERÍSTICAS ADICIONAIS: CORTADO, MULTICOLOR , COR: VARIADA ",PAPEL LEMBRETE,papel,UNIDADE,100.0,222.99,2.469794344438381,64.55425819660643,critical,1.3042659759521484,-0.06017013639211655,"[{""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.12261094978707376, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.04868432506918907, ""feature_value"": 93.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.0019111497094854712, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.1681283563375473, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""log_quantidade"", ""shap_value"": -0.036407552659511566, ""feature_value"": 4.61512051684126, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.028840575367212296, ""feature_value"": 1244.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Característica textual (texto da descricao (n-gramas)...): +0.1226
+  • Categoria CATMAT: +0.0487
+  • Período da compra: +0.0019
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1681
+  • Quantidade contratada (log=4.62): -0.0364
+  • Órgão contratante: -0.0288
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."
+2d242d9d-4380-4228-af7c-e020037dd6b2,"PAPEL LEMBRETE, TIPO: SEM PAUTA , TIPO PAPEL: SUPER BOND , COMPRIMENTO: 86 MM, LARGURA: 86 MM, GRAMATURA: 90 G/M2, CARACTERÍSTICAS ADICIONAIS: CORTADO, MULTICOLOR , COR: VARIADA ",PAPEL LEMBRETE,papel,UNIDADE,5.0,325.0,4.094783132997791,63.98702191827747,critical,1.3042659759521484,0.3239516317844391,"[{""feature"": ""log_quantidade"", ""shap_value"": 0.27282750606536865, ""feature_value"": 1.791759469228055, ""valor_legivel"": NaN}, {""feature"": ""texto da descricao (n-gramas)"", ""shap_value"": 0.20955373693568902, ""feature_value"": NaN, ""valor_legivel"": """"}, {""feature"": ""catmat_pdm"", ""shap_value"": 0.04987683147192001, ""feature_value"": 93.0, ""valor_legivel"": NaN}, {""feature"": ""mes_ordinal"", ""shap_value"": 0.005010109394788742, ""feature_value"": 11.0, ""valor_legivel"": NaN}]","[{""feature"": ""catmat_classe"", ""shap_value"": -0.19050133228302002, ""feature_value"": NaN, ""valor_legivel"": NaN}, {""feature"": ""orgao"", ""shap_value"": -0.022815141826868057, ""feature_value"": 1244.0, ""valor_legivel"": NaN}]","ALERTA: Possível sobrepreço detectado para 'papel' (CATMAT 7510)
+
+Preço observado: R$ 0.00
+Preço estimado: R$ 0.00
+Razão (R_i): 1.00x
+
+Fatores que AUMENTARAM a previsão:
+  • Quantidade contratada (log=1.79): +0.2728
+  • Característica textual (texto da descricao (n-gramas)...): +0.2096
+  • Categoria CATMAT: +0.0499
+  • Período da compra: +0.0050
+
+Fatores que DIMINUÍRAM a previsão:
+  • Categoria CATMAT: -0.1905
+  • Órgão contratante: -0.0228
+
+INTERPRETAÇÃO:
+  Desvio MODERADO: preço observado está acima do esperado.
+
+RECOMENDAÇÃO: Requer análise detalhada pelo controle interno/externo."

@@ -68,6 +68,7 @@ MIN_FREQ_VALOR = 20       # valor categorico raro vira 'outro'
 FRACAO_NUMERICA = 0.8     # chave e numerica se >= 80% dos valores sao medidas
 
 AUSENTE = float('nan')
+BINARIOS = {'exclusiva_me_epp', 'em_lote', 'margem_preferencia'}
 
 # Chaves de texto livre: viram quase sempre 'outro' e nao explicam nada.
 CHAVES_IGNORADAS = {'caracteristicas_adicionais', 'caracteristicas_adicionais_1',
@@ -133,7 +134,11 @@ class TabularEncoderPlus(TabularEncoder):
 
     def descrever(self, nome: str, valor: float) -> str:
         """Valor legivel de um atributo, para a explicacao do alerta."""
-        if valor is None or (isinstance(valor, float) and math.isnan(valor)):
+        ausente = valor is None or (isinstance(valor, float) and math.isnan(valor))
+        if nome in BINARIOS:
+            # Em matriz esparsa o zero nao e armazenado e chega como ausente.
+            return 'sim' if (not ausente and valor >= 0.5) else 'nao'
+        if ausente:
             return 'ausente'
         if nome in self.vocab:
             inv = {c: v for v, c in self.vocab[nome].items()}
