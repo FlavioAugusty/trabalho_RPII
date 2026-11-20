@@ -1,6 +1,6 @@
 # Roteiro do vídeo do código (5 a 6 min, sem slides)
 
-Duração-alvo: **5:35**. A divisão segue a ordem do pipeline, assim cada um explica
+Duração-alvo: **5:45**. A divisão segue a ordem do pipeline, assim cada um explica
 uma etapa completa e o vídeo conta uma história do dado bruto ao alerta:
 
 | Parte | Quem | Tema | Tempo |
@@ -8,7 +8,7 @@ uma etapa completa e o vídeo conta uma história do dado bruto ao alerta:
 | Abertura | Todos | Apresentação do grupo | 0:15 |
 | 1 | Gustavo | Visão geral, coleta e limpeza do texto | 1:45 |
 | 2 | Rafael | Inflação, features e análise exploratória | 1:40 |
-| 3 | Flavio | Modelos, alertas e explicação | 1:40 |
+| 3 | Flavio | Modelos, atributos explicáveis, alertas e explicação | 1:50 |
 | Fechamento | Flavio | Testes rodando + encerramento | 0:15 |
 
 Os números de linha indicam onde parar a tela (no VS Code: `Ctrl+G` e digitar a linha).
@@ -64,31 +64,39 @@ sobrepreço em compras públicas."
    é igual ao pago e se a conta fecha." Abrir **`reports/triagem_anomalias.csv`**:
    "cada caso sai com o link do edital no PNCP, para alguém conferir."
 
-## Parte 3 — Flavio: modelos, alertas e explicação (1:40)
+## Parte 3 — Flavio: modelos, atributos explicáveis, alertas e explicação (1:50)
 
-1. **`src/models/tabular.py`, linha 51** (0:15). "Além do texto, o modelo recebe
-   quantidade, classe, família, órgão e mês. A mesma classe é usada pelo Random
-   Forest e pelo XGBoost, para a comparação ser justa."
-2. **`src/models/baseline_iqr.py`, linha 56** (0:15). "Esta é a referência mais
-   forte: a mediana da família, com a regra do IQR."
-3. **`src/models/train_xgboost.py`, linha 46** (0:20). "No XGBoost, o parâmetro
-   `objective` escolhe se o modelo minimiza o erro absoluto ou o quadrático. Isso
-   explica por que o vencedor muda conforme a métrica."
-4. **`scripts/run_experiment.py`, linha 73** (0:15). "O experimento treina os nove
-   modelos e guarda as previsões, então pode ser interrompido e retomado."
-5. **`src/models/generate_alerts.py`, linhas 43 e 88** (0:15). "Os limites dos
-   alertas vêm dos percentis 90, 95 e 99 da validação, e definem os níveis
-   moderado, alto e crítico."
-6. **`src/models/explain_shap.py`, linha 102** (0:10). "Cada alerta recebe uma
-   explicação SHAP, mostrando o que aumentou ou diminuiu o preço esperado."
-7. **`reports/experiment_final.json`, linha 28** (0:10). "Aqui estão os
-   resultados. O melhor modelo, XGBoost com TF-IDF e perda L1, reduz o erro em
-   40,9% frente à prática atual."
+1. **`src/models/tabular.py`, linha 51** (0:10). "Na primeira versão, além do
+   texto, o modelo recebia só quantidade, classe, família, órgão e mês."
+2. **`src/preprocessing/catmat_template.py`, linha 115** (0:15). Mostrar
+   `parse_template()`. "O catálogo CATMAT descreve cada item como 'CHAVE: VALOR'.
+   Esta função lê esses pares, como material, cor e largura, e cada um vira uma
+   coluna com nome."
+3. **`src/models/tabular_plus.py`, linha 89** (0:25). "Aqui estão os atributos
+   explicáveis: itens por embalagem, preço típico do item de catálogo,
+   especificação técnica, UF e se a compra era exclusiva para ME/EPP." Ir à
+   **linha 171**: "o preço típico é calculado fora da dobra, agrupado por
+   licitação, então nenhum item usa o próprio preço."
+4. **`src/models/train_xgboost.py`, linha 46** (0:10). "O parâmetro `objective`
+   escolhe se o modelo minimiza o erro absoluto ou o quadrático."
+5. **`scripts/run_experiment.py`, linha 75** (0:10). "O experimento compara os
+   modelos com e sem esses atributos, na mesma base."
+6. **`src/models/generate_alerts.py`, linhas 43 e 88** (0:10). "Os limites dos
+   alertas vêm dos percentis 90, 95 e 99 da validação."
+7. **`src/models/explain_shap.py`, linha 133** (0:15). "Cada alerta recebe uma
+   explicação SHAP. Aqui somamos todos os pedaços de texto numa única barra, e
+   assim o auditor vê só atributos com nome." Abrir
+   **`reports/figuras/fig_shap_atributos_tfidf.png`**.
+8. **`reports/atributos_resultados.md`** (0:15). "Com os atributos, o erro caiu
+   29%, e o modelo passou a vencer a mediana por família nas duas métricas. A
+   parte da explicação que vinha do texto caiu de 77% para 19%."
 
 ## Fechamento — Flavio (0:15)
 
-No terminal, rodar `.venv/bin/python -m pytest tests/ -q` (leva cerca de 15 s) e
-mostrar "68 passed". "Os testes cobrem as etapas de pré-processamento. Obrigado!"
+No terminal, rodar `.venv/bin/python -m pytest tests/ -q` (no Windows,
+`.venv\Scripts\python -m pytest tests/ -q`; leva cerca de 40 s) e mostrar
+"74 passed". "Os testes cobrem o pré-processamento e a leitura do template
+CATMAT. Obrigado!"
 
 ---
 
@@ -100,5 +108,5 @@ mostrar "68 passed". "Os testes cobrem as etapas de pré-processamento. Obrigado
   demonstração ao vivo.
 - **Todos precisam aparecer**: gravem no Meet ou Zoom com câmera ligada e tela
   compartilhada, passando a tela para quem estiver falando.
-- **Cronometrem um ensaio**: o roteiro dá 5:35. Se passar de 6 minutos, cortem os
+- **Cronometrem um ensaio**: o roteiro dá 5:45. Se passar de 6 minutos, cortem os
   itens com 0:10 ou 0:15.
