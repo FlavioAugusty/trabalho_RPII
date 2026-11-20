@@ -244,7 +244,7 @@ def fig_estimado_teto(eda):
     salvar(fig, 'fig_estimado_teto')
 
 
-def fig_shap_exemplo(csv_path):
+def fig_shap_exemplo(csv_path, nome_fig='fig_shap_exemplo', linha=0):
     """Decomposicao SHAP do alerta representativo (valor plausivel).
 
     Separa por cor os atributos interpretaveis (tabulares) dos n-gramas de
@@ -255,20 +255,26 @@ def fig_shap_exemplo(csv_path):
     import pandas as pd
     from matplotlib.patches import Patch
     df = pd.read_csv(csv_path)
-    alvo = df.iloc[0]  # maior R_i entre os alertas de valor plausivel
+    alvo = df.iloc[linha]  # padrao: maior R_i entre os alertas de valor plausivel
     contrib = (json.loads(alvo['shap_top_positivos'])
                + json.loads(alvo['shap_top_negativos']))
     contrib.sort(key=lambda c: c['shap_value'])
 
-    def rotulo(nome):
+    def eh_texto(nome):
+        return nome.startswith('ngram[') or nome.startswith('texto da descricao')
+
+    def rotulo(c):
+        nome = c['feature']
         if nome.startswith('ngram['):
             return 'n-grama "' + nome[6:-1] + '"'
+        legivel = c.get('valor_legivel')
+        if isinstance(legivel, str) and legivel:
+            return f'{nome.replace("attr_", "")} = {legivel[:28]}'
         return nome
 
-    nomes = [rotulo(c['feature']) for c in contrib]
+    nomes = [rotulo(c) for c in contrib]
     vals = [c['shap_value'] for c in contrib]
-    cores = [CINZA if c['feature'].startswith('ngram[') else LARANJA
-             for c in contrib]
+    cores = [CINZA if eh_texto(c['feature']) else LARANJA for c in contrib]
 
     fig, ax = plt.subplots(figsize=(5.4, 3.2))
     y = np.arange(len(contrib))
@@ -284,9 +290,9 @@ def fig_shap_exemplo(csv_path):
     ax.set_xlim(-lim, lim)
     ax.grid(axis='y', visible=False)
     ax.legend(handles=[Patch(color=LARANJA, label='atributo interpretável'),
-                       Patch(color=CINZA, label='n-grama de caractere')],
+                       Patch(color=CINZA, label='texto (n-gramas de caractere)')],
               frameon=False, fontsize=7.5, loc='lower right')
-    salvar(fig, 'fig_shap_exemplo')
+    salvar(fig, nome_fig)
 
 
 def fig_alertas_faixa(csv_path):
@@ -337,6 +343,9 @@ def main():
     feat_path = ROOT / 'data' / 'processed' / 'features.jsonl.gz'
     alerts_csv = rep / 'xgb_tfidf_mae_final_alerts.csv'
     shap_csv = rep / 'xgb_tfidf_mae_final_alerts_representativos.csv'
+    # Versao com atributos explicaveis (scripts/run_shap_explanations.py
+    # --model xgb_tfidf_attr_mae --agrupar-texto ...). Opcional.
+    shap_attr_csv = rep / 'xgb_tfidf_attr_mae_final_alerts_representativos.csv'
 
     eda = json.loads(eda_path.read_text(encoding='utf-8')) if eda_path.exists() else None
     exp = json.loads(exp_path.read_text(encoding='utf-8')) if exp_path.exists() else None
@@ -357,6 +366,8 @@ def main():
         ('fig_modelos', exp is not None, lambda: fig_modelos(exp)),
         ('fig_l1_l2', exp is not None, lambda: fig_l1_l2(exp)),
         ('fig_shap_exemplo', shap_csv.exists(), lambda: fig_shap_exemplo(shap_csv)),
+        ('fig_shap_atributos', shap_attr_csv.exists(),
+         lambda: fig_shap_exemplo(shap_attr_csv, 'fig_shap_atributos')),
         ('fig_alertas_faixa', alerts_csv.exists(),
          lambda: fig_alertas_faixa(alerts_csv)),
     ]

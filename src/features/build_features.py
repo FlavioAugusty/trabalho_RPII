@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from collections import Counter, defaultdict
 
-from preprocessing.catmat_template import parse_template
+from preprocessing.catmat_template import coletar_chaves, parse_template
 
 
 def load_uasg_uf(path: str = 'data/raw/compras_catalogo/uasg.jsonl.gz') -> Dict[str, str]:
@@ -35,6 +35,28 @@ def load_uasg_uf(path: str = 'data/raw/compras_catalogo/uasg.jsonl.gz') -> Dict[
             r = json.loads(line)
             if r.get('codigoUasg') and r.get('siglaUf'):
                 mapa[str(r['codigoUasg']).zfill(6)] = r['siglaUf']
+    return mapa
+
+
+def load_catalogo_descricoes(
+        path: str = 'data/raw/compras_catalogo/item_material_escritorio.jsonl.gz'
+) -> Dict[str, str]:
+    """Mapa codigo do item de catalogo -> descricao OFICIAL do CATMAT.
+
+    A descricao do catalogo sempre segue o template "CHAVE: VALOR"; a da
+    compra, na maioria das vezes, traz os mesmos pares sem os dois-pontos.
+    Por isso a especificacao tecnica e lida preferencialmente daqui.
+    """
+    p = Path(path)
+    if not p.exists():
+        print(f"  (catalogo CATMAT ausente em {path}: atributos so da descricao da compra)")
+        return {}
+    mapa = {}
+    with gzip.open(p, 'rt', encoding='utf-8') as f:
+        for line in f:
+            r = json.loads(line)
+            if r.get('codigoItem') and r.get('descricaoItem'):
+                mapa[str(r['codigoItem'])] = r['descricaoItem']
     return mapa
 
 
@@ -59,7 +81,9 @@ class FeatureBuilder:
     def __init__(self, train_months: Tuple[str, str],
                  val_months: Tuple[str, str],
                  test_months: Tuple[str, str],
-                 uasg_uf: Optional[Dict[str, str]] = None):
+                 uasg_uf: Optional[Dict[str, str]] = None,
+                 catalogo: Optional[Dict[str, str]] = None,
+                 chaves_template: Optional[List[str]] = None):
         """
         Initialize feature builder with partition boundaries.
         
@@ -79,6 +103,9 @@ class FeatureBuilder:
         # codigo da UASG -> sigla da UF (cadastro baixado por
         # scripts/download_compras_catalogo.py). Opcional.
         self.uasg_uf = uasg_uf
+        # codItemCatalogo -> descricao oficial; vocabulario de chaves CATMAT
+        self.catalogo = catalogo or {}
+        self.chaves_template = chaves_template
     
     def _assign_partition(self, month: str) -> Optional[str]:
         """
@@ -216,9 +243,7 @@ class FeatureBuilder:
             
             # Atributos estruturados do template CATMAT ("CHAVE: VALOR").
             # Lidos da descricao DETALHADA, que e a que segue o padrao.
-            'atributos_catmat': parse_template(
-                item.get('descricaodetalhada') or item.get('descricaoDetalhada')
-                or item.get('descricao_bruta') or ''),
+            'atributos_catmat': self._atributos_catmat(item),
             'catmat_codigo_item_catalogo': _s(item.get('codItemCatalogo'), 30),
 
             # Contexto da compra, conhecido ANTES do resultado (nao vaza o
@@ -240,6 +265,17 @@ class FeatureBuilder:
         
         return features
     
+    def _atributos_catmat(self, item: Dict) -> Dict[str, str]:
+        """Especificacao tecnica do item: catalogo oficial, senao a da compra."""
+        desc_catalogo = self.catalogo.get(_s(item.get('codItemCatalogo'), 30))
+        atributos = parse_template(desc_catalogo) if desc_catalogo else {}
+        if not atributos:
+            atributos = parse_template(
+                item.get('descricaodetalhada') or item.get('descricaoDetalhada')
+                or item.get('descricao_bruta') or '',
+                chaves=self.chaves_template)
+        return atributos
+
     def build_batch(self, items: List[Dict]) -> List[Dict]:
         """
         Build features for batch of items.
@@ -350,8 +386,13 @@ def load_and_build_features(input_path: str, output_path: str,
     print(f"Loaded {len(items)} preprocessed items")
     
     # Initialize feature builder
+    catalogo = load_catalogo_descricoes()
+    chaves = coletar_chaves(catalogo.values(), min_freq=10)
+    print(f"Template CATMAT: {len(catalogo):,} itens de catalogo, "
+          f"{len(chaves)} chaves conhecidas")
     builder = FeatureBuilder(train_months, val_months, test_months,
-                             uasg_uf=load_uasg_uf())
+                             uasg_uf=load_uasg_uf(), catalogo=catalogo,
+                             chaves_template=chaves)
     
     print(f"Temporal partitioning:")
     print(f"  Train: {train_months[0]} to {train_months[1]}")

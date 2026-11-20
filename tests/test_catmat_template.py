@@ -37,3 +37,20 @@ def test_unidades():
     assert valor_numerico('1 l') == (1000.0, 'ml')
     assert valor_numerico('120') == (120.0, '')
     assert valor_numerico('aco') is None
+
+
+def test_sem_dois_pontos_com_vocabulario():
+    chaves = ['material', 'material_ponta', 'cor', 'cor_tinta', 'largura',
+              'comprimento', 'tamanho_c_x_l', 'aplicacao']
+    d = ('CANETA ESFEROGRÁFICA, MATERIAL TERMOPLÁSTICO, MATERIALPONTA LATÃO '
+         'COM ESFERA, COR TINTA AZUL,LARGURA 48 MM')
+    a = parse_template(d, chaves)
+    assert a['material'] == 'termoplastico'
+    assert a['material_ponta'] == 'latao com esfera'
+    assert a['cor_tinta'] == 'azul'
+    assert valor_numerico(a['largura']) == (48.0, 'mm')
+    a = parse_template('ENVELOPE, TAMANHO (C X L) 229 X 324 MM,COR PARDA', chaves)
+    assert a['tamanho_c_x_l'] == '229 x 324 mm'
+    assert a['cor'] == 'parda'
+    # o nome do PDM (1o segmento) nunca vira atributo
+    assert parse_template('COR CORRETIVA, MATERIAL PAPEL', chaves) == {'material': 'papel'}

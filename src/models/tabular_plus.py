@@ -69,6 +69,10 @@ FRACAO_NUMERICA = 0.8     # chave e numerica se >= 80% dos valores sao medidas
 
 AUSENTE = float('nan')
 
+# Chaves de texto livre: viram quase sempre 'outro' e nao explicam nada.
+CHAVES_IGNORADAS = {'caracteristicas_adicionais', 'caracteristicas_adicionais_1',
+                    'informacoes_adicionais', 'observacao', 'observacoes'}
+
 
 def _y(items):
     return np.array([i['log_preco_normalizado'] for i in items], dtype=float)
@@ -186,7 +190,7 @@ class TabularEncoderPlus(TabularEncoder):
         # ---------------- especificacao CATMAT
         attrs = [it.get('atributos_catmat') or {} for it in items]
         if fit:
-            cont = Counter(k for a in attrs for k in a)
+            cont = Counter(k for a in attrs for k in a if k not in CHAVES_IGNORADAS)
             minimo = max(1, int(MIN_FREQ_CHAVE * n))
             self.chaves = [k for k, c in cont.most_common(MAX_CHAVES) if c >= minimo]
             for k in self.chaves:

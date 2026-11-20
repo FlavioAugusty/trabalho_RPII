@@ -24,7 +24,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Dict, Optional, Tuple
+from collections import Counter
+from typing import Dict, Iterable, List, Optional, Tuple
 
 # Fatores para a unidade canonica de cada dimensao.
 _UNIDADES = {
@@ -38,6 +39,10 @@ _UNIDADES = {
     # volume -> ml
     'ml': ('ml', 1.0), 'l': ('ml', 1000.0), 'lt': ('ml', 1000.0),
     'litro': ('ml', 1000.0), 'litros': ('ml', 1000.0),
+    # contagens (sem dimensao)
+    'un': ('', 1.0), 'und': ('', 1.0), 'unidade': ('', 1.0),
+    'unidades': ('', 1.0), 'fl': ('', 1.0), 'fls': ('', 1.0),
+    'folha': ('', 1.0), 'folhas': ('', 1.0),
 }
 
 _NUM_UNIDADE = re.compile(
@@ -84,13 +89,42 @@ def valor_numerico(valor: str) -> Optional[Tuple[float, str]]:
     return numero, ''
 
 
-def parse_template(descricao: str) -> Dict[str, str]:
+def _compacto(texto: str) -> Tuple[str, List[int]]:
+    """Texto normalizado so com [a-z0-9] e o mapa posicao -> posicao original."""
+    norm = _sem_acento(texto).lower()
+    chars, pos = [], []
+    for i, ch in enumerate(norm):
+        if ch.isalnum():
+            chars.append(ch)
+            pos.append(i)
+    return ''.join(chars), pos
+
+
+def coletar_chaves(descricoes: Iterable[str], min_freq: int = 10) -> List[str]:
+    """Vocabulario de chaves do template, aprendido das descricoes com ':'.
+
+    Usado para ler as descricoes que trazem os mesmos pares SEM os dois-pontos
+    ("MATERIAL PLASTICO, COR AZUL"), que sao a maioria no Compras.gov.br.
+    """
+    cont: Counter = Counter()
+    for d in descricoes:
+        cont.update(parse_template(d).keys())
+    return [k for k, n in cont.items() if n >= min_freq]
+
+
+def parse_template(descricao: str, chaves: Optional[List[str]] = None) -> Dict[str, str]:
     """Extrai os pares CHAVE: VALOR de uma descricao no padrao CATMAT.
 
-    O primeiro segmento (antes da primeira virgula que precede um par) e o
-    nome do PDM e e descartado -- a familia ja e um atributo do modelo.
-    Segmentos sem ':' sao continuacao do valor anterior (valores podem conter
-    virgulas, como "1a via branca, 2a via amarela").
+    O primeiro segmento e o nome do PDM e e descartado -- a familia ja e um
+    atributo do modelo. Segmentos sem chave sao continuacao do valor anterior
+    (valores podem conter virgulas, como "1a via branca, 2a via amarela").
+
+    Args:
+        descricao: texto da descricao.
+        chaves: vocabulario de chaves conhecidas (ver `coletar_chaves`). Se
+            informado, segmentos SEM ':' tambem sao lidos, procurando a chave
+            conhecida mais longa no inicio do segmento -- inclusive quando a
+            exportacao colou as palavras ("MATERIALPONTA LATAO").
 
     Returns:
         dicionario {chave_normalizada: valor_normalizado}. Vazio quando a
@@ -100,9 +134,13 @@ def parse_template(descricao: str) -> Dict[str, str]:
         return {}
     atributos: Dict[str, str] = {}
     ultima: Optional[str] = None
+    compactas = None
+    if chaves:
+        compactas = sorted(((k.replace('_', ''), k) for k in chaves),
+                           key=lambda t: len(t[0]), reverse=True)
     # Virgula decimal ("108,5 CM") nao separa atributos.
     texto = re.sub(r'(\d),(\d)', r'\1.\2', str(descricao))
-    for segmento in texto.split(','):
+    for n_seg, segmento in enumerate(texto.split(',')):
         m = _PAR.match(segmento)
         if m:
             chave = normalizar_chave(m.group(1))
@@ -110,7 +148,23 @@ def parse_template(descricao: str) -> Dict[str, str]:
             if chave and valor:
                 atributos[chave] = valor
                 ultima = chave
-        elif ultima is not None:
+            continue
+        if compactas and n_seg > 0:
+            comp, pos = _compacto(segmento)
+            achou = False
+            for kc, k in compactas:
+                if kc and comp.startswith(kc) and len(comp) > len(kc):
+                    valor = normalizar_valor(
+                        _sem_acento(segmento).lower()[pos[len(kc) - 1] + 1:])
+                    valor = re.sub(r'^[^a-z0-9]+', '', valor)
+                    if valor:
+                        atributos[k] = valor
+                        ultima = k
+                        achou = True
+                    break
+            if achou:
+                continue
+        if ultima is not None:
             resto = normalizar_valor(segmento)
             if resto:
                 atributos[ultima] = f'{atributos[ultima]}, {resto}'
