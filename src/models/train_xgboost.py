@@ -45,7 +45,8 @@ class XGBPricePredictor:
                  colsample_bytree: float = 0.8, early_stopping_rounds: int = 50,
                  objective: str = 'reg:squarederror',
                  eval_metric: str = None,
-                 random_state: int = 42):
+                 random_state: int = 42,
+                 tabular=None):
         """
         Initialize XGBoost predictor.
         
@@ -94,8 +95,10 @@ class XGBPricePredictor:
         self.early_stopping_rounds = early_stopping_rounds
         self.best_iteration = None
         
-        # Codificador tabular compartilhado com o Random Forest
-        self.tabular = TabularEncoder()
+        # Codificador tabular compartilhado com o Random Forest. `tabular`
+        # permite trocar pelo TabularEncoderPlus (atributos explicaveis, ver
+        # models/tabular_plus.py).
+        self.tabular = tabular if tabular is not None else TabularEncoder()
         
         self.fitted = False
     
@@ -141,12 +144,12 @@ class XGBPricePredictor:
             y_train = np.asarray(y_train, dtype=float)
         
         print(f"Feature matrix shape: {X_train.shape}")
-        print(f"  Text features: {X_text_train.shape[1]}")
+        print(f"  Text features: {0 if X_text_train is None else X_text_train.shape[1]}")
         print(f"  Tabular features: {X_tabular_train.shape[1]}")
         
         # Prepare eval set for early stopping
         eval_set = []
-        if items_val is not None and X_text_val is not None:
+        if items_val is not None:
             X_tabular_val = self._build_tabular_features(items_val, fit=False)
             
             X_val = _stack_features(X_text_val, X_tabular_val)

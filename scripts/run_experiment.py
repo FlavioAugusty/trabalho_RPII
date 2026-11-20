@@ -60,19 +60,27 @@ from models.metrics import (alert_detection_metrics, build_expost_proxy_labels,
                             regression_metrics, winsorize_target)
 from models.train_random_forest import RFPricePredictor
 from models.train_xgboost import XGBPricePredictor
+from models.tabular_plus import TabularEncoderPlus
 
 K_VALUES = (10, 20, 50, 100)
 
 # Modelos que dependem de embeddings BERT
 BERT_MODELS = {'rf_bert', 'xgb_bert', 'xgb_bert_mae'}
-TFIDF_MODELS = {'baseline_ridge_tfidf', 'rf_tfidf', 'xgb_tfidf', 'xgb_tfidf_mae'}
+TFIDF_MODELS = {'baseline_ridge_tfidf', 'rf_tfidf', 'xgb_tfidf', 'xgb_tfidf_mae',
+                'xgb_tfidf_attr', 'xgb_tfidf_attr_mae'}
+
+# Variantes `_attr` usam o TabularEncoderPlus (atributos explicaveis: preco
+# tipico do item de catalogo, especificacao CATMAT, embalagem, UF e contexto
+# da compra). `xgb_attr*` nao recebe texto nenhum: e o modelo 100% explicavel.
+ATTR_MODELS = {'xgb_tfidf_attr', 'xgb_tfidf_attr_mae', 'xgb_attr', 'xgb_attr_mae'}
 
 # Variantes `_mae` treinam com objetivo de erro ABSOLUTO (L1) em vez de
 # quadratico. Existem para que a comparacao contra a baseline por familia --
 # que prediz a mediana, otima em L1 -- seja feita com a perda casada a metrica.
 ALL_MODELS = ['baseline_catmat', 'baseline_iqr', 'baseline_ridge_tfidf',
               'rf_tfidf', 'xgb_tfidf', 'rf_bert', 'xgb_bert',
-              'xgb_tfidf_mae', 'xgb_bert_mae']
+              'xgb_tfidf_mae', 'xgb_bert_mae',
+              'xgb_tfidf_attr', 'xgb_tfidf_attr_mae', 'xgb_attr', 'xgb_attr_mae']
 
 
 def banner(text: str):
@@ -405,16 +413,22 @@ def main():
             m.save(str(models_dir / f'{name}_{args.tag}.pkl'))
 
         elif name.startswith('xgb_'):
-            rep = 'tfidf' if 'tfidf' in name else 'bert'
+            if name.startswith('xgb_attr'):
+                rep = None
+            else:
+                rep = 'tfidf' if 'tfidf' in name else 'bert'
             l1 = name.endswith('_mae')
             objective = 'reg:absoluteerror' if l1 else 'reg:squarederror'
-            banner(f'XGBOOST + {rep.upper()}'
+            banner(f"XGBOOST + {rep.upper() if rep else 'SEM TEXTO'}"
+                   f"{' + ATRIBUTOS EXPLICAVEIS' if name in ATTR_MODELS else ''}"
                    f"{'  [objetivo L1: erro absoluto]' if l1 else ''}")
             if maybe_skip(name):
                 continue
-            X = reps[rep]
+            X = reps[rep] if rep else {'train': None, 'val': None, 'test': None}
             t = time.time()
-            m = XGBPricePredictor(objective=objective)
+            m = XGBPricePredictor(
+                objective=objective,
+                tabular=TabularEncoderPlus() if name in ATTR_MODELS else None)
             m.fit(partitions['train'], X['train'],
                   partitions['val'], X['val'], y_train=y_train_fit)
             print(f"  treino: {time.time() - t:.1f}s", flush=True)

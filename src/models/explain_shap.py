@@ -100,7 +100,9 @@ class SHAPExplainer:
         return shap_values
     
     def explain_alert(self, X_instance: np.ndarray, feature_names: List[str],
-                     feature_values: np.ndarray, top_k: int = 5) -> Dict:
+                     feature_values: np.ndarray, top_k: int = 5,
+                     agrupar_prefixo: Optional[Dict[str, str]] = None,
+                     descrever=None) -> Dict:
         """
         Explain a single alert with top contributing features.
         
@@ -124,13 +126,33 @@ class SHAPExplainer:
         
         # Build dataframe for sorting
         contributions = []
+        grupos: Dict[str, float] = {}
         for i, (name, shap_val, feature_val) in enumerate(zip(feature_names, shap_values, feature_values)):
-            contributions.append({
+            # Agrupamento opcional (ex.: todos os n-gramas numa so barra). A
+            # soma de valores SHAP de um grupo e a contribuicao exata do grupo.
+            if agrupar_prefixo:
+                destino = next((g for p, g in agrupar_prefixo.items()
+                                if name.startswith(p)), None)
+                if destino is not None:
+                    grupos[destino] = grupos.get(destino, 0.0) + float(shap_val)
+                    continue
+            registro = {
                 'feature': name,
                 'shap_value': float(shap_val),
                 'feature_value': float(feature_val),
                 'abs_shap': abs(float(shap_val))
-            })
+            }
+            if descrever is not None:
+                try:
+                    registro['valor_legivel'] = descrever(name, float(feature_val))
+                except Exception:
+                    registro['valor_legivel'] = ''
+            contributions.append(registro)
+        for nome, total in grupos.items():
+            contributions.append({'feature': nome, 'shap_value': total,
+                                  'feature_value': float('nan'),
+                                  'abs_shap': abs(total),
+                                  'valor_legivel': ''})
         
         df = pd.DataFrame(contributions)
         
@@ -139,11 +161,13 @@ class SHAPExplainer:
         
         # Top positive contributors (increase predicted price)
         df_positive = df_sorted[df_sorted['shap_value'] > 0].head(top_k)
-        top_positive = df_positive[['feature', 'shap_value', 'feature_value']].to_dict('records')
+        cols = [c for c in ('feature', 'shap_value', 'feature_value', 'valor_legivel')
+                if c in df_sorted.columns]
+        top_positive = df_positive[cols].to_dict('records')
         
         # Top negative contributors (decrease predicted price)
         df_negative = df_sorted[df_sorted['shap_value'] < 0].head(top_k)
-        top_negative = df_negative[['feature', 'shap_value', 'feature_value']].to_dict('records')
+        top_negative = df_negative[cols].to_dict('records')
         
         explanation = {
             'base_value': float(base_value),
@@ -201,8 +225,9 @@ class SHAPExplainer:
                     lines.append(f"  • Órgão contratante: +{shap_val:.4f}")
                 elif feat.startswith('mes'):
                     lines.append(f"  • Período da compra: +{shap_val:.4f}")
+                elif contrib.get('valor_legivel') not in (None, ''):
+                    lines.append(f"  • {feat} = {contrib['valor_legivel']}: +{shap_val:.4f}")
                 else:
-                    # Text feature (TF-IDF or BERT dimension)
                     lines.append(f"  • Característica textual ({feat[:30]}...): +{shap_val:.4f}")
             lines.append("")
         
@@ -222,6 +247,8 @@ class SHAPExplainer:
                     lines.append(f"  • Órgão contratante: {shap_val:.4f}")
                 elif feat.startswith('mes'):
                     lines.append(f"  • Período da compra: {shap_val:.4f}")
+                elif contrib.get('valor_legivel') not in (None, ''):
+                    lines.append(f"  • {feat} = {contrib['valor_legivel']}: {shap_val:.4f}")
                 else:
                     lines.append(f"  • Característica textual ({feat[:30]}...): {shap_val:.4f}")
             lines.append("")

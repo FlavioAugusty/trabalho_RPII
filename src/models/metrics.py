@@ -43,6 +43,8 @@ def stack_features(X_text, X_tabular):
     Compartilhado por RF e XGBoost para que as duas matrizes sejam montadas de
     forma identica -- condicao para a comparacao entre algoritmos ser justa.
     """
+    if X_text is None:  # modelo so com atributos tabulares
+        return np.asarray(X_tabular, dtype=float)
     if sparse.issparse(X_text):
         return sparse.hstack([X_text, sparse.csr_matrix(X_tabular)], format='csr')
     return np.hstack([X_text, X_tabular])

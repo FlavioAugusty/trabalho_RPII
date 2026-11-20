@@ -4,7 +4,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-PY=.venv/bin/python
+PY="${PY:-.venv/bin/python}"
 
 echo "########## 1/4 SANITIZACAO LEXICA  $(date +%T)"
 $PY scripts/run_sanitization.py \

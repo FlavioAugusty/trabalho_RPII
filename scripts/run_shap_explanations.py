@@ -70,6 +70,11 @@ def main():
                          'leitura como sobrepreco')
     ap.add_argument('--suffix', default='explained',
                     help='Sufixo do arquivo de saida')
+    ap.add_argument('--agrupar-texto', action='store_true',
+                    help='Soma as contribuicoes de todos os n-gramas numa unica '
+                         'barra "texto da descricao". A soma de valores SHAP e '
+                         'exata (aditividade), entao a decomposicao continua '
+                         'fechando no desvio da predicao.')
     args = ap.parse_args()
 
     models_dir = Path(args.models_dir)
@@ -81,7 +86,10 @@ def main():
         print(f"❌ Alertas nao encontrados: {alerts_csv}")
         sys.exit(1)
 
-    rep = 'tfidf' if 'tfidf' in args.model else 'bert'
+    if args.model.startswith('xgb_attr'):
+        rep = None
+    else:
+        rep = 'tfidf' if 'tfidf' in args.model else 'bert'
     print(f"Modelo: {args.model} | representacao: {rep}")
 
     predictor = load_predictor(args.model, models_dir, args.tag)
@@ -90,7 +98,10 @@ def main():
     items_train = partitions['train']
 
     # Matrizes textuais
-    if rep == 'tfidf':
+    if rep is None:
+        X_text_test = X_text_train = None
+        text_names = []
+    elif rep == 'tfidf':
         X_text_test = sparse.load_npz(vectors_dir / 'X_tfidf_test.npz')
         X_text_train = sparse.load_npz(vectors_dir / 'X_tfidf_train.npz')
         vec = TFIDFVectorizer.load(str(vectors_dir / 'tfidf_vectorizer.pkl'))
@@ -100,11 +111,12 @@ def main():
         X_text_train = np.load(vectors_dir / 'X_bert_train.npy')
         text_names = [f'bert_dim_{i}' for i in range(X_text_test.shape[1])]
 
-    feature_names = list(text_names) + list(TABULAR_FEATURE_NAMES)
-
     # Matriz completa (texto + tabular), igual a usada no treino
     X_tab_test = predictor._build_tabular_features(items_test, fit=False)
     X_tab_train = predictor._build_tabular_features(items_train, fit=False)
+    tab_names = getattr(predictor.tabular, 'feature_names', None) or TABULAR_FEATURE_NAMES
+    feature_names = list(text_names) + list(tab_names)
+    descrever = getattr(predictor.tabular, 'descrever', None)
     X_test = stack_features(X_text_test, X_tab_test)
     X_train = stack_features(X_text_train, X_tab_train)
     print(f"Matriz de teste: {X_test.shape} | nomes: {len(feature_names)}")
@@ -143,9 +155,21 @@ def main():
             continue
 
         x = X_test[row]
-        x_dense = np.asarray(x.todense()).ravel() if sparse.issparse(x) else np.asarray(x).ravel()
+        if sparse.issparse(x):
+            # No treino com CSR o XGBoost trata entradas NAO armazenadas como
+            # AUSENTES (nao como zero). A linha densa precisa reproduzir isso,
+            # senao a decomposicao explica uma predicao diferente da do modelo.
+            x = x.tocsr()
+            x_dense = np.full(x.shape[1], np.nan)
+            x_dense[x.indices] = x.data
+        else:
+            x_dense = np.asarray(x, dtype=float).ravel()
 
-        expl = explainer.explain_alert(x_dense, feature_names, x_dense, top_k=5)
+        expl = explainer.explain_alert(
+            x_dense, feature_names, x_dense, top_k=5,
+            agrupar_prefixo={'ngram[': 'texto da descricao (n-gramas)'}
+            if args.agrupar_texto else None,
+            descrever=descrever)
         item = items_test[row]
 
         try:

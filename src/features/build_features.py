@@ -20,6 +20,23 @@ from pathlib import Path
 import numpy as np
 from collections import Counter, defaultdict
 
+from preprocessing.catmat_template import parse_template
+
+
+def load_uasg_uf(path: str = 'data/raw/compras_catalogo/uasg.jsonl.gz') -> Dict[str, str]:
+    """Mapa codigoUasg -> siglaUf, a partir do cadastro de UASGs."""
+    p = Path(path)
+    if not p.exists():
+        print(f"  (cadastro de UASG ausente em {path}: UF ficara vazia)")
+        return {}
+    mapa = {}
+    with gzip.open(p, 'rt', encoding='utf-8') as f:
+        for line in f:
+            r = json.loads(line)
+            if r.get('codigoUasg') and r.get('siglaUf'):
+                mapa[str(r['codigoUasg']).zfill(6)] = r['siglaUf']
+    return mapa
+
 
 def _s(value, maxlen: int) -> str:
     """Coerce a raw API value to a truncated string.
@@ -41,7 +58,8 @@ class FeatureBuilder:
     
     def __init__(self, train_months: Tuple[str, str],
                  val_months: Tuple[str, str],
-                 test_months: Tuple[str, str]):
+                 test_months: Tuple[str, str],
+                 uasg_uf: Optional[Dict[str, str]] = None):
         """
         Initialize feature builder with partition boundaries.
         
@@ -58,6 +76,9 @@ class FeatureBuilder:
         self.train_months = train_months
         self.val_months = val_months
         self.test_months = test_months
+        # codigo da UASG -> sigla da UF (cadastro baixado por
+        # scripts/download_compras_catalogo.py). Opcional.
+        self.uasg_uf = uasg_uf
     
     def _assign_partition(self, month: str) -> Optional[str]:
         """
@@ -193,6 +214,25 @@ class FeatureBuilder:
             # Partition
             'particao': particao,
             
+            # Atributos estruturados do template CATMAT ("CHAVE: VALOR").
+            # Lidos da descricao DETALHADA, que e a que segue o padrao.
+            'atributos_catmat': parse_template(
+                item.get('descricaodetalhada') or item.get('descricaoDetalhada')
+                or item.get('descricao_bruta') or ''),
+            'catmat_codigo_item_catalogo': _s(item.get('codItemCatalogo'), 30),
+
+            # Contexto da compra, conhecido ANTES do resultado (nao vaza o
+            # preco pago). Ficam de fora, de proposito, o preco estimado e o
+            # fornecedor vencedor -- ver models/tabular_plus.py.
+            'criterio_julgamento': _s(item.get('criterioJulgamentoNome'), 60),
+            'tipo_beneficio': _s(item.get('tipoBeneficioNome'), 80),
+            'item_categoria': _s(item.get('itemCategoriaNome'), 60),
+            'numero_grupo': item.get('numeroGrupo'),
+            'margem_preferencia': bool(item.get('margemPreferenciaNormal')
+                                       or item.get('margemPreferenciaAdicional')),
+            'uf': (self.uasg_uf or {}).get(
+                _s(item.get('unidadeOrgaoCodigoUnidade'), 20).zfill(6), ''),
+
             # Flags
             'tem_resultado': item.get('temResultado', True),
             'processado_em': datetime.utcnow()
@@ -310,7 +350,8 @@ def load_and_build_features(input_path: str, output_path: str,
     print(f"Loaded {len(items)} preprocessed items")
     
     # Initialize feature builder
-    builder = FeatureBuilder(train_months, val_months, test_months)
+    builder = FeatureBuilder(train_months, val_months, test_months,
+                             uasg_uf=load_uasg_uf())
     
     print(f"Temporal partitioning:")
     print(f"  Train: {train_months[0]} to {train_months[1]}")
