@@ -138,7 +138,7 @@ de padronizar as descrições, converter as unidades e corrigir a inflação, os
 mais caros de uma mesma família (percentil 95) custam 7,3 vezes o valor do item
 típico (mediana). O segundo problema é a falta de transparência: um alerta que não
 explica por que foi emitido dificilmente serve de base para uma decisão
-administrativa, que por lei precisa ser justificada \cite{revistaft2023}. O
+administrativa, que por lei precisa ser motivada \cite{brasil1999}. O
 terceiro surgiu durante a nossa própria análise: só com os dados abertos, não é
 possível saber se a base é confiável. Alguns registros parecem absurdos, como um
 clipe de papel a R\$ 1,98 milhão por unidade, mas podem ser, na verdade, um lote
@@ -168,115 +168,10 @@ MAE e RMSE em escala logarítmica. Os objetivos específicos são:
 \end{itemize}
 
 O restante do trabalho está organizado da seguinte forma: a Seção
-\ref{sec:fundamentos} apresenta os fundamentos teóricos; a Seção
-\ref{sec:correlatos}, os trabalhos correlatos e as diferenciações desta proposta;
-a Seção \ref{sec:metodo}, a metodologia; a Seção \ref{sec:resultados}, os
-resultados e sua discussão; e a Seção \ref{sec:conclusao} conclui o trabalho.
-
-% =============================================================================
-\section{Fundamentos Teóricos}
-\label{sec:fundamentos}
-
-\subsection{Sobrepreço e preço de referência}
-
-A Lei nº 14.133/2021 diferencia dois conceitos. O \emph{sobrepreço} acontece
-quando o preço orçado ou contratado é muito maior que o preço de mercado, mesmo
-que ainda não tenha havido prejuízo. O \emph{superfaturamento} exige um prejuízo
-real, que só aparece durante a execução do contrato \cite{brasil2021}. Para
-identificar sobrepreço, portanto, é preciso saber quanto um item deveria custar,
-isto é, ter um \emph{preço de referência}.
-
-Como preços de meses diferentes não podem ser comparados diretamente por causa da
-inflação, todos foram corrigidos para uma mesma data. Usamos o IPCA, cuja variação
-mensal $r_t$ é publicada pelo Banco Central. Acumulando essas variações mês a mês,
-obtemos um índice $I_t = I_{t-1}(1 + r_t/100)$, e o preço $p_t$ do mês $t$ é
-corrigido para a data-base $b$ por $p_t^{(b)} = p_t \, I_b / I_t$.
-
-\subsection{Tratamento do texto}
-
-Para padronizar as descrições, usamos técnicas comuns de processamento de
-linguagem natural. A \emph{tokenização} separa o texto em palavras. A
-\emph{lematização} reduz cada palavra à sua forma básica, por exemplo
-``plásticas'' $\rightarrow$ ``plástico''. A correção ortográfica troca palavras
-raras pela palavra frequente mais parecida, medindo a semelhança pelo número
-mínimo de letras que é preciso inserir, apagar ou trocar para transformar uma na
-outra \cite{levenshtein1966}. Depois disso, características técnicas como
-gramatura, tamanho e cor podem ser extraídas com regras simples.
-
-\subsection{Transformando texto em números}
-
-Um modelo de aprendizado de máquina só trabalha com números, então cada descrição
-precisa ser convertida em uma lista de números (um vetor). No TF-IDF, cada termo
-recebe um peso que aumenta quando ele aparece muito na descrição e diminui quando
-ele aparece em quase todas as descrições, já que termos muito comuns ajudam pouco
-a diferenciar os itens \cite{salton1988}:
-\begin{equation}
-w_{t,d} = \mathrm{tf}_{t,d} \cdot \log \frac{N}{\mathrm{df}_t},
-\end{equation}
-em que $\mathrm{tf}_{t,d}$ é quantas vezes o termo $t$ aparece na descrição $d$,
-$N$ é o total de descrições e $\mathrm{df}_t$ é em quantas delas o termo aparece.
-Usamos como termos pequenos pedaços de 3 a 5 \emph{letras} (n-gramas de
-caractere), e não palavras inteiras. Assim, duas descrições que diferem só em
-espaços ou pontuação continuam muito parecidas, porque compartilham quase todos
-esses pedaços.
-
-A outra opção que testamos são os modelos de linguagem como o BERT, que
-transformam o texto em vetores levando em conta o contexto: a mesma palavra pode
-receber vetores diferentes conforme a frase em que aparece \cite{devlin2019}.
-Usamos o BERTimbau, uma versão do BERT treinada em português do Brasil
-\cite{souza2020}. Para obter um único vetor por descrição, calculamos a média dos
-vetores de suas palavras. Existem versões ajustadas especificamente para comparar
-o significado de frases, como o Sentence-BERT, que costumam funcionar melhor nessa
-tarefa \cite{reimers2019}.
-
-\subsection{Modelos baseados em árvores de decisão}
-
-Uma árvore de decisão estima o preço fazendo uma sequência de perguntas sobre o
-item, como ``a quantidade é maior que 100?'', até chegar a uma resposta. Uma árvore
-sozinha costuma ser instável. O \textit{Random Forest} resolve isso treinando
-centenas de árvores, cada uma com uma amostra diferente dos dados, e usando a
-média das respostas: $\hat{f}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x)$, em que $B$ é
-o número de árvores \cite{breiman2001}. O \textit{gradient boosting} segue outra
-estratégia: constrói as árvores uma depois da outra, e cada nova árvore tenta
-corrigir os erros das anteriores, $F_m(x) = F_{m-1}(x) + \eta\, h_m(x)$, em que
-$\eta$ controla o tamanho de cada correção \cite{friedman2001}. O XGBoost é uma
-implementação eficiente dessa ideia, com mecanismos para evitar que o modelo
-decore os dados de treino \cite{chen2016}.
-
-\subsection{Como medir o erro}
-
-Usamos duas medidas de erro. O MAE é a média da diferença entre o valor real e o
-estimado. O RMSE eleva essas diferenças ao quadrado antes de fazer a média, o que
-pune mais os erros grandes:
-\begin{equation}
-\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|,
-\qquad
-\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}.
-\end{equation}
-As duas medidas favorecem estimativas diferentes. Se tivéssemos que chutar um
-único valor para todos os itens de um grupo, o melhor chute para o RMSE seria a
-\emph{média}, e para o MAE seria a \emph{mediana}. Da mesma forma, um modelo
-treinado para reduzir o erro ao quadrado (perda $L_2$) tende a ir bem no RMSE, e
-um treinado para reduzir o erro absoluto (perda $L_1$) tende a ir bem no MAE. Essa
-diferença é importante para entender os resultados da Seção \ref{sec:resultados}.
-
-\subsection{Valores fora do padrão e explicação dos alertas}
-
-Uma regra simples e muito usada para encontrar valores fora do padrão divide os
-dados em quatro partes iguais. O $Q_1$ separa o quarto mais barato, o $Q_3$ separa
-o quarto mais caro, e a distância entre eles é o $IQR$. É considerado suspeito
-todo valor acima de $Q_3 + 1{,}5 \cdot IQR$ \cite{tukey1977}. Aplicada a cada
-família de itens, essa regra é a base de métodos de detecção de sobrepreço já
-publicados \cite{silva2023}.
-
-Para explicar por que o modelo estimou um certo preço, usamos o SHAP. Ele se
-baseia em uma ideia da teoria dos jogos, os valores de Shapley, que dividem o
-resultado de um jogo entre os jogadores de acordo com a contribuição de cada um
-\cite{shapley1953}. No nosso caso, os ``jogadores'' são as características do
-item, e o SHAP mostra quanto cada uma aumentou ou diminuiu o preço estimado: a
-estimativa é a média geral $\phi_0$ somada às contribuições $\phi_j$ de cada
-característica, $\hat{f}(x) = \phi_0 + \sum_j \phi_j$ \cite{lundberg2017}. Em
-modelos de árvores, esse cálculo é exato e rápido.
+\ref{sec:correlatos} apresenta os trabalhos correlatos e as diferenciações desta
+proposta; a Seção \ref{sec:metodo}, os fundamentos e a metodologia; a Seção
+\ref{sec:resultados}, os resultados e sua discussão; e a Seção
+\ref{sec:conclusao} conclui o trabalho.
 
 % =============================================================================
 \section{Trabalhos Correlatos}
@@ -296,12 +191,12 @@ diferença é que, em vez de comparar com o grupo inteiro, estimamos o preço
 esperado de cada compra levando em conta a quantidade, o órgão e a data, e
 explicamos cada alerta.
 
-Também testamos essa regra como referência, e o resultado é importante: nenhum
-dos nossos modelos teve erro absoluto (MAE) menor que o dela, embora vários
-tenham tido erro quadrático (RMSE) menor. A Seção \ref{sec:resultados} mostra que
-isso acontece porque a mediana é justamente o valor que minimiza o erro absoluto,
-e não porque comparar com o grupo seja melhor. Por isso, quem compara esses
-métodos precisa informar qual medida de erro está usando.
+Também usamos essa regra como referência, e ela se mostrou difícil de superar:
+na primeira rodada, nenhum modelo teve erro absoluto (MAE) menor que o dela,
+embora vários tivessem erro quadrático (RMSE) menor. A Seção \ref{sec:resultados}
+mostra que isso decorre de a mediana minimizar o erro absoluto, e que a regra só
+é superada nas duas medidas quando o modelo recebe atributos explicáveis. Por
+isso, quem compara esses métodos precisa informar qual medida de erro está usando.
 
 Outro trabalho buscou propostas fora do padrão em licitações da Paraíba com três
 algoritmos que não precisam de exemplos rotulados (\textit{Isolation Forest},
@@ -410,6 +305,51 @@ máquina & Editais, atas e disputas & Desloca a análise para o planejamento. \\
 % =============================================================================
 \section{Metodologia}
 \label{sec:metodo}
+
+\subsection{Fundamentos}
+\label{sec:fundamentos}
+
+\textbf{Sobrepreço.} A Lei nº 14.133/2021 define \emph{sobrepreço} como preço
+orçado ou contratado muito acima do de mercado, mesmo sem prejuízo consumado; o
+\emph{superfaturamento} exige dano real na execução \cite{brasil2021}. Detectar
+sobrepreço exige, portanto, um \emph{preço de referência}. Para comparar meses
+diferentes, os preços são corrigidos pelo IPCA: acumulando a variação mensal
+$r_t$ em $I_t = I_{t-1}(1 + r_t/100)$, o preço do mês $t$ vai à data-base $b$ por
+$p_t^{(b)} = p_t \, I_b / I_t$.
+
+\textbf{Texto.} A tokenização separa palavras, a lematização as reduz à forma
+básica e a correção ortográfica troca palavras raras pela frequente mais próxima
+em distância de edição \cite{levenshtein1966}. Para virar números, cada descrição
+é representada por TF-IDF, em que o termo $t$ na descrição $d$ pesa
+$w_{t,d} = \mathrm{tf}_{t,d} \cdot \log (N/\mathrm{df}_t)$ \cite{salton1988}; usamos
+n-gramas de 3 a 5 \emph{caracteres}, de modo que descrições que diferem só em
+espaços ou pontuação continuam quase idênticas. A alternativa é o BERT, que gera
+vetores dependentes do contexto \cite{devlin2019}; usamos o BERTimbau, treinado
+em português \cite{souza2020}, com a média dos vetores das palavras, embora
+versões ajustadas para frases, como o Sentence-BERT, tendam a ser melhores
+\cite{reimers2019}.
+
+\textbf{Modelos.} O \textit{Random Forest} faz a média de muitas árvores treinadas
+em amostras diferentes, $\hat{f}(x) = \frac{1}{B}\sum_{b} T_b(x)$
+\cite{breiman2001}; o \textit{gradient boosting} constrói árvores em sequência,
+cada uma corrigindo as anteriores, $F_m = F_{m-1} + \eta\, h_m$
+\cite{friedman2001}, e o XGBoost é uma implementação eficiente e regularizada
+dessa ideia \cite{chen2016}.
+
+\textbf{Medidas de erro.} Usamos
+$\mathrm{MAE} = \frac{1}{n}\sum |y_i - \hat{y}_i|$ e
+$\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum (y_i - \hat{y}_i)^2}$, que pune mais os
+erros grandes. O melhor valor único para o MAE é a \emph{mediana} e, para o RMSE, a
+\emph{média}; do mesmo modo, a perda $L_1$ favorece o MAE e a $L_2$, o RMSE. Essa
+diferença é central para ler os resultados.
+
+\textbf{Valores extremos e explicação.} A regra de Tukey considera suspeito todo
+valor acima de $Q_3 + 1{,}5 \cdot IQR$ \cite{tukey1977}, base de métodos de
+sobrepreço por família \cite{silva2023}. Para explicar cada estimativa usamos o
+SHAP, derivado dos valores de Shapley da teoria dos jogos \cite{shapley1953}: a
+predição é decomposta em $\hat{f}(x) = \phi_0 + \sum_j \phi_j$, em que $\phi_j$ é
+a contribuição da característica $j$ \cite{lundberg2017}; em árvores, o cálculo é
+exato.
 
 \subsection{Dados e escopo}
 
@@ -555,7 +495,7 @@ diferença entre comparar o preço de uma caixa e o de uma unidade.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.68\textwidth]{fig_normalizacao_unidade}
+\includegraphics[width=0.56\textwidth]{fig_normalizacao_unidade}
 \caption{Origem da resolução da unidade de fornecimento (85.412 itens). Os
 29,5\% cujo rótulo embute o multiplicador exigiram conversão.}
 \label{fig:unidade}
@@ -572,7 +512,7 @@ $\log(1+p)$, que deixa os valores mais equilibrados (Figura \ref{fig:precos}).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_distribuicao_precos}
+\includegraphics[width=0.52\textwidth]{fig_distribuicao_precos}
 \caption{Distribuição do preço unitário em escala logarítmica, $\log(1+p)$. A
 linha verde marca a mediana e a vermelha, o percentil 99.}
 \label{fig:precos}
@@ -590,7 +530,7 @@ tratar como suspeito um preço que só é diferente por esses motivos.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.60\textwidth]{fig_dispersao_familia}
+\includegraphics[width=0.50\textwidth]{fig_dispersao_familia}
 \caption{Quantas vezes os itens mais caros de cada família (percentil 95) custam
 em relação ao item típico (mediana), para 211 famílias com pelo menos vinte
 itens. Valores acima de 60 vezes foram agrupados na última barra.}
@@ -625,7 +565,7 @@ queremos prever, e usá-lo seria quase como dar a resposta ao modelo.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.55\textwidth]{fig_estimado_teto}
+\includegraphics[width=0.46\textwidth]{fig_estimado_teto}
 \caption{Preço pago dividido pelo preço estimado, em diferentes pontos da
 distribuição (85.042 itens). A linha vermelha marca o valor 1, em que os dois
 preços são iguais.}
@@ -635,7 +575,7 @@ preços são iguais.}
 \subsection{Desempenho dos modelos}
 
 A Tabela \ref{tab:modelos} e a Figura \ref{fig:modelos} apresentam o erro dos
-nove modelos. Três leituras se destacam.
+nove métodos (seis modelos e três \textit{baselines}). Três leituras se destacam.
 
 \begin{table}[H]
 \centering
@@ -667,7 +607,7 @@ CATMAT.}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.90\textwidth]{fig_modelos}
+\includegraphics[width=0.84\textwidth]{fig_modelos}
 \caption{Erro de validação por modelo. À esquerda, MAE; à direita, RMSE, na mesma
 ordem de linhas. As \textit{baselines} estão em laranja.}
 \label{fig:modelos}
@@ -686,19 +626,11 @@ a família responde por mais ganho do que qualquer modelo avaliado.
 0,5633 contra 0,5760 do melhor modelo, mas é superada em RMSE pelo XGBoost com
 perda $L_2$ (0,9272 contra 0,9689). Conforme a Seção \ref{sec:fundamentos}, a
 mediana é ótima em erro absoluto, enquanto os regressores na configuração padrão
-otimizam o erro quadrático. A Figura \ref{fig:l1l2} confirma o mecanismo: ao
+otimizam o erro quadrático. A troca de perda confirma o mecanismo: ao
 trocar a perda de $L_2$ para $L_1$, o MAE do XGBoost com TF-IDF cai 7,8\% e o RMSE
 sobe 5,2\%, reduzindo a distância até a mediana por família de 10,9\% para 2,3\%,
 sem revertê-la. A Seção \ref{sec:atributos} mostra que essa situação se
 inverte quando o modelo recebe atributos explicáveis.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.58\textwidth]{fig_l1_l2}
-\caption{Efeito da função de perda no XGBoost. Cada reta liga as variantes $L_2$ e
-$L_1$ de uma representação; a estrela indica a mediana por família.}
-\label{fig:l1l2}
-\end{figure}
 
 \subsection{Representação textual}
 
@@ -725,28 +657,18 @@ por registros de interpretação ambígua.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.60\textwidth]{fig_alertas_faixa}
+\includegraphics[width=0.50\textwidth]{fig_alertas_faixa}
 \caption{Alertas do conjunto de teste por faixa de valor observado e severidade.}
 \label{fig:alertas}
 \end{figure}
 
 Para avaliar a explicabilidade, analisamos o alerta de maior $R_i$ entre os de
-valor plausível: um papel reciclado A4 de 75 g/m$^2$, com quantidade de 50,
-valor observado de R\$ 370,68 e predito de R\$ 1,76 ($R_i = 134{,}8$). A Figura
-\ref{fig:shap} mostra sua decomposição. A classe CATMAT é a maior contribuição
-positiva e a quantidade reduz a predição, coerente com o ganho de escala. A maior
-parte das contribuições, porém, vem de n-gramas de caractere, frequentemente
-\emph{ausentes} do item. A decomposição é correta e soma exatamente ao desvio da
-predição, mas não tem leitura administrativa: não se motiva um ato afirmando que o
-preço esperado seria menor se a descrição contivesse a sequência ``mapa''.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.62\textwidth]{fig_shap_exemplo}
-\caption{Decomposição SHAP do alerta representativo. Em laranja, atributos
-interpretáveis; em cinza, n-gramas de caractere.}
-\label{fig:shap}
-\end{figure}
+valor plausível: um papel reciclado A4 de 75 g/m$^2$, com valor observado de
+R\$ 370,68 e predito de R\$ 1,76 ($R_i = 134{,}8$). No SHAP, a classe CATMAT é a
+maior contribuição positiva e a quantidade reduz a predição, mas a maior parte das
+contribuições vem de n-gramas de caractere, muitas vezes \emph{ausentes} do item.
+A decomposição é correta, mas não tem leitura administrativa: não se motiva um ato
+afirmando que o preço seria menor se a descrição contivesse a sequência ``mapa''.
 
 Por fim, a winsorização do alvo de treino (2,00\% dos itens truncados) teve efeito
 pequeno e dependente da perda: reduziu o MAE de validação dos modelos treinados em
@@ -788,7 +710,7 @@ Mediana por classe CATMAT & 0,9737 & 1,3204 & 1,0575 & 1,5090 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\textwidth]{fig_modelos_atributos}
+\includegraphics[width=0.84\textwidth]{fig_modelos_atributos}
 \caption{À esquerda, MAE de validação antes e depois dos atributos explicáveis.
 À direita, parcela da média do $|\text{SHAP}|$ (2.000 itens do teste) que vem
 dos n-gramas de caractere.}
@@ -823,7 +745,7 @@ consegue verificar no edital.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.66\textwidth]{fig_shap_atributos_tfidf}
+\includegraphics[width=0.60\textwidth]{fig_shap_atributos_tfidf}
 \caption{Decomposição SHAP do alerta representativo no modelo com atributos
 explicáveis. Em cinza, a soma de todos os n-gramas de caractere.}
 \label{fig:shapattr}
@@ -839,20 +761,11 @@ todos críticos.
 \label{sec:discussao}
 
 \textbf{O modelo ganha quando recebe a informação certa, e não por ser mais
-complexo.} Na primeira rodada, trocar o código CATMAT (4 grupos) pela família do
-produto (261) reduziu o erro quase tanto quanto o melhor modelo. Na segunda, o
-mesmo algoritmo, com os mesmos hiperparâmetros, passou a superar a família ao
-receber o tamanho da embalagem e o preço típico do item de catálogo. Padronizar a
-descrição e a unidade continua sendo o passo mais importante, e o modelo rende
-mais quando essa padronização chega até ele como atributo explícito.
-
-\textbf{A medida de erro precisa ser declarada.} Na primeira rodada, a mediana
-por família teve erro médio (MAE) um pouco menor que o melhor modelo, enquanto o
-modelo teve menos erros grandes (RMSE menor), porque a mediana é justamente o
-valor que minimiza o erro absoluto (Seção \ref{sec:fundamentos}). Com os
-atributos explicáveis o modelo vence nas duas medidas, mas a variante treinada
-em $L_1$ continua melhor em MAE e a treinada em $L_2$, em RMSE; quem compara
-esses métodos precisa informar qual medida está usando.
+complexo.} Na primeira rodada, trocar o código CATMAT (4 grupos) pela família
+(261) reduziu o erro quase tanto quanto o melhor modelo; na segunda, o mesmo
+algoritmo passou a superar a família ao receber o tamanho da embalagem e o preço
+típico do item. A medida de erro também precisa ser declarada: a variante $L_1$
+vence em MAE e a $L_2$, em RMSE, como prevê a Seção \ref{sec:fundamentos}.
 
 \textbf{Explicação correta não é o mesmo que explicação útil.} O SHAP mostra
 exatamente o que levou a cada estimativa, mas, no modelo original, a maior parte
@@ -946,6 +859,11 @@ in governmental bidding processes: a machine learning-based approach''. In:
 \textit{Workshop de Computação Aplicada em Governo Eletrônico} (WCGE), 12.
 Porto Alegre: SBC, p. 121--132. DOI: 10.5753/wcge.2024.2888.
 
+\bibitem[Brasil 1999]{brasil1999}
+BRASIL (1999) Lei nº 9.784, de 29 de janeiro de 1999. Regula o processo
+administrativo no âmbito da Administração Pública Federal (art. 50: motivação
+dos atos administrativos). \textit{Diário Oficial da União}, Brasília, DF.
+
 \bibitem[Brasil 2021]{brasil2021}
 BRASIL (2021) Lei nº 14.133, de 1º de abril de 2021. Lei de Licitações e
 Contratos Administrativos. \textit{Diário Oficial da União}, Brasília, DF.
@@ -1024,7 +942,7 @@ p. 103--113. DOI: 10.5753/dsw.2024.243826.
 \bibitem[RBGP 2022]{idp2022}
 ``Inteligência artificial para identificação de indícios de fraude e corrupção
 em compras públicas no TCU''. \textit{Revista Brasileira de Gestão Pública},
-IDP. Disponível em:
+IDP, 2022. Disponível em:
 \url{https://www.portaldeperiodicos.idp.edu.br/rbgp/article/download/7391/3100/}.
 
 \bibitem[Reimers e Gurevych 2019]{reimers2019}
@@ -1034,14 +952,9 @@ ACL. DOI: 10.18653/v1/D19-1410.
 
 \bibitem[RCE 2022]{tcu2022}
 ``Alice, Mônica, Adele, Sofia, Carina e Ágata: o uso da inteligência artificial
-pelo Tribunal de Contas da União''. \textit{Revista Controle Externo}.
+pelo Tribunal de Contas da União''. \textit{Revista Controle Externo}, 2022.
 Disponível em:
 \url{https://revcontext.tce.go.gov.br/index.php/context/article/download/59/57/344}.
-
-\bibitem[Revista FT 2023]{revistaft2023}
-``A aplicação da inteligência artificial na detecção de práticas colusivas e
-fraudes licitatórias no âmbito da Lei nº 14.133/2021''. \textit{Revista FT}.
-Disponível em: \url{https://www.revistaft.com/ft/article/view/1285}.
 
 \bibitem[Salton e Buckley 1988]{salton1988}
 SALTON, G.; BUCKLEY, C. (1988) ``Term-weighting approaches in automatic text
