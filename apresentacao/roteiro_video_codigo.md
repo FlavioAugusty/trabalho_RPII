@@ -49,9 +49,9 @@ sobrepreço em compras públicas."
 1. **`src/preprocessing/deflation.py`, linha 116** (0:20). "Para comparar preços
    de meses diferentes, acumulamos a variação mensal do IPCA." Ir à **linha 133**:
    "e corrigimos cada preço para abril de 2026."
-2. **`src/features/build_features.py`, linha 62** (0:20). "A divisão dos dados é
+2. **`src/features/build_features.py`, linha 110** (0:20). "A divisão dos dados é
    por data: treino até janeiro, validação em fevereiro e março, teste em abril.
-   Assim o modelo é testado em compras que ainda não viu." Ir à **linha 109**:
+   Assim o modelo é testado em compras que ainda não viu." Ir à **linha 157**:
    "o alvo é o logaritmo do preço, porque os preços são muito desiguais."
 3. **`src/features/vectorize_tfidf.py`, linha 44** (0:15). "O texto vira números
    com TF-IDF sobre pedaços de 3 a 5 letras, o que torna o modelo resistente a

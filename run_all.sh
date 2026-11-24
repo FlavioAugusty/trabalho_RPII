@@ -38,7 +38,7 @@ $PY scripts/build_pair_sample.py
 # -----------------------------------------------------------------------------
 etapa "4/6 MODELAGEM"
 if [[ $RAPIDO -eq 1 ]]; then
-    MODELOS="baselines,rf_tfidf,xgb_tfidf,xgb_tfidf_mae"
+    MODELOS="baselines,rf_tfidf,xgb_tfidf,xgb_tfidf_mae,xgb_tfidf_attr,xgb_tfidf_attr_mae,xgb_attr,xgb_attr_mae"
     MODELOS_WINSOR="baselines,rf_tfidf"
 else
     $PY scripts/run_bert_vectorization.py --partition all --threads 8
@@ -53,9 +53,16 @@ $PY scripts/run_experiment.py --reuse-vectors --winsorize --skip-alerts \
 
 # -----------------------------------------------------------------------------
 etapa "5/6 EXPLICACOES SHAP DOS ALERTAS"
-$PY scripts/run_shap_explanations.py --model xgb_tfidf_mae --tag final
-$PY scripts/run_shap_explanations.py --model xgb_tfidf_mae --tag final \
-    --min-price 1 --max-price 500 --top-n 20 --suffix representativos
+# O run_experiment gera alertas so para o melhor modelo (hoje o XGBoost com
+# atributos). Para comparar as explicacoes antes e depois dos atributos, os
+# alertas do modelo original sao gerados aqui.
+for MODELO in xgb_tfidf_mae xgb_tfidf_attr_mae; do
+    $PY scripts/gerar_alertas.py --model "$MODELO" --tag final
+    $PY scripts/run_shap_explanations.py --model "$MODELO" --tag final \
+        --min-price 1 --max-price 500 --top-n 20 --suffix representativos \
+        --agrupar-texto
+done
+$PY scripts/importancia_shap.py --model xgb_tfidf_attr_mae --tag final
 
 # -----------------------------------------------------------------------------
 etapa "6/6 FIGURAS"
