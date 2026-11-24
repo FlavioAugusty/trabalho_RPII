@@ -66,6 +66,9 @@ sobrepreço em compras públicas."
 
 ## Parte 3 — Flavio: modelos, atributos explicáveis, alertas e explicação (1:50)
 
+> Versão editada (câmera + cenas de código), com fala completa e tempos:
+> `apresentacao/video_parte3/README.md`.
+
 1. **`src/models/tabular.py`, linha 51** (0:10). "Na primeira versão, além do
    texto, o modelo recebia só quantidade, classe, família, órgão e mês."
 2. **`src/preprocessing/catmat_template.py`, linha 115** (0:15). Mostrar
