@@ -60,3 +60,22 @@ Arquivos:
   `reports/importancia_shap_*_atributos.json`.
 - `montar_video.py`: troca as cenas nos tempos e coloca a câmera no quadro
   azul (ffmpeg, H.264 + AAC).
+
+## Edição feita (gravação de 23/11)
+
+Resultado: `parte3_flavio.mp4` (1:57, 1920×1080, 6 MB). A gravação bruta tinha 2:32.
+
+- `cortar_gravacao.py` tirou trechos que só repetiam a tela ("como você pode
+  ver", "Passando para os atributos", "E passando aqui para o Run Experiment",
+  "Agora, na função de Generate Alerts", "Depois disso, nesse gráfico aqui,
+  pode ver que", "aqui eu vou mostrar os testes") e o final depois de
+  "Agradeço aqui pelo tempo". Também encurtou as pausas e acelerou o vídeo para
+  1,1×, sem mudar o tom da voz.
+- `tempos.json` guarda o início de cada cena no vídeo cortado. Cada cena entra
+  0,25 s antes da primeira palavra dela.
+
+```bash
+cd apresentacao/video_parte3
+python cortar_gravacao.py bruto.mp4 transcricao.json cortado.mp4 tempos.json
+python montar_video.py cortado.mp4 parte3_flavio.mp4 --tempos tempos.json
+```
