@@ -56,41 +56,34 @@ Flavio Augusto Faustino de Carvalho\inst{1}}
 \maketitle
 
 \begin{resumo}
-Este trabalho busca demonstrar que a integração de processamento de linguagem
-natural e modelos de regressão reduz o erro de estimação do preço unitário de
-referência de itens de compras públicas, insumo para a detecção de sobrepreço. O
-problema motivador é a ausência de um preço comparável por item, decorrente da
-falta de padronização das descrições. Sobre 104.387 itens de material de
-escritório, o \textit{pipeline} reduz o vocabulário em 63,8\% e revela que 29,5\%
-dos registros embutem o multiplicador da embalagem no rótulo da unidade. Com
-apenas o texto e cinco atributos da compra, o XGBoost sobre TF-IDF reduz o erro
-absoluto em 40,9\% frente à mediana por código CATMAT, mas não supera a mediana
-por família. Ao acrescentar atributos explicáveis --- itens por embalagem, preço
-típico do item de catálogo, especificação técnica do CATMAT e contexto da compra
----, o erro absoluto cai mais 29\% e o modelo passa a superar a mediana por
-família em MAE (0,407 contra 0,564) e em RMSE, enquanto a parcela da explicação
-SHAP atribuída a fragmentos de texto cai de 77\% para 19\%. A representação
-léxica superou a semântica, e constatamos que a confiabilidade da base não pode
-ser aferida apenas com os dados abertos.
+Este trabalho demonstra que a integração de processamento de linguagem natural e
+modelos de regressão reduz o erro de estimação do preço de referência de itens de
+compras públicas, insumo para detectar sobrepreço. O problema é a falta de
+padronização das descrições, que impede comparar preços. Sobre cerca de 105 mil
+itens de material de escritório, o \textit{pipeline} reduz o vocabulário em
+63,8\% e revela que 29,5\% dos registros embutem a quantidade da embalagem no
+rótulo da unidade. O melhor modelo, XGBoost com TF-IDF e atributos explicáveis
+(itens por embalagem, preço típico do item, especificação CATMAT e contexto da
+compra), reduz o erro absoluto em 58,2\% frente à mediana por código CATMAT e
+supera a mediana por família em MAE e RMSE. Esses atributos também reduzem de
+77\% para 19\% a parcela da explicação SHAP atribuída a fragmentos de texto.
+Constatamos ainda que a confiabilidade da base não pode ser aferida só com os
+dados abertos.
 \end{resumo}
 
 \begin{abstract}
-This work aims to demonstrate that integrating natural language processing and
-regression models reduces the estimation error of unit reference prices for
-public procurement items, an input for overpricing detection. The motivating
-problem is the absence of a comparable per-item price, caused by unstandardized
-descriptions. Over 104,387 office-supply items, the pipeline reduces vocabulary
-by 63.8\% and reveals that 29.5\% of records embed the package multiplier in the
-unit label. With only text and five purchase attributes, XGBoost over TF-IDF
-reduces absolute error by 40.9\% against the median by CATMAT code, but does not
-outperform the median by product family. Adding explainable attributes ---
-items per package, typical price of the catalog item, CATMAT technical
-specification and purchase context --- cuts absolute error by a further 29\%,
-and the model then outperforms the family median on both MAE (0.407 vs. 0.564)
-and RMSE, while the share of the SHAP explanation attributed to text fragments
-drops from 77\% to 19\%. The lexical representation outperformed the semantic
-one, and we found that data reliability cannot be assessed from open data
-alone.
+This work demonstrates that integrating natural language processing and
+regression models reduces the estimation error of reference prices for public
+procurement items, an input for overpricing detection. The problem is the lack
+of standardized descriptions, which prevents price comparison. Over about 105
+thousand office-supply items, the pipeline reduces vocabulary by 63.8\% and
+reveals that 29.5\% of records embed the package quantity in the unit label. The
+best model, XGBoost with TF-IDF and explainable attributes (items per package,
+typical item price, CATMAT specification and purchase context), reduces absolute
+error by 58.2\% against the median by CATMAT code and outperforms the median by
+product family in both MAE and RMSE. These attributes also cut the share of the
+SHAP explanation attributed to text fragments from 77\% to 19\%. We also found
+that data reliability cannot be assessed from open data alone.
 \end{abstract}
 
 % =============================================================================
@@ -357,7 +350,8 @@ Utilizamos exclusivamente fontes públicas: os dados abertos de itens de
 contratação do Compras.gov.br, o catálogo CATMAT e a série histórica do IPCA. O
 escopo é o grupo CATMAT 75 --- utensílios de escritório e material de expediente
 ---, nas classes 7510, 7520, 7530 e 7540, ao longo de doze meses de publicação
-encerrados em abril de 2026. A base principal tem 104.387 itens e 47 colunas; o
+encerrados em abril de 2026. A base tem 104.387 itens e 47 colunas (105.635 na nova
+coleta da Seção \ref{sec:atributos}); o
 alvo é o preço unitário homologado, e o identificador PNCP de cada item permite
 localizar o edital correspondente. Todos os valores foram deflacionados para abril
 de 2026.
@@ -572,7 +566,7 @@ preços são iguais.}
 \label{fig:teto}
 \end{figure}
 
-\subsection{Desempenho dos modelos}
+\subsection{Desempenho dos modelos (primeira rodada)}
 
 A Tabela \ref{tab:modelos} e a Figura \ref{fig:modelos} apresentam o erro dos
 nove métodos (seis modelos e três \textit{baselines}). Três leituras se destacam.
