@@ -57,7 +57,6 @@ tests/              testes das etapas de pré-processamento
 reports/            resultados (JSON e CSV) e figuras
 relatorio/          relatório parcial e final (PDF e LaTeX)
 apresentacao/       slides e roteiros
-legado/             código e documentos antigos, fora do pipeline atual
 ```
 
 Os dados (`data/`) e os modelos treinados (`models/`) não ficam no repositório:
