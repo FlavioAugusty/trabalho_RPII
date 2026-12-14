@@ -700,6 +700,11 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="listar e baixar de novo")
     args = ap.parse_args()
 
+    # Os trechos dos editais podem ter caracteres que o console do Windows (cp1252/cp850)
+    # nao codifica; sem isto o print do resumo derrubaria o script no final.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+
     linhas = ler_triagem()
     amostra = amostrar(linhas, None if args.todos else args.n, args.seed, args.max_itens)
     print(f"Triagem: {len(linhas)} itens. Amostra: {len(amostra)} contratacoes, "
