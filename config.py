@@ -18,6 +18,7 @@ RAW_IPCA_DIR = RAW_DIR / "ipca"
 RAW_CATALOGO_DIR = RAW_DIR / "compras_catalogo"
 RAW_ITENS_DIR = RAW_DIR / "compras_itens_contratacao"
 RAW_ICPSET_DIR = RAW_DIR / "icpset"
+RAW_PNCP_DOCS_DIR = RAW_DIR / "pncp_documentos"
 
 # --- Compras.gov.br (dadosabertos) -----------------------------------------
 COMPRAS_API_BASE_URL = "https://dadosabertos.compras.gov.br"
@@ -30,6 +31,14 @@ CATMAT_CLASSES_MATERIAL_ESCRITORIO = [7510, 7520, 7530, 7540]
 
 # --- PNCP (api de consulta nativa) ------------------------------------------
 PNCP_API_BASE_URL = "https://pncp.gov.br/api/consulta"
+
+# --- PNCP (api de integracao: documentos anexos das contratacoes) -----------
+# E outra api, distinta da de consulta acima. Lista os arquivos (edital, termo
+# de referencia...) de uma contratacao em
+#   GET {base}/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/arquivos
+# e cada item da lista traz a `url` para baixar o arquivo. Sem autenticacao;
+# confirmado ao vivo (manual de integracao do PNCP, secao 11.8).
+PNCP_DOCS_API_BASE_URL = "https://pncp.gov.br/api/pncp"
 
 # --- Banco Central (SGS) -----------------------------------------------------
 BCB_IPCA_URL = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=csv"

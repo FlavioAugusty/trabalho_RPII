@@ -13,6 +13,7 @@
 # Coleta de dados
 requests==2.32.3
 python-dotenv==1.0.1
+pypdf==7.3.1   # so o piloto com editais do PNCP (scripts/piloto_editais_pncp.py)
 
 # Processamento de texto
 spacy==3.7.2
