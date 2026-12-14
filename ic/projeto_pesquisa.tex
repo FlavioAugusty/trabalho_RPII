@@ -1,0 +1,193 @@
+% ----------------------------------------------------------------
+% Projeto de Pesquisa -- PUB-USP 2026-2027, vertente Pesquisa e Inovacao
+% Construido sobre o molde fornecido pela orientadora. Limite do edital:
+% 3.000 palavras. Compilar: tectonic projeto_pesquisa.tex (ou Overleaf).
+% ----------------------------------------------------------------
+\documentclass[a4paper,12pt,fleqn]{article}
+\setlength\marginparsep{0pt} \setlength\marginparwidth{0pt} \setlength\topmargin{0cm}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{anysize} % Soporte para el comando \marginsize
+\marginsize{3.5cm}{1.5cm}{2.5cm}{3.5cm}
+\usepackage[vlined,algoruled,titlenumbered,noend]{algorithm2e}
+\usepackage{graphicx}
+\usepackage{graphics}
+\usepackage{amsmath,amssymb}
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{hyperref}
+\usepackage{lscape}
+
+\vfuzz2pt % Don't report over-full v-boxes if over-edge is small
+\hfuzz2pt % Don't report over-full h-boxes if over-edge is small
+
+\newcommand{\quoteemph}[1]{\emph{``#1''}}
+
+\begin{document}
+\onehalfspacing
+
+\title{{Validação automática de alertas de sobrepreço em compras públicas com os editais do PNCP\\
+\LARGE{Projeto de Pesquisa}
+}}
+
+\author{
+Orientadora: Karina Valdivia Delgado\\
+Escola de Artes, Ciências e Humanidades\\
+Universidade de São Paulo
+}
+
+\date{}
+\maketitle
+\thispagestyle{empty}
+
+\section*{Resumo}
+
+Os dados abertos das compras públicas não bastam para dizer se um preço muito alto é sobrepreço ou erro de cadastro. Em trabalho preliminar, construímos um modelo que estima o preço de referência de itens de material de escritório e emite alertas explicados, com três níveis de severidade. O principal limite é que não existe lista de sobrepreços confirmados, e o esclarecimento de um preço implausível costuma estar no edital. Este projeto propõe ler automaticamente os documentos das contratações no Portal Nacional de Contratações Públicas (PNCP), com extração de texto e de tabelas e com OCR, para classificar cada alerta como erro de cadastro, consistente com o edital ou inconclusivo. A avaliação usa uma amostra anotada à mão, a concordância entre classificações (kappa de Cohen), a precisão dos alertas antes e depois da verificação e uma janela de dados ampliada para 24 meses.
+
+\section{Enunciado do problema e justificativa}
+
+As compras públicas respondem por parcela significativa da despesa pública brasileira, e todo o seu ciclo deixa rastro em portais como o Compras.gov.br e o PNCP \cite{oliveira2024icpset}. A Lei nº 14.133/2021 exige pesquisa de preços fundamentada e define sobrepreço como o preço orçado ou contratado em valor expressivamente superior aos preços de referência de mercado \cite{brasil2021}. Órgãos de controle já usam inteligência artificial sobre esses dados \cite{cgualice}.
+
+Em trabalho preliminar \cite{eldib2026}, construímos um sistema que estima o preço de referência de cada item e emite um alerta quando o preço pago é muito maior que o estimado. Sobre 105.635 itens de material de escritório (grupo 75 do CATMAT), o melhor modelo usa o XGBoost \cite{chen2016} e combina o texto da descrição com atributos que um auditor entende, como itens por embalagem e preço típico do item. Ele reduziu o erro absoluto em 58,2\% frente à mediana por código CATMAT e superou a mediana por família em erro absoluto e em erro quadrático. A severidade de cada alerta (moderada, alta ou crítica) vem dos percentis 90, 95 e 99 da razão entre o preço pago e o estimado, e cada alerta recebe uma explicação SHAP \cite{lundberg2017}. No mês de teste, o sistema gerou 687 alertas, 77 deles críticos.
+
+Esse trabalho deixou um limite central: não existe lista de sobrepreços confirmados, então os alertas só puderam ser avaliados por concordância com sinais estatísticos, e não por acurácia. Além disso, o topo da lista é ocupado por registros de preço implausível. Na primeira coleta (104.387 itens), 183 itens (0,175\%) custavam mais de R\$ 10.000 por unidade. Em 71 deles (38,8\%), o valor estimado pelo órgão é idêntico ao valor pago, o que torna pouco provável um simples erro de digitação. Pode ser, por exemplo, um lote inteiro registrado como uma unidade, ou uma unidade de fornecimento com outro significado. Os dados abertos não permitem distinguir essas hipóteses. O esclarecimento costuma estar no edital, em linha com trabalhos que apontam inconsistências em dados de licitações \cite{oliveira2022,oliveira2023}.
+
+Para medir se a leitura automática dos documentos é viável, fizemos um piloto com 30 compras (38 itens), sorteadas dessa lista de 183 itens e estratificadas pelo diagnóstico automático. A API do PNCP listou e permitiu baixar os documentos das 30 compras, e em 27 delas todos os documentos puderam ser lidos. O valor estimado registrado nos dados abertos aparece escrito em algum documento para 28 dos 38 itens (74\%). Isso mostra que, nesses casos, o valor vem do próprio edital e não de uma falha da API. Já uma regra simples localizou, no mesmo trecho, a descrição do item e o seu valor estimado em apenas 11 dos 38 itens (29\%). A conferência manual de três itens achou um falso positivo, em que o valor era o total global de uma tabela com 19 itens. Entre os 25 itens com descrição localizada, em 14 o valor estimado não aparecia junto dela: em 7 estava em outra parte do documento, e em 7 não aparecia em nenhum documento lido. O piloto mostra que o caminho é viável e que o desafio está em ler tabelas, tratar PDFs escaneados e ligar cada valor ao item correto.
+
+Verificar o alerta no documento da compra tem valor prático, porque uma decisão administrativa precisa ser motivada \cite{brasil1999}, e um alerta que já traz o que o edital diz sobre unidade, quantidade e lote poupa o tempo do auditor. Tem também valor científico. Os trabalhos sobre sobrepreço comparam o preço com o de itens parecidos \cite{silva2023,silva2024}, procuram propostas fora do padrão \cite{araujo2024} ou reúnem preços de licitações, contratos e notas fiscais \cite{costa2024}. O estudo mais próximo da leitura de documentos avalia modelos de linguagem e modelos supervisionados para extrair informações de editais brasileiros, em um conjunto anotado com 278 editais \cite{belmiro2026}. Até onde verificamos, nenhum desses trabalhos usa essa leitura para verificar alertas de preço, e para os dados do Compras.gov.br e do PNCP não conhecemos uma lista pública de sobrepreços confirmados. Este projeto responde a essa lacuna com uma amostra anotada, uma medida de concordância e a comparação da lista de alertas antes e depois da verificação.
+
+\section{Objetivo}
+
+O objetivo geral deste projeto de iniciação científica é demonstrar que a leitura automática dos documentos das contratações no PNCP permite verificar os alertas de sobrepreço de um modelo de estimação de preços, separando os alertas que decorrem de erro ou ambiguidade de cadastro dos que seguem como candidatos a sobrepreço. Os objetivos específicos são:
+
+\begin{itemize}
+    \item Medir a cobertura da leitura automática, isto é, a porcentagem de itens alertados cujo item e valor estimado são localizados nos documentos, em relação à linha de base de 29\% do piloto;
+    \item Determinar a concordância (kappa de Cohen) entre a classificação automática dos alertas e a anotação manual de uma amostra de 200 alertas;
+    \item Medir quanto a verificação aumenta a precisão@$k$ dos alertas em relação à lista sem verificação;
+    \item Medir a taxa de detecção dos alertas, por severidade, quando os preços são inflados artificialmente;
+    \item Determinar como o erro de estimação varia ao longo de 24 meses de dados, com intervalos de confiança.
+\end{itemize}
+
+\section{Métodos}
+
+\paragraph{Dados.} Usaremos apenas fontes públicas: os dados abertos de itens de contratação do Compras.gov.br, o catálogo CATMAT, a série do IPCA e, para a verificação, os documentos das contratações disponíveis na API do PNCP, que lista e permite baixar os arquivos de cada compra sem autenticação. O escopo inicial é o grupo 75 do CATMAT (material de escritório). A coleta atual cobre 12 meses (05/2025 a 04/2026) e será ampliada para 24; a API de itens tem registros desde, pelo menos, junho de 2023. Os dados são divididos por data, nunca ao acaso, e as chamadas ao PNCP seguem uma pausa entre pedidos.
+
+\paragraph{Modelo e alertas.} Reaproveitaremos o \emph{pipeline} do trabalho preliminar: limpeza do texto, normalização da unidade de fornecimento, correção da inflação pelo IPCA, XGBoost com perda de erro absoluto e alertas pela razão $R_i = p_i/\hat{p}_i$ entre o preço pago e o estimado, com limites nos percentis 90, 95 e 99 da validação. O preço típico do item é calculado só com o treino e fora da dobra, para o modelo não ver o próprio preço.
+
+\paragraph{Verificação com os documentos.} Para cada alerta crítico ou alto, e para os itens de preço implausível, o verificador seguirá quatro passos:
+
+\begin{enumerate}
+    \item \emph{Coleta}: listar e baixar os documentos da contratação, priorizando edital, termo de referência, aviso de contratação direta e seus anexos;
+    \item \emph{Leitura}: extrair texto de PDF, DOCX e ZIP, extrair tabelas e aplicar OCR aos PDFs escaneados;
+    \item \emph{Localização}: achar o item pela descrição e pelo número do item, e ler a unidade de fornecimento, a quantidade, os valores unitário e total estimados e o agrupamento em lote;
+    \item \emph{Classificação}: comparar com o registro dos dados abertos e classificar o alerta em (a) \emph{erro ou ambiguidade de cadastro}, quando unidade, lote ou quantidade divergem do edital; (b) \emph{consistente com o edital}, que segue como candidato a sobrepreço para auditoria humana; ou (c) \emph{inconclusivo}, quando o documento é ilegível ou o item não é encontrado.
+\end{enumerate}
+
+Começaremos com regras explícitas, mais fáceis de auditar. Se o tempo permitir, compararemos as regras com um modelo de linguagem usado só para extrair os campos, como em \cite{belmiro2026}, sempre guardando o trecho de origem para conferência.
+
+\paragraph{Anotação e avaliação.} Uma amostra estratificada de 200 alertas (críticos e altos) será anotada à mão com a mesma classificação, lendo o documento da compra. Um segundo anotador classificará 50 deles, para medir a concordância entre pessoas com o kappa de Cohen \cite{cohen1960}. Valores entre 0,61 e 0,80 indicam concordância substancial \cite{landis1977}. O projeto usa só dados públicos, e a anotação é feita pelos pesquisadores, sem pesquisa com seres humanos.
+
+\paragraph{Avaliação temporal e sensibilidade.} Com 24 meses, treinaremos o modelo em janelas móveis (meses anteriores) e testaremos no mês seguinte, para ver quanto o erro cresce sem retreino. Como não há lista de sobrepreços confirmados, mediremos também a sensibilidade dos alertas com preços inflados artificialmente: multiplicaremos o preço de uma amostra de itens de teste por 2, 5 e 10 e contaremos quantos viram alerta de cada severidade.
+
+\paragraph{Extensões, se o tempo permitir.} (i) Trocar os percentis fixos por limites calibrados por predição conforme, que dão cobertura medida \cite{angelopoulos2023}; (ii) treinar um classificador de erro de cadastro com os rótulos da anotação; (iii) repetir o estudo em outro grupo do CATMAT.
+
+As métricas adotadas são:
+
+\begin{itemize}
+    \item \textbf{Cobertura}: porcentagem de itens alertados cujo item e valor estimado são localizados, e de compras com todos os documentos lidos (linha de base do piloto: 29\% e 90\%);
+    \item \textbf{Concordância}: kappa entre a classificação automática e a anotação manual, e precisão e revocação da classe \emph{erro de cadastro};
+    \item \textbf{Precisão@$k$}: proporção, entre os $k$ alertas de maior $R_i$ da amostra anotada, dos que não são erro de cadastro, antes da verificação (lista original) e depois (lista sem os alertas que o verificador classificou como erro de cadastro), com $k$ = 10, 20 e 50;
+    \item \textbf{Taxa de detecção}: fração dos itens inflados artificialmente que viram alerta, por severidade, e taxa de alertas nos itens não alterados;
+    \item \textbf{Erro de estimação}: MAE e RMSE em escala logarítmica por janela temporal, com intervalo de confiança por \emph{bootstrap} agrupado por licitação;
+    \item \textbf{Custo}: tempo e volume de dados por compra verificada.
+\end{itemize}
+
+\section{Plano de Trabalho Discente: atividades do bolsista e cronograma}
+\label{sec:Plano}
+
+A bolsa dura 12 meses (março de 2027 a fevereiro de 2028), com 10 horas semanais. Para atingir os objetivos serão realizadas atividades em três linhas: preparação, desenvolvimento e experimentos, e relatórios. A Tabela \ref{cronograma} mostra o cronograma.
+
+\paragraph{Linha 1: Preparação}
+\begin{enumerate}
+\item[1.1] Leitura da bibliografia (API do PNCP, extração de informação em editais, concordância entre anotadores, avaliação de alertas) e do código do trabalho preliminar.
+\item[1.2] Reprodução do \emph{pipeline} e ampliação da coleta de dados para 24 meses.
+\item[1.3] Revisão do piloto, definição das regras de classificação dos alertas e do protocolo de anotação.
+\end{enumerate}
+
+\paragraph{Linha 2: Desenvolvimento e experimentos}
+\begin{enumerate}
+\item[2.1] Coleta e leitura dos documentos dos alertas (texto, tabelas e OCR).
+\item[2.2] Localização do item, comparação com o registro e classificação dos alertas.
+\item[2.3] Anotação manual da amostra de 200 alertas (50 por um segundo anotador) e cálculo da concordância.
+\item[2.4] Experimentos: precisão@$k$ antes e depois da verificação, preços inflados artificialmente e janelas temporais com intervalos de confiança.
+\item[2.5] Extensões opcionais: limites calibrados, classificador de erro de cadastro e outro grupo do CATMAT.
+\end{enumerate}
+
+\paragraph{Linha 3: Relatórios e divulgação}
+\begin{enumerate}
+\item[3.1] Elaboração e entrega do relatório parcial (mês 6).
+\item[3.2] Inscrição e apresentação do trabalho no SIICUSP, que em 2025 teve inscrições em julho e agosto e apresentações de setembro a novembro.
+\item[3.3] Elaboração e entrega do relatório final (mês 12).
+\end{enumerate}
+
+\begin{table}[!htb]
+ \begin{center}
+\footnotesize{
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}[t]{|l|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+&\multicolumn{3}{|c|}{Linha 1}
+&\multicolumn{5}{|c|}{Linha 2}
+&\multicolumn{3}{|c|}{Linha 3}\\
+\hline
+Mês/Ativ.&1.1&1.2&1.3&2.1&2.2&2.3&2.4&2.5&3.1&3.2&3.3\\
+\hline
+Mês 1 &x&x&&&&&&&&&\\
+\hline
+Mês 2 &x&x&&&&&&&&&\\
+\hline
+Mês 3 &&&x&x&&&&&&&\\
+\hline
+Mês 4 &&&&x&x&&&&&&\\
+\hline
+Mês 5 &&&&&x&x&&&&x&\\
+\hline
+Mês 6 &&&&&x&x&&&x&&\\
+\hline
+Mês 7 &&&&&&x&x&&&&\\
+\hline
+Mês 8 &&&&&&&x&&&x&\\
+\hline
+Mês 9 &&&&&&&x&&&x&\\
+\hline
+Mês 10 &&&&&&&x&x&&&\\
+\hline
+Mês 11 &&&&&&&&x&&&x\\
+\hline
+Mês 12 &&&&&&&&&&&x\\
+\hline
+ \end{tabular}
+}
+\end{center}
+\caption{Cronograma de atividades (mês 1 = março de 2027)}
+\label{cronograma}
+\end{table}
+
+\section{Pré-requisitos para seleção de estudantes}
+
+Lógica de programação e Python; noções de estatística (probabilidade e intervalos de confiança) e de aprendizado de máquina; leitura de textos técnicos em inglês. É desejável alguma experiência com extração de texto de PDF e com controle de versão (\emph{git}).
+
+\section{Resultados previstos e seus respectivos indicadores de avaliação}
+
+Espera-se obter: (i) um verificador automático de alertas, com cobertura maior que a linha de base de 29\% do piloto (meta: 50\%); (ii) um conjunto de 200 alertas anotados, com concordância substancial entre anotadores ($\kappa \geq 0{,}61$); (iii) concordância do mesmo nível entre a classificação automática e a anotação; (iv) uma medida de quanto a verificação eleva a precisão@$k$; (v) a taxa de detecção por severidade e a variação do erro ao longo de 24 meses; e (vi) relatórios, apresentação no SIICUSP e código em repositório. Os indicadores são as métricas listadas em Métodos. As metas numéricas são hipóteses a testar, e resultados abaixo delas também respondem às perguntas do projeto, pois mostram onde a leitura automática falha.
+
+\section{Conclusão}
+
+Este projeto propõe verificar os alertas de sobrepreço de um modelo de estimação de preços com os documentos das contratações no PNCP. O piloto mostra que o caminho é viável e que o desafio está em ler tabelas, tratar PDFs escaneados e ligar cada valor ao item correto. Se der certo, o projeto entrega à auditoria alertas já conferidos contra o documento da compra e uma medida honesta de quanto a leitura automática ajuda.
+
+\bibliographystyle{plain}
+\bibliography{biblio}
+
+\end{document}
